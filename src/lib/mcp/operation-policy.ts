@@ -131,14 +131,16 @@ export function isStagingOperationActor(config: McpConfig, actor: McpActor): boo
 }
 
 export function browserReviewEnabled(config: McpConfig): boolean {
-  return stagingReviewEnabled(config) || !!config.privateTest;
+  return stagingReviewEnabled(config) || !!(config.privateTest || config.releaseWritesClientId);
 }
 
 export function canUseBrowserReview(config: McpConfig, actor: McpActor): boolean {
+  if (config.releaseWritesClientId) return true;
   return config.privateTest ? config.privateTest.userIds.includes(actor.id) : isStagingOperationActor(config, actor);
 }
 
-export function browserApprovalSource(config: McpConfig): "staging_browser" | "private_test_browser" {
+export function browserApprovalSource(config: McpConfig): "staging_browser" | "private_test_browser" | "release_browser" {
+  if (config.releaseWritesClientId) return "release_browser";
   return config.privateTest ? "private_test_browser" : "staging_browser";
 }
 
@@ -159,6 +161,7 @@ export function permitsOperation(
   if (!config.readEnabled || (channel === "mcp" && !actor.scopes.includes("swordweave:read"))) return false;
   if (group && !characterToolsEnabled(config, group, "READ")) return false;
   if (config.privateTest && (!canUseBrowserReview(config, actor) || isWorkspaceProposalOperation(kind) || isVersionProposalOperation(kind))) return false;
+  if (config.releaseWritesClientId && channel === "mcp" && actor.clientId !== config.releaseWritesClientId) return false;
   if (isVersionProposalOperation(kind) && (!isStagingOperationActor(config, actor) ||
     globalThis.process.env["MCP_CHARACTER_VERSION_PROPOSAL_READS_ENABLED"] !== "true" ||
     (action === "write" && !versionProposalWritesEnabled(config)))) return false;

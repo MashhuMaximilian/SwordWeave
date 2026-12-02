@@ -2,6 +2,12 @@
 
 The initial listing package covers Play Guide and catalogue lookup, build previews, permitted saved-sheet reads, and links to companions and sheet PDFs. Its test cases exercise that same tool surface. Character changes still go through the SwordWeave website. The [integration guide](./chatgpt-character-companion.md) records the separate write rehearsal and host approval gate.
 
+## Write-enabled update
+
+The release keeps the same `/api/mcp` URL and dedicated Clerk OAuth client. Connected players can request `swordweave:create`, `swordweave:edit`, or `swordweave:play` for the relevant feature. SwordWeave applies the normal ownership and sharing rules. Each save requires a signed-in SwordWeave review of the exact change before the plugin can apply it. The fictional reviewer uses the same flow as any other connected player.
+
+Run the release with `MCP_RELEASE_WRITES_ENABLED=true`, `MCP_WRITE_ENABLED=true`, and `MCP_RELEASE_CLIENT_ID` set to the dedicated production client's ID. Enable the existing edit and play read and write switches and the companion read switch for the full release. Disabling `MCP_RELEASE_WRITES_ENABLED` returns the release endpoint to its read tools. Private-test approvals and release approvals bind to their own connection throughout draft preparation, browser approval, and apply.
+
 ## Production account linking
 
 The production OAuth application **SwordWeave Companion** is registered in the existing Clerk instance that signs players into SwordWeave. The production issuer is `https://clerk.swordweave.quest` and the public client ID is `Ms5yQFPacha0hMGA`. The separate development OAuth application serves the fictional write rehearsal.

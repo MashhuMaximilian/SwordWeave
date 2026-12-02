@@ -18,7 +18,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ docu
   const parsed = operationUuid.safeParse((await params).documentId);
   if (!parsed.success) return new Response(null, { status: 404, headers });
   try {
-    const config = getBrowserReviewMcpConfig();
+    const config = getBrowserReviewMcpConfig(new URL(request.url).searchParams.get("release") === "1");
     if (!config) return new Response(null, { status: 404, headers });
     const actor = await resolveCompanionBrowserActor(config);
     if (!actor) return new Response(null, { status: 404, headers });

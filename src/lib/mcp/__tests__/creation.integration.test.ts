@@ -22,7 +22,8 @@ import { findCreations } from "../catalogue";
 import { applyApprovedAdvancement, prepareCharacterAdvancement } from "../character-advancement";
 import { readCharacterBuild } from "../character-context";
 import { prepareCharacterPrimitive, primitiveSnapshotDigest } from "../creation-authoring";
-import { getMcpConfig } from "../config";
+import { getMcpConfig, getPrivateTestMcpConfig } from "../config";
+import { withMcpRequestConfig } from "../request-config";
 import { createSwordWeaveMcpServer } from "../server";
 import { assertPinnedCreationReviewCurrent, CharacterCapabilityConflictError, CharacterPrimitiveConflictError, creationStepKinds, preparePinnedCharacterCreation,
   performPinnedCharacterCreationStep, persistApprovedPinnedCharacterCreation, StaleCharacterCreationError, type DraftV1 } from "../proposal";
@@ -270,6 +271,54 @@ describe.skipIf(!pglitePath)("isolated starter build database", () => {
   function continueWithTool(operationId: string, stepId?: string) {
     return callCreationTool("continue_character_save", { operationId, ...(stepId ? { stepId } : {}) });
   }
+
+  it("lets a regular player commit an exact release save once and rejects other owners and channels", async () => {
+    enableStaging();
+    const clientId = "fictional-release-client";
+    const env = { MCP_FIXTURE_ENABLED: "false", CLERK_SECRET_KEY: "sk_live_fictional_fixture",
+      MCP_RELEASE_WRITES_ENABLED: "true", MCP_RELEASE_CLIENT_ID: clientId,
+      MCP_CHARACTER_EDIT_READ_ENABLED: "true", MCP_CHARACTER_EDIT_WRITE_ENABLED: "true",
+      MCP_PRIVATE_TEST_ENABLED: "true", MCP_PRIVATE_TEST_CLIENT_ID: "fictional-private-client", MCP_PRIVATE_TEST_USER_IDS: actor.id };
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
+    const player = { ...author, clientId, scopes: [...linked.scopes, "swordweave:edit"] };
+    const name = "Release Review Effect";
+    try {
+      const [sheet] = await db.insert(characters).values({ userId: player.clerkId, name: "Private release review sheet",
+        attrPhysical: 4, attrMental: 3, attrMagical: 3 }).returning({ id: characters.id });
+      const characterId = sheet!.id;
+      const prepared = await callCreationTool("prepare_character_piece", { characterId, expectedRevision: 0, channel: "MANIFEST",
+        piece: { kind: "effect", fields: { name, narrativeDescription: "Inspect an exposed beam for weather damage." }, members: [{ pin: pin(ids.domain) }] },
+      }, player);
+      expect(prepared, JSON.stringify(prepared)).not.toHaveProperty("isError", true);
+      const { operationId, approvalUrl } = prepared.structuredContent as { operationId: string; approvalUrl: string };
+      const origin = new URL(opts.resource).origin;
+      expect(approvalUrl).toBe(`${origin}/companion/review/${operationId}?release=1`);
+      const params = { params: Promise.resolve({ operationId }) };
+      const attempt = () => callCreationTool("apply_character_piece", { operationId }, player);
+      expect((await attempt()).isError).toBe(true);
+      expect(await db.select().from(schema.effects).where(eq(schema.effects.name, name))).toEqual([]);
+      await expect(withMcpRequestConfig(getPrivateTestMcpConfig()!, () => getOperationReview(player, operationId)))
+        .rejects.toMatchObject({ code: "UNAVAILABLE" });
+      const { nonce, digest } = (await getOperationReview(player, operationId)).confirmation!;
+      const approveForm = (query: string) => approveBrowserReview(new Request(`${origin}/api/companion/operations/${operationId}/approve${query}`, {
+        method: "POST", headers: { Origin: origin }, body: new URLSearchParams({ operationId, nonce, digest }),
+      }), params);
+      state.browserSession.mockResolvedValue({ userId: actor.clerkId, sessionId: "fictional-outsider" });
+      expect((await approveForm("?release=1")).status).toBe(404);
+      state.browserSession.mockResolvedValue({ userId: player.clerkId, sessionId: "fictional-player" });
+      expect((await approveForm("")).status).toBe(404);
+      expect((await approveForm("?release=1")).headers.get("Location")).toBe(`/companion/review/${operationId}?release=1`);
+      const first = await attempt();
+      expect(first.structuredContent).toMatchObject({ state: "completed", receipt: { entityKind: "effect", appliedRevision: 1 } });
+      expect((await attempt()).structuredContent).toMatchObject(first.structuredContent!);
+      expect(await db.select().from(schema.effects).where(eq(schema.effects.name, name))).toMatchObject([{ isPublic: false }]);
+      expect(await db.select().from(schema.companionOperations).where(eq(schema.companionOperations.id, operationId)))
+        .toMatchObject([{ approvalSource: "release_browser", status: "completed" }]);
+    } finally {
+      state.browserSession.mockReset();
+      vi.unstubAllEnvs();
+    }
+  });
 
   it("reviews the exact pinned drawback and eligibility notes in text, widget and browser before granting credit", async () => {
     enableStaging();

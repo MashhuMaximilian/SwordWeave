@@ -2,7 +2,7 @@ import { ArrowDown, ArrowRight, Check, Clock3, Download, LockKeyhole, ShieldChec
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/ui/markdown";
 import { resolveCompanionBrowserActor } from "@/lib/mcp/browser-approval";
-import { getBrowserReviewMcpConfig } from "@/lib/mcp/config";
+import { getBrowserReviewMcpConfig, releaseReviewQuery } from "@/lib/mcp/config";
 import { getOperationReview, OperationUnavailableError, type OperationKind } from "@/lib/mcp/operations";
 import { withMcpRequestConfig } from "@/lib/mcp/request-config";
 import { Budget, ChangesDraft, CharacterDraft, CompanionDraft, ExactDetails, record, Section, words } from "./review-content";
@@ -38,9 +38,12 @@ const statuses = {
 
 const expiryFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
-export default async function CompanionReviewPage({ params }: { params: Promise<{ operationId: string }> }) {
+export default async function CompanionReviewPage({ params, searchParams }: {
+  params: Promise<{ operationId: string }>;
+  searchParams: Promise<{ release?: string | string[] }>;
+}) {
   const { operationId } = await params;
-  const config = getBrowserReviewMcpConfig();
+  const config = getBrowserReviewMcpConfig((await searchParams).release === "1");
   if (!config) notFound();
   const actor = await resolveCompanionBrowserActor(config);
   if (!actor) notFound();
@@ -102,7 +105,7 @@ export default async function CompanionReviewPage({ params }: { params: Promise<
           <h2>Approve this draft</h2>
           {status.kind === "progression_pdf" ? <p>{action.effect}</p> :
             <p>After approving, return to ChatGPT to {action.effect}</p>}
-          <form action={`/api/companion/operations/${status.operationId}/approve`} method="post">
+          <form action={`/api/companion/operations/${status.operationId}/approve${config.releaseWritesClientId ? `?${releaseReviewQuery}` : ""}`} method="post">
             <input type="hidden" name="operationId" value={status.operationId} />
             <input type="hidden" name="nonce" value={confirmation.nonce} />
             <input type="hidden" name="digest" value={confirmation.digest} />

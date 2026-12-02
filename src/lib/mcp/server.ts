@@ -151,6 +151,10 @@ export function createSwordWeaveMcpServer(config: McpConfig, identity: McpIdenti
     try {
       const actor = await resolveMcpActor(identity);
       const allowed = config.privateTest?.userIds ?? config.fixtureUserIds;
+      if (config.releaseWritesClientId && required.some(permission => permission !== MCP_SCOPES.read) &&
+          actor?.clientId !== config.releaseWritesClientId) {
+        return failure("Reconnect through the SwordWeave Companion to save reviewed changes.", "UNAVAILABLE");
+      }
       return actor && (!allowed.length || allowed.includes(actor.id))
         ? await action(actor) : failure("The linked SwordWeave account is unavailable.");
     } catch (error) {

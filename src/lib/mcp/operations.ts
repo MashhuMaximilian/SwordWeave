@@ -5,7 +5,7 @@ import { db, withDatabaseTransaction } from "@/db/client";
 import { capabilities, capabilityVersions, characters, companionOperations, companionOperationSteps, companionProgressionDocuments, primitives, primitiveVersions, users } from "@/db/schema";
 import { acquirePublishingLock } from "@/lib/publishing/save-transaction";
 import { resolveMcpActor, type McpActor } from "./auth";
-import type { McpConfig } from "./config";
+import { releaseReviewQuery, type McpConfig } from "./config";
 import { getMcpRequestConfig } from "./request-config";
 import { getCatalogueCursorSecret } from "./catalogue";
 import { characterSheetPdfPath } from "./character-sheet-pdf";
@@ -34,7 +34,8 @@ type ProjectedVersionProposalReceipt = Awaited<ReturnType<typeof import("./versi
 const stepKind = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/);
 const reviewedStep = z.object({ id: operationUuid, kind: stepKind });
 const reviewSchema = z.object({ version: z.literal(1), operationId: operationUuid, ownerId: operationUuid,
-  kind: z.string(), subject: subjectSchema, summary: z.unknown(), payload: z.unknown(), steps: z.array(reviewedStep).max(20) });
+  kind: z.string(), subject: subjectSchema, summary: z.unknown(), payload: z.unknown(), steps: z.array(reviewedStep).max(20),
+  releaseReview: z.literal(true).optional() });
 type Review = z.infer<typeof reviewSchema>;
 const failureCodes = z.enum(["STALE_REVIEW", "DEPENDENCY_UNAVAILABLE", "CONFLICT", "VALIDATION_FAILED", "UNSUPPORTED_STEP"]);
 type OperationFailureCode = z.infer<typeof failureCodes>;
@@ -65,12 +66,12 @@ function unavailable(): never {
   throw new OperationUnavailableError();
 }
 
-export function operationReviewPath(operationId: string): string {
-  return `/companion/review/${operationId}`;
+export function operationReviewPath(operationId: string, config?: McpConfig): string {
+  return `/companion/review/${operationId}${config?.releaseWritesClientId ? `?${releaseReviewQuery}` : ""}`;
 }
 
 function operationDownloadUrl(config: McpConfig, operationId: string): string {
-  return new URL(`/api/companion/progression/${operationId}`, config.resource).href;
+  return new URL(`/api/companion/progression/${operationId}${config.releaseWritesClientId ? `?${releaseReviewQuery}` : ""}`, config.resource).href;
 }
 
 function parseId(id: string): string {
@@ -150,6 +151,10 @@ async function ownedOperation(actor: McpActor, operationId: string, lock = false
   const query = db.select().from(companionOperations).where(and(eq(companionOperations.id, parseId(operationId)), eq(companionOperations.ownerId, actor.id)));
   const [row] = await (lock ? query.for("update") : query);
   if (!row || row.expiresAt.getTime() <= Date.now() || !isOperationKind(row.kind)) unavailable();
+  const releaseMarker = z.object({ releaseReview: z.literal(true) });
+  const release = row.approvalSource === "release_browser" || releaseMarker.safeParse(row.proposal).success ||
+    (row.status === "superseded" && releaseMarker.safeParse(row.terminalReceipt).success);
+  if (release !== Boolean(readConfig().releaseWritesClientId)) unavailable();
   return row;
 }
 
@@ -243,7 +248,8 @@ export async function prepareOperation(args: PrepareOperationArgs) {
     if (rawSteps.length > 20 || (kind === "character_create" ? rawSteps.length < 1 : rawSteps.length !== 0)) unavailable();
     const steps = rawSteps.map(step => ({ id: randomUUID(), kind: stepKind.parse(typeof step === "string" ? step : step.kind) }));
     const envelope = { version: 1, operationId: id, ownerId: actor.id, kind, subject, summary: args.summary,
-      payload: document ? { documentId: id, documentDigest } : args.payload, steps };
+      payload: document ? { documentId: id, documentDigest } : args.payload, steps,
+      ...(config.releaseWritesClientId ? { releaseReview: true } : {}) };
     // Normalize to the same value PostgreSQL JSONB will return before hashing it.
     const encoded = JSON.stringify(envelope);
     if (Buffer.byteLength(encoded, "utf8") > 64 * 1024) unavailable();
@@ -255,10 +261,11 @@ export async function prepareOperation(args: PrepareOperationArgs) {
     if (document && documentDigest) await db.insert(companionProgressionDocuments).values({ operationId: id, ...document, digest: documentDigest });
     if (previous) {
       await db.update(companionOperations).set({ status: "superseded", supersededBy: id, proposal: null, nonceDigest: null,
-        nonceExpiresAt: null, approvedAt: null, approvalSource: null, lastActivityAt: now }).where(eq(companionOperations.id, previous.id));
+        nonceExpiresAt: null, approvedAt: null, approvalSource: null, lastActivityAt: now,
+        ...(config.releaseWritesClientId ? { terminalReceipt: { releaseReview: true } } : {}) }).where(eq(companionOperations.id, previous.id));
       if (kind === "progression_pdf") await db.delete(companionProgressionDocuments).where(eq(companionProgressionDocuments.operationId, previous.id));
     }
-    return { operationId: id, summary: proposal.summary, approvalUrl: new URL(operationReviewPath(id), config.resource).href, expiresAt: expiresAt.toISOString() };
+    return { operationId: id, summary: proposal.summary, approvalUrl: new URL(operationReviewPath(id, config), config.resource).href, expiresAt: expiresAt.toISOString() };
   });
 }
 
@@ -332,7 +339,7 @@ async function projectOperation(config: McpConfig, actor: McpActor, row: Operati
   return { operationId: row.id, kind, state, expiresAt: row.expiresAt.toISOString(), receipt: projectedReceipt, steps: visibleSteps,
     failureCode: failure.success ? failure.data.failureCode : null, nextStep,
     nextAction: progressionReady ? "download" : !canAct ? null : state === "pending_approval" ? "review" : state === "approved" ? "execute" : null,
-    approvalUrl: state === "pending_approval" && canAct ? new URL(operationReviewPath(row.id), config.resource).href : null,
+    approvalUrl: state === "pending_approval" && canAct ? new URL(operationReviewPath(row.id, config), config.resource).href : null,
     downloadUrl: progressionReady ? operationDownloadUrl(config, row.id) : null,
     sheetUrl: receipt && "characterId" in receipt ? characterSheetUrl(config.resource, receipt.characterId) : null,
     ...(kind === "character_create" && receipt && "characterId" in receipt ? {

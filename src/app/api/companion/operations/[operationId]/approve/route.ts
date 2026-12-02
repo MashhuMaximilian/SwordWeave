@@ -12,7 +12,7 @@ function unavailable() {
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ operationId: string }> }) {
-  const config = getBrowserReviewMcpConfig();
+  const config = getBrowserReviewMcpConfig(new URL(request.url).searchParams.get("release") === "1");
   const origin = request.headers.get("origin");
   if (!config || origin !== new URL(config.resource).origin ||
       request.headers.get("content-type")?.split(";")[0] !== "application/x-www-form-urlencoded") return unavailable();
@@ -42,7 +42,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ ope
   if (!operationId || !nonce || !digest || operationId !== (await params).operationId) return unavailable();
   try {
     const id = await withMcpRequestConfig(config, () => approveStagingOperation(actor, { operationId, nonce, digest, origin }));
-    return new Response(null, { status: 303, headers: { ...privateHeaders, Location: operationReviewPath(id) } });
+    return new Response(null, { status: 303, headers: { ...privateHeaders, Location: operationReviewPath(id, config) } });
   } catch (error) {
     if (error instanceof OperationUnavailableError) return unavailable();
     throw error;

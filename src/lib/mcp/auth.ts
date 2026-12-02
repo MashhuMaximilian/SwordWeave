@@ -5,6 +5,7 @@ import type { McpConfig } from "./config";
 export interface McpIdentity {
   clerkId: string;
   scopes: readonly string[];
+  clientId?: string;
 }
 
 export interface McpActor extends McpIdentity {
@@ -43,7 +44,8 @@ export async function verifyMcpIdentity(request: Request, config: McpConfig): Pr
       (claims.nbf !== undefined && (typeof claims.nbf !== "number" || claims.nbf * 1000 > Date.now())) ||
       typeof auth.userId !== "string" || auth.userId !== claims.sub || !Array.isArray(auth.scopes)) return null;
   if (config.privateTest && auth.clientId !== config.privateTest.clientId) return null;
-  return { clerkId: auth.userId, scopes: auth.scopes };
+  return { clerkId: auth.userId, scopes: auth.scopes,
+    ...(typeof auth.clientId === "string" ? { clientId: auth.clientId } : {}) };
 }
 
 export async function resolveMcpActor(identity: McpIdentity): Promise<McpActor | null> {

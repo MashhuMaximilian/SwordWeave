@@ -73,6 +73,38 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("isolated Companion authorization", () => {
+  it("advertises reviewed writes on the release URL and requires the release OAuth client and write scope", async () => {
+    vi.stubEnv("MCP_FIXTURE_ENABLED", "false");
+    vi.stubEnv("CLERK_SECRET_KEY", "sk_live_fixture");
+    vi.stubEnv("MCP_CURSOR_HMAC_SECRET", "release-review-test-cursor-secret");
+    vi.stubEnv("MCP_RELEASE_WRITES_ENABLED", "true");
+    for (const setting of ["MCP_CHARACTER_EDIT_READ_ENABLED", "MCP_CHARACTER_EDIT_WRITE_ENABLED",
+      "MCP_CHARACTER_PLAY_READ_ENABLED", "MCP_CHARACTER_PLAY_WRITE_ENABLED"]) vi.stubEnv(setting, "true");
+    const clientId = "client_release_example";
+    vi.stubEnv("MCP_RELEASE_CLIENT_ID", clientId);
+    const scopes = [MCP_SCOPES.read, MCP_SCOPES.create, MCP_EDIT_SCOPE, MCP_PLAY_SCOPE];
+
+    expect(await metadata().json()).toMatchObject({ resource, scopes_supported: scopes });
+    const toolList = await POST(request("tools/list"));
+    expect((await toolList.json()).result.tools).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "prepare_character_save", annotations: expect.objectContaining({ readOnlyHint: false }) }),
+      expect.objectContaining({ name: "apply_character_piece" }),
+      expect.objectContaining({ name: "apply_monster_companion_save" }),
+    ]));
+    const args = { operationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" };
+    expect((await call("continue_character_save", undefined, args)).body.result).toMatchObject({ isError: true });
+    const reviewer = bearer();
+    grant(reviewer, "user_alpha", scopes, "client_other_example");
+    expect((await call("continue_character_save", reviewer, args)).body.result).toMatchObject({
+      isError: true, structuredContent: { code: "UNAVAILABLE" },
+    });
+    const other = bearer("user_beth");
+    grant(other, "user_beth", scopes, clientId);
+    expect((await call("read_rules", other, { question: "Build Units" })).body.result.isError).not.toBe(true);
+    grant(reviewer, "user_alpha", [MCP_SCOPES.read], clientId);
+    expect((await call("continue_character_save", reviewer, args)).body.result).toMatchObject({ isError: true });
+  });
+
   it("keeps the submitted connection read-only while requiring the private test client and audience", async () => {
     vi.stubEnv("MCP_FIXTURE_ENABLED", "false");
     vi.stubEnv("MCP_WRITE_ENABLED", "false");
