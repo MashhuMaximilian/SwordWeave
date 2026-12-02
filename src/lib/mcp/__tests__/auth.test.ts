@@ -90,6 +90,8 @@ describe("isolated Companion authorization", () => {
       expect.objectContaining({ name: "prepare_character_save", annotations: expect.objectContaining({ readOnlyHint: false }) }),
       expect.objectContaining({ name: "apply_character_piece" }),
       expect.objectContaining({ name: "apply_monster_companion_save" }),
+      ...["apply_character_edit", "review_character_proposal", "apply_play_action"].map(name =>
+        expect.objectContaining({ name, annotations: expect.objectContaining({ readOnlyHint: false, destructiveHint: true }) })),
     ]));
     const args = { operationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" };
     expect((await call("continue_character_save", undefined, args)).body.result).toMatchObject({ isError: true });

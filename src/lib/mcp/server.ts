@@ -40,6 +40,7 @@ const fixtureOutput = {
   receipt: z.string().uuid().nullable(),
 };
 const reviewedWrite = { ...readOnly, readOnlyHint: false };
+const destructiveReviewedWrite = { ...reviewedWrite, destructiveHint: true };
 const createScopes = [MCP_SCOPES.read, MCP_SCOPES.create] as const;
 const playScopes = [MCP_SCOPES.read, MCP_PLAY_SCOPE] as const;
 const editScopes = [MCP_SCOPES.read, MCP_EDIT_SCOPE] as const;
@@ -559,7 +560,7 @@ export function createSwordWeaveMcpServer(config: McpConfig, identity: McpIdenti
         }));
         server.registerTool("apply_character_edit", {
           description: "Apply the exact approved character edits at the player's request.",
-          annotations: reviewedWrite, inputSchema: applyCharacterEditInput, _meta: toolSecurity(...editScopes),
+          annotations: destructiveReviewedWrite, inputSchema: applyCharacterEditInput, _meta: toolSecurity(...editScopes),
         }, input => withActor(editScopes, async actor => {
           const data = await applyCharacterEdit(actor, input);
           return result(data, operationMessage(data));
@@ -606,7 +607,7 @@ export function createSwordWeaveMcpServer(config: McpConfig, identity: McpIdenti
           }));
           server.registerTool("review_character_proposal", {
             description: "Execute the approved character proposal decision at the player's request.",
-            annotations: reviewedWrite, inputSchema: reviewCharacterProposalInput, _meta: toolSecurity(...editScopes),
+            annotations: destructiveReviewedWrite, inputSchema: reviewCharacterProposalInput, _meta: toolSecurity(...editScopes),
           }, input => withActor(editScopes, async actor => {
             const kind = versionWrites ? (await getOperationStatus(actor, input.operationId)).kind : "character_proposal_decide";
             const data = kind === "character_version_proposal_decide" ? await reviewVersionProposal(actor, input) : await reviewCharacterProposal(actor, input);
@@ -638,7 +639,7 @@ export function createSwordWeaveMcpServer(config: McpConfig, identity: McpIdenti
         }));
         server.registerTool("apply_play_action", {
           description: "Apply the exact approved play action at the player's request.",
-          annotations: reviewedWrite, inputSchema: applyPlayActionInput, _meta: toolSecurity(...playScopes),
+          annotations: destructiveReviewedWrite, inputSchema: applyPlayActionInput, _meta: toolSecurity(...playScopes),
         }, input => withActor(playScopes, async actor => {
           const data = await applyPlayAction(actor, input);
           return result(data, operationMessage(data));
