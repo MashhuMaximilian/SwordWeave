@@ -19,7 +19,7 @@ export default function CompanionTermsPage() {
         <p>Marius Ion provides SwordWeave Companion, an optional connection between SwordWeave and ChatGPT. These terms apply when you use Companion. Your use of ChatGPT is also subject to the <a href="https://openai.com/policies/">OpenAI terms</a> that apply to your account.</p>
 
         <h2>What Companion does</h2>
-        <p>Companion can look up SwordWeave rules and catalogue entries, preview character builds, and read saved sheets your SwordWeave account can access. It can provide links to monster companion sheets and character sheet PDFs. Open those links in SwordWeave and sign in if prompted. Use the SwordWeave website to save character changes, record play state, or change who can access a sheet.</p>
+        <p>Companion can look up SwordWeave rules and catalogue entries, preview builds, and read saved sheets your account can access. When you grant the relevant permission, it can prepare private characters, build pieces and monster companions, advance or edit a sheet, and record supported play changes. Your SwordWeave permissions determine what you can change. To save, open the exact review in SwordWeave and approve it while signed in. Return to ChatGPT to apply the approved change. Sheets and PDFs open in SwordWeave. Manage sharing and publication on the website.</p>
 
         <h2>Connecting your account</h2>
         <p>When you connect Companion, sign in to your SwordWeave account and choose whether to grant the requested permissions. SwordWeave checks your account’s access before returning saved content. Use an account you’re authorized to use and respect other players’ privacy when bringing shared material into a chat. Use the connection lawfully and respect its access controls.</p>

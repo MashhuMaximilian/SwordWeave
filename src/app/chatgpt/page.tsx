@@ -7,7 +7,7 @@ import { CopyPromptButton } from "./copy-prompt-button";
 
 export const metadata: Metadata = {
   title: "SwordWeave in ChatGPT · Character-building guide",
-  description: "Talk through a character idea, use SwordWeave Companion to preview a starting build, or open a saved sheet and plan its next level.",
+  description: "Talk through a character idea, build and save a SwordWeave sheet, or plan your next level in ChatGPT.",
 };
 
 const buildPaths = [
@@ -142,19 +142,19 @@ export default function ChatGptGuidePage() {
             </li>
             <li className="sw-public-panel">
               <h3>Connect your SwordWeave account</h3>
-              <p>Choose Connect when asked. Sign in to SwordWeave, check the requested read access, and approve the connection.</p>
+              <p>Choose Connect when asked. Sign in to SwordWeave, check the requested permissions, and approve the connection.</p>
             </li>
             <li className="sw-public-panel">
               <h3>Use it in a conversation</h3>
-              <p>In a new or existing chat, type <strong>@</strong> and select SwordWeave Companion. Then ask for a rule, a preview, or a sheet.</p>
+              <p>In a new or existing chat, type <strong>@</strong> and select SwordWeave Companion. Ask for a rule, a starting build, or a change to a character you can edit.</p>
             </li>
           </ol>
         </section>
 
         <section id="follow-up" className="sw-public-section" aria-labelledby="follow-up-title">
           <header className="sw-public-section-head">
-            <div><h2 id="follow-up-title">Keep going after the preview</h2></div>
-            <p>The first release brings reads and previews into the conversation. Keep your ideas there while you decide, then use SwordWeave to create a character, apply an advancement, or edit a saved sheet.</p>
+            <div><h2 id="follow-up-title">Review and save your build</h2></div>
+            <p>Ask ChatGPT to prepare your character, advancement, or build change. Open the exact draft in SwordWeave and approve it there. Then return to ChatGPT and ask it to apply the approved change. Use the standard PDF at the table and a separate progression PDF to plan future levels.</p>
           </header>
           <div className="sw-public-grid">
             {followUpPrompts.map(({ title, prompt }) => (
