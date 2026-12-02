@@ -46,7 +46,7 @@ describe("bounded MCP catalogue", () => {
     expect(query.sql).toContain('FROM visible WHERE strpos("normalizedName"');
     expect(query.sql).toContain('ORDER BY rank, "normalizedName" COLLATE "C", id COLLATE "C" LIMIT');
     expect(query.sql).toContain('FROM "primitive_versions"');
-    expect(query.params).toEqual(expect.arrayContaining(["user_alpha", "safe landing", 40]));
+    expect(query.params).toEqual(expect.arrayContaining(["user_alpha", "safe landing", 8]));
     expect(result).toEqual({
       coverage: "EXHAUSTED", nextCursor: null,
       items: [{
@@ -75,6 +75,7 @@ describe("bounded MCP catalogue", () => {
       rows: Array.from({ length: 40 }, (_, index) => row(index + 10, { buCost: index % 2 === 0 ? null : 99 })),
     });
     const first = await findCreations({ ...input, maxBu: 8 }, actor, options);
+    expect(lastQuery().params).toContain(40);
     expect(first).toEqual({ items: [], coverage: "MORE", nextCursor: expect.any(String) });
     execute.mockResolvedValueOnce({ rows: [row(50)] });
     const second = await findCreations({ ...input, maxBu: 8, cursor: first.nextCursor! }, actor, options);
@@ -96,6 +97,7 @@ describe("bounded MCP catalogue", () => {
     await expect(findCreations({ ...input, cursor }, { ...actor, id: "viewer-beta" }, options)).rejects.toBeInstanceOf(CatalogueCursorError);
     await expect(findCreations({ ...input, cursor }, actor, { ...options, resource: "https://second.example/api/mcp" })).rejects.toBeInstanceOf(CatalogueCursorError);
     await expect(findCreations({ ...input, cursor, maxBu: 6 }, actor, options)).rejects.toBeInstanceOf(CatalogueCursorError);
+    await expect(findCreations({ ...input, cursor, exactName: true }, actor, options)).rejects.toBeInstanceOf(CatalogueCursorError);
     vi.setSystemTime(new Date("2026-11-25T09:10:00Z"));
     await expect(findCreations({ ...input, cursor }, actor, options)).rejects.toBeInstanceOf(CatalogueCursorError);
     expect(execute).not.toHaveBeenCalled();

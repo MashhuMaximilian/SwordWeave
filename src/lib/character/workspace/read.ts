@@ -1,7 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { loadWorkspaceNodes, type LoadedNode } from "./load-nodes";
+import { loadWorkspaceNodes, type LoadedNode, type WorkspaceDefinitionCache } from "./load-nodes";
 import { resolvePinnedNode } from "./pinned-versions";
 import type {
   EntityKey,
@@ -16,6 +16,7 @@ import type {
 export async function readWorkspace(
   characterId: string,
   extra: EntityKey[] = [],
+  definitions?: WorkspaceDefinitionCache,
 ): Promise<WorkspaceGraph> {
   const [
     primitiveSlots,
@@ -170,7 +171,7 @@ export async function readWorkspace(
     if (!loaded.has(key) && !attempted.has(key)) {
       const missing = [...pending].filter((k) => !attempted.has(k));
       for (const missingKey of missing) attempted.add(missingKey);
-      for (const [key, value] of await loadWorkspaceNodes(missing))
+      for (const [key, value] of await loadWorkspaceNodes(missing, false, definitions))
         loaded.set(key, value);
     }
     pending.delete(key);
@@ -260,7 +261,7 @@ export async function readWorkspace(
   ];
   if (authorIds.length) {
     const authors = await db
-      .select()
+      .select({ clerkUserId: s.users.clerkUserId, isAdmin: s.users.isAdmin, username: s.users.username })
       .from(s.users)
       .where(inArray(s.users.clerkUserId, authorIds));
     for (const node of nodes.values()) {

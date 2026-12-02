@@ -250,7 +250,7 @@ export function createSwordWeaveMcpServer(config: McpConfig, identity: McpIdenti
     if (cursorSecret) {
       server.registerTool("find_creations", {
         title: "Find SwordWeave creations",
-        description: "Find authorized catalogue pieces by name and type. During initial creation, use startingCategory for verb tiers, domains, ranges and die types. For existing characters, use returned exact pins for eligible primitives, capabilities, effects, items and heritages. Use the returned cursor for the next page.",
+        description: "Find authorized catalogue pieces by name and type. Use exactName when the full name is known. During initial creation, use startingCategory for verb tiers, domains, ranges and die types. Reuse exact pins from this result or the saved build for follow-up operations. Follow the cursor only when more matches are needed.",
         inputSchema: findCreationsInput,
         annotations: readOnly,
         _meta: toolSecurity(MCP_SCOPES.read),
@@ -478,7 +478,7 @@ export function createSwordWeaveMcpServer(config: McpConfig, identity: McpIdenti
       }
       if (configuredScopes(config).includes(MCP_EDIT_SCOPE)) {
         if (cursorSecret) server.registerTool("find_monster_components", {
-          description: "Find exact Bestiary component pins among public, owned, or eligible followers-only creations. Use this search for monster builds, including templated primitives. Quote costs with preview_monster_companion before preparing a save.",
+          description: "Find exact Bestiary component pins among public, owned, or eligible followers-only creations, including templated primitives. Use exactName when you know the full name. Reuse pins already available for the build, and follow the cursor only when more candidates are needed. Use preview_monster_companion to price the chosen combination before preparing a save.",
           inputSchema: findCreationsInput, annotations: readOnly, _meta: toolSecurity(MCP_SCOPES.read),
         }, input => withActor(MCP_SCOPES.read, async actor => {
           const data = await findCreations(input, actor, { resource: config.resource, cursorSecret, monster: true });

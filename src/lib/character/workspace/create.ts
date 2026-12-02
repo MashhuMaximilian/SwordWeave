@@ -17,7 +17,8 @@ import { readWorkspace } from "@/lib/character/workspace/read";
 import { materializeWorkspace } from "@/lib/character/workspace/materialize";
 import { resolveSlotSource } from "@/lib/versions/slot-source";
 import { recomputeBuSpent } from "@/lib/engine/recompute-bu-spent";
-import type { EntityKey, WorkspaceNode } from "@/lib/character/workspace/model";
+import type { EntityKey, WorkspaceGraph, WorkspaceNode } from "@/lib/character/workspace/model";
+import type { WorkspaceDefinitionCache } from "@/lib/character/workspace/load-nodes";
 export const workspaceCreateSchema = z.object({
   commandId: z.string().uuid(),
   expectedRevision: z.number().int(),
@@ -31,7 +32,10 @@ export const workspaceCreateSchema = z.object({
   path: z.array(z.string()).optional(),
   expectedHash: z.string().nullable().optional(),
 }).refine(value => !value.expectedVersionId || Boolean(value.existingId), "Select a library piece for this version.");
-export async function executeWorkspaceCreate(id: string, userId: string, raw: unknown): Promise<Record<string, unknown>> {
+export async function executeWorkspaceCreate(id: string, userId: string, raw: unknown, internal?: {
+  definitions: WorkspaceDefinitionCache;
+  onSavedWorkspace: (graph: WorkspaceGraph) => void;
+}): Promise<Record<string, unknown>> {
     const body = workspaceCreateSchema.parse(raw);
     const hash = createHash("sha256")
       .update(JSON.stringify(body))
@@ -67,7 +71,7 @@ export async function executeWorkspaceCreate(id: string, userId: string, raw: un
         throw new Error(
           "Items belong in the Items tab. Add their contents inside an item.",
         );
-      const before = await readWorkspace(id);
+      const before = await readWorkspace(id, [], internal?.definitions);
       if (before.revision !== body.expectedRevision)
         throw new WorkspaceConflict(
           "The character changed. Your composer input is retained.",
@@ -79,7 +83,7 @@ export async function executeWorkspaceCreate(id: string, userId: string, raw: un
       if (body.existingId) {
         const selected = await readWorkspace(id, [
           `${body.kind}:${body.existingId}`,
-        ]);
+        ], internal?.definitions);
         const node = selected.nodes.find(
           (n) => n.key === `${body.kind}:${body.existingId}`,
         );
@@ -235,7 +239,7 @@ export async function executeWorkspaceCreate(id: string, userId: string, raw: un
             })
             .onConflictDoNothing();
         await materializeWorkspace(
-          await readWorkspace(id),
+          await readWorkspace(id, [], internal?.definitions),
           userId,
           character.level,
         );
@@ -248,7 +252,7 @@ export async function executeWorkspaceCreate(id: string, userId: string, raw: un
             set: { revision: before.revision + 1 },
           });
       }
-      const refreshed = await readWorkspace(id);
+      const refreshed = await readWorkspace(id, [], internal?.definitions);
       const [totals] = await db
         .select({ buSpent: s.characters.buSpent })
         .from(s.characters)
@@ -268,6 +272,7 @@ export async function executeWorkspaceCreate(id: string, userId: string, raw: un
         requestHash: hash,
         result: savedResult,
       });
+      internal?.onSavedWorkspace(refreshed);
       return savedResult;
     });
 

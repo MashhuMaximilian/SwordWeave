@@ -5,7 +5,7 @@ import { capabilityPrimitiveRoleEnum, effectConditions, effectEffects } from "@/
 import { attachmentMemberDetails } from "@/lib/character/attachable-container";
 import { loadCreationCapabilityPrimitives, maxCreationCapabilityMembers } from "@/lib/character/creation-capability";
 import { withDraftExecution } from "@/lib/character/workspace/draft-scope";
-import { loadWorkspaceNodes, type LoadedNode } from "@/lib/character/workspace/load-nodes";
+import { loadWorkspaceNodes, type LoadedNode, type WorkspaceDefinitionCache } from "@/lib/character/workspace/load-nodes";
 import type { EntityKey, WorkspaceGraph } from "@/lib/character/workspace/model";
 import { createWorkspaceEntity } from "@/lib/character/workspace/save-entity";
 import { visibleDefinitionKeys } from "@/lib/publishing/definition-visibility";
@@ -81,7 +81,7 @@ function exactNode(pin: PinnedRef, loaded: LoadedNode): ExactNode | null {
 }
 
 /** Guard every pinned descendant, including one already present elsewhere on the sheet. */
-export async function loadExactComposition(clerkId: string, roots: readonly PinnedRef[], graph?: WorkspaceGraph) {
+export async function loadExactComposition(clerkId: string, roots: readonly PinnedRef[], graph?: WorkspaceGraph, definitions?: WorkspaceDefinitionCache) {
   const exact = new Map<EntityKey, ExactNode>();
   const attached = new Map(graph?.nodes.map(node => [node.key, node.versionId]));
   let pending = [...roots];
@@ -102,7 +102,7 @@ export async function loadExactComposition(clerkId: string, roots: readonly Pinn
     const effectIds = [...frontier.values()].flatMap(pin => pin.kind === "effect" ? [pin.id] : []);
     const primitiveIds = [...frontier.values()].flatMap(pin => pin.kind === "primitive" ? [Number(pin.id)] : []);
     const [allowed, loaded, primitives, nestedEffects, conditions] = await Promise.all([
-      visibleDefinitionKeys(clerkId, keys), loadWorkspaceNodes(keys, true),
+      visibleDefinitionKeys(clerkId, keys), loadWorkspaceNodes(keys, true, definitions),
       primitiveIds.length ? loadCreationCapabilityPrimitives(clerkId, primitiveIds) : new Map(),
       effectIds.length ? db.select({ id: effectEffects.parentEffectId }).from(effectEffects).where(inArray(effectEffects.parentEffectId, effectIds)) : [],
       effectIds.length ? db.select({ id: effectConditions.effectId }).from(effectConditions).where(inArray(effectConditions.effectId, effectIds)) : [],
@@ -142,13 +142,15 @@ function workspaceComposition(piece: ComposedPiece) {
   };
 }
 
-export async function planComposedCharacterPiece(characterId: string, clerkId: string, piece: ComposedPiece, graph: WorkspaceGraph) {
+export async function planComposedCharacterPiece(
+  characterId: string, clerkId: string, piece: ComposedPiece, graph: WorkspaceGraph, definitions?: WorkspaceDefinitionCache,
+) {
   const direct = piece.members.map(({ pin }) => keyFor(pin));
   if (!piece.fields.name || direct.length !== new Set(direct).size || piece.members.some(slot => !validMember(piece.kind, slot)) ||
       (piece.kind === "heritage" && piece.fields.kind !== "LINEAGE" && piece.fields.defaultSize)) {
     throw new OperationBlockError("VALIDATION_FAILED");
   }
-  const exact = await loadExactComposition(clerkId, piece.members.map(slot => slot.pin), graph);
+  const exact = await loadExactComposition(clerkId, piece.members.map(slot => slot.pin), graph, definitions);
   const orderedMembers = piece.members.map(({ pin, role, quantity = 1 }) => ({
     name: String(exact.get(keyFor(pin))?.snapshot["name"]), pin, ...(role ? { role } : {}), quantity,
   }));

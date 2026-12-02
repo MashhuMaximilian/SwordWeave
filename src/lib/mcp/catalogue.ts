@@ -2,11 +2,10 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { capabilities, effects, heritage, items, primitives, primitiveVersions } from "@/db/schema";
+import { capabilities, capabilityVersions, effects, effectVersions, heritage, heritageVersions, items, itemVersions, primitives, primitiveVersions } from "@/db/schema";
 import { loadAttachableContainers } from "@/lib/character/attachable-container";
 import { loadCreationCapabilities } from "@/lib/character/creation-capability";
 import { directPrimitivePinCondition } from "@/lib/character/direct-primitive-pin";
-import { loadWorkspaceNodes } from "@/lib/character/workspace/load-nodes";
 import { resolveMonsterComposition } from "@/lib/monsters/composition";
 import { monsterCost } from "@/lib/monsters/resolve";
 import { referenceSchema } from "@/lib/monsters/model";
@@ -23,6 +22,7 @@ const startingCategory = z.enum(["VERB_TIER", "DOMAIN", "RANGE", "INTENSITY_DICE
 export const findCreationsInput = z.strictObject({
   query: z.string().max(160),
   kind: z.enum(["primitive", "effect", "capability", "heritage", "item"]),
+  exactName: z.boolean().optional().describe("Use when you know the full name. Matching ignores case and extra spaces."),
   startingCategory: startingCategory.optional(),
   minBu: z.number().int().min(-2147483648).max(2147483647).optional(),
   maxBu: z.number().int().min(-2147483648).max(2147483647).optional(),
@@ -60,11 +60,12 @@ const cursorPayload = z.strictObject({
 type CursorPayload = z.infer<typeof cursorPayload>;
 
 const rootTables = {
-  primitive: { table: primitives, target: "PRIMITIVE" },
-  effect: { table: effects, target: "EFFECT" },
-  capability: { table: capabilities, target: "CAPABILITY" },
-  heritage: { table: heritage, target: sql`(${heritage.kind}::text || '_TEMPLATE')::publish_target_type` },
-  item: { table: items, target: "ITEM" },
+  primitive: { table: primitives, target: "PRIMITIVE", versions: primitiveVersions, versionOwnerId: primitiveVersions.primitiveId },
+  effect: { table: effects, target: "EFFECT", versions: effectVersions, versionOwnerId: effectVersions.effectId },
+  capability: { table: capabilities, target: "CAPABILITY", versions: capabilityVersions, versionOwnerId: capabilityVersions.capabilityId },
+  heritage: { table: heritage, target: sql`(${heritage.kind}::text || '_TEMPLATE')::publish_target_type`,
+    versions: heritageVersions, versionOwnerId: heritageVersions.templateId },
+  item: { table: items, target: "ITEM", versions: itemVersions, versionOwnerId: itemVersions.itemId },
 } as const;
 
 type RootRow = OrderingKey & Record<string, unknown> & {
@@ -110,8 +111,10 @@ function createCursor(payload: CursorPayload, secret: string) {
 }
 
 async function scanRoots(kind: CreationKind, query: string, clerkId: string, after: OrderingKey | null,
-  category?: z.infer<typeof startingCategory>, monster = false) {
-  const { table, target } = rootTables[kind];
+  { startingCategory: category, monster, exactName, limit }: Pick<FindCreationsInput, "startingCategory" | "exactName"> & {
+    monster: boolean; limit: number;
+  }) {
+  const { table, target, versions, versionOwnerId } = rootTables[kind];
   const visible = visibilityCondition(target, sql`${table.id}`, sql`${table.userId}`, clerkId, sql`${table.isPublic}`);
   const keyset = after
     ? sql`WHERE (rank, "normalizedName" COLLATE "C", id COLLATE "C")
@@ -119,10 +122,18 @@ async function scanRoots(kind: CreationKind, query: string, clerkId: string, aft
     : sql.empty();
   const isPrimitive = kind === "primitive";
   const categoryCondition = category ? sql`AND ${primitives.category} = ${category}` : sql.empty();
+  const match = exactName ? sql`"normalizedName" = ${query}` : sql`strpos("normalizedName", ${query}) > 0`;
   // Primitive BU is authored directly. A primitive backed by another template
   // and any container have no independently verified cost in this query.
   const buCost = isPrimitive ? sql`CASE WHEN ${primitives.templatePrimitiveId} IS NULL THEN ${primitives.buCost} END` : sql`NULL::integer`;
-  const pin = isPrimitive ? sql`(
+  const matchedId = isPrimitive ? sql`matched.id::integer` : sql`matched.id::uuid`;
+  // Search only needs the current pin. Composition resolution loads the version
+  // history of individual results, including legacy delta chains when needed.
+  const pin = monster ? sql`(
+    SELECT CASE WHEN count(*) = 1 THEN min(${versions.id}::text) END
+    FROM ${versions}
+    WHERE ${versionOwnerId} = ${matchedId} AND ${versions.isLatest}
+  )` : isPrimitive ? sql`(
     SELECT ${primitiveVersions.id}::text
       FROM ${primitiveVersions}
       JOIN ${primitives} ON ${primitives.id} = ${primitiveVersions.primitiveId}
@@ -141,10 +152,10 @@ async function scanRoots(kind: CreationKind, query: string, clerkId: string, aft
         WHEN ${query} <> '' AND strpos("normalizedName", ${query}) = 1 THEN 1
         ELSE 2
       END AS rank
-      FROM visible WHERE strpos("normalizedName", ${query}) > 0
+      FROM visible WHERE ${match}
     ), matched AS (
       SELECT * FROM matches ${keyset}
-      ORDER BY rank, "normalizedName" COLLATE "C", id COLLATE "C" LIMIT ${scanLimit}
+      ORDER BY rank, "normalizedName" COLLATE "C", id COLLATE "C" LIMIT ${limit}
     )
     SELECT matched.*, ${pin} AS "versionId" FROM matched
     ORDER BY rank, "normalizedName" COLLATE "C", id COLLATE "C"
@@ -168,18 +179,21 @@ export async function findCreations(
   actor: CatalogueActor,
   options: { resource: string; cursorSecret: string; monster?: boolean },
 ) {
-  const { kind, minBu, maxBu, cursor, startingCategory: category } = findCreationsInput.parse(input);
+  const { kind, minBu, maxBu, cursor, exactName, startingCategory: category } = findCreationsInput.parse(input);
   const query = input.query.trim().replace(/\s+/gu, " ").toLowerCase();
   const { cursorSecret, resource } = options;
   if (!getCatalogueCursorSecret({ MCP_CURSOR_HMAC_SECRET: cursorSecret }) || !actor.id || !actor.clerkId) {
     throw new Error("Catalogue discovery is unavailable.");
   }
   const viewer = createHmac("sha256", cursorSecret).update(JSON.stringify([actor.id, actor.clerkId])).digest("hex");
-  const queryDigest = createHash("sha256").update(JSON.stringify([resource, kind, query, minBu ?? null, maxBu ?? null, category ?? null, ...(options.monster ? ["monster"] : [])])).digest("hex");
+  const queryDigest = createHash("sha256").update(JSON.stringify([resource, kind, query, minBu ?? null, maxBu ?? null, category ?? null,
+    ...(options.monster ? ["monster"] : []), ...(exactName ? ["exact-name"] : [])])).digest("hex");
   const now = Date.now();
   const after = cursor ? parseCursor(cursor, cursorSecret, viewer, queryDigest, now) : null;
-  const rows = await scanRoots(kind, query, actor.clerkId, after, category, options.monster);
-  const monsterNodes = options.monster ? await loadWorkspaceNodes(rows.map(row => `${kind}:${row.id}` as const)) : null;
+  const filterByCost = minBu !== undefined || maxBu !== undefined;
+  const rows = await scanRoots(kind, query, actor.clerkId, after, {
+    startingCategory: category, monster: options.monster ?? false, exactName, limit: filterByCost ? scanLimit : pageSize,
+  });
   const items: Array<{
     name: string;
     kind: CreationKind;
@@ -196,9 +210,8 @@ export async function findCreations(
     let row = original;
     examined++;
     last = { rank: row.rank, normalizedName: row.normalizedName, id: row.id };
-    if (monsterNodes) {
-      const versions = monsterNodes.get(`${kind}:${row.id}`)?.versions.filter(version => version.latest) ?? [];
-      const candidate = referenceSchema.parse({ kind: kind.toUpperCase(), id: row.id, versionId: versions.length === 1 ? versions[0]!.id : null });
+    if (options.monster) {
+      const candidate = referenceSchema.parse({ kind: kind.toUpperCase(), id: row.id, versionId: row.versionId });
       row = { ...row, versionId: null, buCost: null };
       if (candidate.versionId) {
         try {
@@ -212,7 +225,7 @@ export async function findCreations(
     }
     const cost = row.buCost;
     const knownCost = typeof cost === "number" && Number.isFinite(cost);
-    if ((minBu !== undefined || maxBu !== undefined) &&
+    if (filterByCost &&
         (!knownCost || (minBu !== undefined && cost < minBu) || (maxBu !== undefined && cost > maxBu))) continue;
     items.push({
       name: row.name,

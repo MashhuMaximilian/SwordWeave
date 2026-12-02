@@ -21,7 +21,6 @@ const configuration = {
     id: s.primitives.id,
     versions: s.primitiveVersions,
     versionEntity: s.primitiveVersions.primitiveId,
-    versionField: "primitiveId",
     relations: [],
   },
   effect: {
@@ -29,7 +28,6 @@ const configuration = {
     id: s.effects.id,
     versions: s.effectVersions,
     versionEntity: s.effectVersions.effectId,
-    versionField: "effectId",
     relations: [
       {
         table: s.effectPrimitives,
@@ -45,7 +43,6 @@ const configuration = {
     id: s.capabilities.id,
     versions: s.capabilityVersions,
     versionEntity: s.capabilityVersions.capabilityId,
-    versionField: "capabilityId",
     relations: [
       {
         table: s.capabilityPrimitives,
@@ -68,7 +65,6 @@ const configuration = {
     id: s.heritage.id,
     versions: s.heritageVersions,
     versionEntity: s.heritageVersions.templateId,
-    versionField: "templateId",
     relations: [
       {
         table: s.heritagePrimitives,
@@ -91,7 +87,6 @@ const configuration = {
     id: s.items.id,
     versions: s.itemVersions,
     versionEntity: s.itemVersions.itemId,
-    versionField: "itemId",
     relations: [
       {
         table: s.itemPrimitives,
@@ -123,7 +118,6 @@ const configuration = {
     id: AnyPgColumn;
     versions: AnyPgTable;
     versionEntity: AnyPgColumn;
-    versionField: string;
     relations: Relation[];
   }
 >;
@@ -132,15 +126,25 @@ export type LoadedNode = {
   links: Link[];
   versions: { id: string; number: number; latest: boolean; deltaKind: string; snapshot: Record<string, unknown> }[];
 };
+/** Keep only within a single locked operation that leaves existing definitions unmodified. */
+export type WorkspaceDefinitionCache = Map<EntityKey, LoadedNode>;
+
 /** One batch per entity type and depth, independent of character inventory size. */
 export async function loadWorkspaceNodes(
   keys: readonly EntityKey[],
   currentOnly = false,
+  cache?: WorkspaceDefinitionCache,
 ): Promise<Map<EntityKey, LoadedNode>> {
   const output = new Map<EntityKey, LoadedNode>();
+  const missing = keys.filter(key => {
+    const node = cache?.get(key);
+    if (!node) return true;
+    output.set(key, currentOnly ? { ...node, versions: node.versions.filter(version => version.latest) } : node);
+    return false;
+  });
   await Promise.all(
     (Object.keys(configuration) as EntityKind[]).map(async (kind) => {
-      const ids = keys
+      const ids = missing
         .filter((k) => k.startsWith(`${kind}:`))
         .map((k) =>
           kind === "primitive" ? Number(k.slice(10)) : k.slice(kind.length + 1),
@@ -150,7 +154,14 @@ export async function loadWorkspaceNodes(
       const [rows, versions, ...relations] = await Promise.all([
         db.select().from(config.table).where(inArray(config.id, ids)),
         db
-          .select()
+          .select({
+            entityId: config.versionEntity,
+            id: config.versions.id,
+            number: config.versions.versionNumber,
+            latest: config.versions.isLatest,
+            deltaKind: config.versions.deltaKind,
+            snapshot: config.versions.snapshot,
+          })
           .from(config.versions)
           .where(and(inArray(config.versionEntity, ids), currentOnly ? eq(config.versions.isLatest, true) : undefined)),
         ...config.relations.map((r) =>
@@ -171,19 +182,22 @@ export async function loadWorkspaceNodes(
               data,
             })),
         );
-        output.set(`${kind}:${id}`, {
+        const key: EntityKey = `${kind}:${id}`;
+        const node: LoadedNode = {
           row,
           links,
-          versions: (versions as Record<string, unknown>[])
-            .filter((v) => String(v[config.versionField]) === id)
+          versions: versions
+            .filter((v) => String(v.entityId) === id)
             .map((v) => ({
-              id: String(v["id"]),
-              number: Number(v["versionNumber"]),
-              latest: Boolean(v["isLatest"]),
-              deltaKind: String(v["deltaKind"] ?? "FULL"),
-              snapshot: (v["snapshot"] ?? {}) as Record<string, unknown>,
+              id: v.id,
+              number: v.number,
+              latest: v.latest,
+              deltaKind: v.deltaKind ?? "FULL",
+              snapshot: (v.snapshot ?? {}) as Record<string, unknown>,
             })),
-        });
+        };
+        output.set(key, node);
+        if (!currentOnly) cache?.set(key, node);
       }
     }),
   );

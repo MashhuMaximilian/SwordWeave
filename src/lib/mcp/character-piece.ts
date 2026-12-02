@@ -11,6 +11,8 @@ import { executeWorkspaceCreate } from "@/lib/character/workspace/create";
 import { withDraftExecution } from "@/lib/character/workspace/draft-scope";
 import { readDraftSheet } from "@/lib/character/workspace/draft-sheet";
 import { rollbackWorkspacePreview, workspaceBuildFingerprint } from "@/lib/character/workspace/drafts";
+import type { WorkspaceDefinitionCache } from "@/lib/character/workspace/load-nodes";
+import type { WorkspaceGraph } from "@/lib/character/workspace/model";
 import { readWorkspace } from "@/lib/character/workspace/read";
 import { splitProgressionSpend } from "@/lib/engine/bu-balance";
 import { withPublishingTransaction } from "@/lib/publishing/save-transaction";
@@ -42,7 +44,7 @@ function budget(sheet: Awaited<ReturnType<typeof readDraftSheet>>) {
   return { pool, spent, itemBuSpent, ...splitProgressionSpend(spent, pool, sheet.volatility.rating) };
 }
 
-async function planPiece(actor: CharacterActor, input: CompositionInput, graph: Awaited<ReturnType<typeof readWorkspace>>) {
+async function planPiece(actor: CharacterActor, input: CompositionInput, graph: WorkspaceGraph, definitions: WorkspaceDefinitionCache) {
   const { piece, channel } = input;
   if ((channel === "ITEM") !== (piece.kind === "item") ||
       (piece.kind === "heritage" && piece.fields.kind !== channel)) throw new OperationBlockError("VALIDATION_FAILED");
@@ -55,7 +57,7 @@ async function planPiece(actor: CharacterActor, input: CompositionInput, graph: 
   }
 
   if (piece.kind !== "capability" || piece.members.some(member => member.pin.kind !== "primitive")) {
-    return planComposedCharacterPiece(input.characterId, actor.clerkId, piece, graph);
+    return planComposedCharacterPiece(input.characterId, actor.clerkId, piece, graph, definitions);
   }
   const pins = await loadCreationCapabilityPrimitives(actor.clerkId, piece.members.map(({ pin }) => Number(pin.id)));
   const selected = piece.members.map(({ pin, role, quantity }) => {
@@ -80,14 +82,20 @@ async function planPiece(actor: CharacterActor, input: CompositionInput, graph: 
 async function readPiecePlan(actor: CharacterActor, input: CompositionInput) {
   const { characterId, expectedRevision } = input;
   const { character } = await requireCharacterAccess(actor, characterId, "OWNER");
-  const { canonical: graph, restricted, reachable } = await readVisibleGraph(actor, characterId);
+  // Preview, approval and apply each create their own cache while holding the character and publishing locks.
+  const definitions: WorkspaceDefinitionCache = new Map();
+  const graph = await readWorkspace(characterId, [], definitions);
+  const { restricted, reachable } = await readVisibleGraph(actor, characterId, graph);
   if (graph.revision !== expectedRevision) throw new OperationBlockError("STALE_REVIEW");
   if (restricted || hasUnresolvedGraphDependencies(graph) || !await authorizesMaterializedSheetInputs(characterId, reachable)) {
     throw new OperationBlockError("DEPENDENCY_UNAVAILABLE");
   }
-  const [piece, sheet] = await Promise.all([planPiece(actor, input, graph), readDraftSheet(characterId, graph)]);
+  const [piece, sheet] = await Promise.all([
+    planPiece(actor, input, graph, definitions),
+    readDraftSheet(characterId, graph, undefined, undefined, undefined, definitions),
+  ]);
   const before = budget(sheet);
-  return { characterName: character.name.slice(0, 200), piece, before,
+  return { characterName: character.name.slice(0, 200), piece, before, definitions,
     baseDigest: digestJson([workspaceBuildFingerprint(graph, character), piece.recipeDigest, before]) };
 }
 
@@ -100,11 +108,16 @@ async function attachCreatedPiece(actor: CharacterActor, input: CompositionInput
     throw error;
   }
   const { characterId, expectedRevision, channel } = input;
+  const { definitions } = plan;
+  let savedWorkspace: WorkspaceGraph | undefined;
   await withDraftExecution(characterId, actor.clerkId, () => executeWorkspaceCreate(characterId, actor.clerkId, {
     commandId, expectedRevision, kind: saved.entityKind, category: channel,
     existingId: saved.entityId, expectedVersionId: saved.versionPin, draft: {},
+  }, {
+    definitions,
+    onSavedWorkspace: graph => { savedWorkspace = graph; },
   }), true);
-  const graph = await readWorkspace(characterId);
+  const graph = savedWorkspace ?? await readWorkspace(characterId, [], definitions);
   const attached = graph.edges.find(edge => edge.parent === null && edge.child === `${saved.entityKind}:${saved.entityId}`);
   if (attached?.versionId !== saved.versionPin || attached.category !== channel || graph.revision !== expectedRevision + 1) {
     throw new OperationBlockError("STALE_REVIEW");
@@ -125,7 +138,7 @@ async function attachCreatedPiece(actor: CharacterActor, input: CompositionInput
       (pin.kind === "primitive" && !materialized.some(slot => slot.primitiveId === Number(pin.id) && slot.versionId === pin.versionId))
     ))) throw new OperationBlockError("STALE_REVIEW");
   }
-  const sheet = await readDraftSheet(characterId, graph);
+  const sheet = await readDraftSheet(characterId, graph, undefined, undefined, undefined, definitions);
   const after = budget(sheet);
   if (after.uncoveredExcess || sheet.volatility.exceeded) throw new OperationBlockError("VALIDATION_FAILED");
   const summary = { characterId, characterName: plan.characterName, channel, piece: plan.piece.root,

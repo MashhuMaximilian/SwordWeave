@@ -2,7 +2,7 @@ import { inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { primitiveVersions } from "@/db/schema";
 import { resolvePinnedNode } from "./pinned-versions";
-import type { LoadedNode } from "./load-nodes";
+import type { LoadedNode, WorkspaceDefinitionCache } from "./load-nodes";
 
 export function effectivePrimitiveDefinition<P extends Record<string, unknown>>(
   primitive: P, versionId: string | null | undefined, versions: LoadedNode["versions"],
@@ -18,11 +18,19 @@ export function effectivePrimitiveDefinition<P extends Record<string, unknown>>(
 
 /** One batched version read for the entire character, including both copies of
  * a definition when separate occurrences intentionally use different pins. */
-export async function effectivePrimitiveLinks<P extends Record<string, unknown>, L extends { primitiveId: number; versionId?: string | null; primitive: P }>(links: readonly L[]): Promise<L[]> {
+export async function effectivePrimitiveLinks<P extends Record<string, unknown>, L extends { primitiveId: number; versionId?: string | null; primitive: P }>(
+  links: readonly L[], definitions?: WorkspaceDefinitionCache,
+): Promise<L[]> {
   const ids = [...new Set(links.filter(link => link.versionId).map(link => link.primitiveId))];
   if (!ids.length) return [...links];
-  const rows = await db.select().from(primitiveVersions).where(inArray(primitiveVersions.primitiveId, ids));
   const grouped = new Map<number, LoadedNode["versions"]>();
+  const missing = ids.filter(id => {
+    const node = definitions?.get(`primitive:${id}`);
+    if (!node) return true;
+    grouped.set(id, node.versions);
+    return false;
+  });
+  const rows = missing.length ? await db.select().from(primitiveVersions).where(inArray(primitiveVersions.primitiveId, missing)) : [];
   for (const row of rows) {
     const versions = grouped.get(row.primitiveId) ?? [];
     versions.push({ id: row.id, number: row.versionNumber, latest: row.isLatest, deltaKind: row.deltaKind, snapshot: row.snapshot as Record<string, unknown> });

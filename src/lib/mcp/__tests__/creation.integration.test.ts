@@ -1328,6 +1328,9 @@ describe.skipIf(!pglitePath)("isolated starter build database", () => {
         .toMatchObject({ name: definition.name, visibility: "PRIVATE", startingVitality: 13 });
       const find = () => callCreationTool("find_monster_components", { kind: "primitive", query: "Storm" }, owner);
       expect((await find()).structuredContent).toMatchObject({ items: [expect.objectContaining({ pin: pin(ids.domain) })] });
+      const exact = (query: string) => callCreationTool("find_monster_components", { kind: "primitive", query, exactName: true }, owner);
+      expect((await exact("  STORM ")).structuredContent).toMatchObject({ items: [expect.objectContaining({ pin: pin(ids.domain), buCost: 4 })] });
+      expect((await exact("Stor")).structuredContent).toMatchObject({ items: [] });
       const pending = await prepare();
       expect(pending.isError).not.toBe(true);
       const { operationId } = pending.structuredContent as { operationId: string };
@@ -1335,6 +1338,7 @@ describe.skipIf(!pglitePath)("isolated starter build database", () => {
       expect(await db.select().from(schema.monsters)).toHaveLength(before);
       await db.delete(follows).where(eq(follows.followerId, actor.id));
       expect((await find()).structuredContent).toMatchObject({ items: [] });
+      expect((await exact("Storm")).structuredContent).toMatchObject({ items: [] });
       await expect(getOperationReview(owner, operationId)).rejects.toThrow();
       await db.insert(follows).values({ followerId: actor.id, followingId: author.id });
       await approve(operationId, owner);
@@ -1377,6 +1381,8 @@ describe.skipIf(!pglitePath)("isolated starter build database", () => {
         references: [{ kind: "CAPABILITY", id: capability!.id, versionId: version!.id }] };
       const preview = await callCreationTool("preview_monster_companion", { definition }, owner);
       expect(preview.structuredContent).toMatchObject({ name: definition.name, spentBu: 4 });
+      const found = await findCreations({ kind: "capability", query: capability!.name, exactName: true, maxBu: 4 }, owner, { ...opts, monster: true });
+      expect(found.items).toEqual([expect.objectContaining({ buCost: 4, pin: { kind: "capability", id: capability!.id, versionId: version!.id } })]);
       const result = await callCreationTool("prepare_monster_companion_save", {
         characterId: character!.id, expectedRevision: 0, definition,
       }, owner);

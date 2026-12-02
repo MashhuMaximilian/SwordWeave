@@ -4,6 +4,7 @@ import { activeRestrictions, occurrenceEnabled, type ConsequenceOccurrence } fro
 import { effectiveAvailability, instanceSupplyPaths } from "./model";
 import { readWorkspace } from "./read";
 import type { WorkspaceGraph } from "./model";
+import type { WorkspaceDefinitionCache } from "./load-nodes";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { characters, characterConsequences } from "@/db/schema";
@@ -15,6 +16,7 @@ export async function readDraftSheet(
   characterId: string, currentGraph?: WorkspaceGraph, proposedVitality?: number,
   proposedConsequences?: readonly ConsequenceOccurrence[],
   proposedProgression?: Pick<CharacterSheetInput, "level" | "dmBonusBu">,
+  definitions?: WorkspaceDefinitionCache,
 ) {
   const row = await db.query.characters.findFirst({
     where: eq(characters.id, characterId),
@@ -29,7 +31,7 @@ export async function readDraftSheet(
     currentGraph ?? readWorkspace(characterId),
     proposedConsequences ?? db.select().from(characterConsequences).where(eq(characterConsequences.characterId, characterId))
       .then(rows => rows.filter(condition => !condition.deletedAt).map(condition => condition.occurrence)),
-    effectivePrimitiveLinks(row.primitiveLinks),
+    effectivePrimitiveLinks(row.primitiveLinks, definitions),
   ]);
   const restrictions = activeRestrictions(occurrences);
   const input: CharacterSheetInput = {
