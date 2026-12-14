@@ -1,6 +1,10 @@
 import { collections } from "@/db/schema/collections";
 import { monsters } from "@/db/schema/monsters";
-import { monsterLibraryColumns,monsterRowsToLibraryItems } from "./monster-library-item";
+import {
+  monsterLibraryColumns,
+  monsterLibraryPublication,
+  monsterRowsToLibraryItems,
+} from "./monster-library-item";
 import {
   canonicalLibraryCategory,
   libraryCategoryMembers,
@@ -365,8 +369,9 @@ export class LibraryQueryBudgetError extends Error { constructor(){super("Librar
 /** Rendered mechanics, transitive BU and mechanic search require the full candidate
  * graph. Normal browsing sorts only metadata and hydrates the selected page. */
 function canStageLibrary(q:LibraryQuery):boolean {
- return !q.search?.trim() && !["BU","BU_DESC"].includes(q.sort??"LIKES")
-  && q.minBu===undefined && q.maxBu===undefined && !q.tier && !q.definitionKind
+ const usesBudget = q.sort === "BU" || q.sort === "BU_DESC" || q.minBu !== undefined || q.maxBu !== undefined;
+ return !q.search?.trim() && (!usesBudget || q.targetType === "MONSTER")
+  && !q.tier && !q.definitionKind
   && !q.mirrorableOnly && !q.recipient && !q.conditionMode && !q.mechanicTarget
   && q.magnitude===undefined && q.minMagnitude===undefined && q.maxMagnitude===undefined && !q.tags?.length;
 }
@@ -767,6 +772,28 @@ export function publicationVisibilityFilter(target:string|SQL,id:SQL,legacyPubli
   return sql`${effective}=${tier}`;
 }
 
+function characterLibraryAccess(viewer?: string) {
+  return visibilityCondition("CHARACTER", sql`${characters.id}`, sql`${characters.userId}`, viewer, sql`${characters.isPublic}`);
+}
+
+function monsterLibraryAccess(viewer: string | null) {
+  return directVisibilityCondition(sql`${monsters.userId}`, sql`${monsters.visibility}`, viewer);
+}
+
+function encounterLibraryAccess(viewer: string | null) {
+  return directVisibilityCondition(sql`${encounters.ownerId}`, sql`${encounters.visibility}`, viewer);
+}
+
+/** Counts for the unfiltered Library shelves, using the same access gates as browsing. */
+export async function countLibraryShelves(viewer?: string) {
+  const [charactersCount, monstersCount, encountersCount] = await Promise.all([
+    db.$count(characters, characterLibraryAccess(viewer)),
+    db.$count(monsters, monsterLibraryAccess(viewer ?? null)),
+    db.$count(encounters, encounterLibraryAccess(viewer ?? null)),
+  ]);
+  return { charactersCount, monstersCount, encountersCount };
+}
+
 async function fetchCollections(q: LibraryFetchQuery): Promise<LibraryItem[]> {
   const gates:SQL[]=[candidateCondition(q,"COLLECTION",sql`${collections.id}`),directVisibilityCondition(sql`${collections.ownerId}`,sql`${collections.visibility}`,q.viewerClerkId??null)];
   if(q.collectionId) gates.push(collectionMembershipCondition(q,"COLLECTION",sql`${collections.id}`,sql`${collections.ownerId}`,sql`'collection'::text`),sql`EXISTS(SELECT 1 FROM collections container WHERE container.id::text=${q.collectionId} AND (container.system_kind IS NULL OR container.system_kind='FAVORITES'))`);
@@ -781,13 +808,25 @@ async function fetchCollections(q: LibraryFetchQuery): Promise<LibraryItem[]> {
 
 async function fetchEncounters(q: LibraryFetchQuery): Promise<LibraryItem[]> {
   if(q.pageIds && !q.pageIds.some(id=>id.startsWith("ENCOUNTER:")))return [];
-  const gates:SQL[]=[candidateCondition(q,"ENCOUNTER",sql`${encounters.id}`),directVisibilityCondition(sql`${encounters.ownerId}`,sql`${encounters.visibility}`,q.viewerClerkId??null)];
+  const gates:SQL[]=[candidateCondition(q,"ENCOUNTER",sql`${encounters.id}`),encounterLibraryAccess(q.viewerClerkId ?? null)];
   if(q.collectionId)gates.push(collectionMembershipCondition(q,"ENCOUNTER",sql`${encounters.id}`,sql`${encounters.ownerId}`,sql`NULL::text`));
   if(q.authorClerkId)gates.push(eq(encounters.ownerId,q.authorClerkId));
   if(q.authorUsername)gates.push(sql`EXISTS(SELECT 1 FROM users u WHERE u.clerk_user_id=${encounters.ownerId} AND u.username=${q.authorUsername})`);
   if(q.visibility)gates.push(eq(encounters.visibility,q.visibility));
   if(q.kind==="fork")gates.push(sql`false`);
   if(q.search)gates.push(ilike(encounters.name,`%${q.search}%`));
+  if (q.metadataOnly) {
+    const rows = await readLibraryCandidates(
+      db.select({
+        id: encounters.id,
+        name: encounters.name,
+        userId: encounters.ownerId,
+        createdAt: encounters.updatedAt,
+      }).from(encounters).where(and(...gates)),
+      q,
+    );
+    return metadataItems(rows.map(row => ({ ...row, sourceOrigin: null })), "ENCOUNTER");
+  }
   const ids=await readLibraryCandidates(db.select({id:encounters.id}).from(encounters).where(and(...gates)),q);
   const entries=[];
   for(let offset=0;offset<ids.length;offset+=100)entries.push(...await listEncounterDirectory(q.viewerClerkId??null,{ids:ids.slice(offset,offset+100).map(row=>row.id),limit:100}));
@@ -797,7 +836,10 @@ async function fetchEncounters(q: LibraryFetchQuery): Promise<LibraryItem[]> {
 async function fetchMonsters(q:LibraryFetchQuery):Promise<LibraryItem[]> {
  const viewer=q.viewerClerkId??null;
  if(q.pageIds&&!q.pageIds.some(key=>key.startsWith("MONSTER:")))return [];
- const conditions:SQL[]=[candidateCondition(q,"MONSTER",sql`${monsters.id}`),sql`(${monsters.visibility}='PUBLIC' OR ${monsters.userId}=${viewer} OR (${monsters.visibility}='FOLLOWERS_ONLY' AND EXISTS(SELECT 1 FROM follows f JOIN users a ON a.id=f.following_id JOIN users v ON v.id=f.follower_id WHERE a.clerk_user_id=${monsters.userId} AND v.clerk_user_id=${viewer})))`];
+ const conditions = [
+  candidateCondition(q, "MONSTER", sql`${monsters.id}`),
+  monsterLibraryAccess(viewer),
+ ];
  if(q.collectionId)conditions.push(collectionMembershipCondition(q,"MONSTER",sql`${monsters.id}`,sql`${monsters.userId}`,sql`CASE WHEN ${monsters.forkedFromId} IS NOT NULL THEN 'fork:' || ${monsters.forkedFromId}::text ELSE NULL END`));
  if(q.authorClerkId)conditions.push(eq(monsters.userId,q.authorClerkId));
  if(q.authorUsername)conditions.push(sql`EXISTS(SELECT 1 FROM users u WHERE u.clerk_user_id=${monsters.userId} AND u.username=${q.authorUsername})`);
@@ -805,6 +847,18 @@ async function fetchMonsters(q:LibraryFetchQuery):Promise<LibraryItem[]> {
  if(q.visibility)conditions.push(eq(monsters.visibility,q.visibility));
  if(q.kind==="fork")conditions.push(sql`${monsters.forkedFromId} IS NOT NULL`);
  if(q.kind==="creation")conditions.push(isNull(monsters.forkedFromId));
+ if (q.metadataOnly) {
+   const { id, userId, name, createdAt, visibility, forkedFromId, budget } = monsterLibraryColumns;
+   const rows = await readLibraryCandidates(
+     db.select({ id, userId, name, createdAt, visibility, forkedFromId, budget })
+       .from(monsters).where(and(...conditions)),
+     q,
+   );
+   return metadataItems(rows, "MONSTER").map((item, index) => {
+     const row = rows[index]!;
+     return { ...item, ...monsterLibraryPublication(row), buCost: row.budget };
+   });
+ }
  const rows=await readLibraryCandidates(db.select(monsterLibraryColumns).from(monsters).where(and(...conditions)),q);
  return monsterRowsToLibraryItems(rows,viewer);
 }
@@ -1209,7 +1263,7 @@ async function fetchCharacters(q: LibraryFetchQuery): Promise<LibraryItem[]> {
       ),
     );
   } else {
-    const visible=visibilityCondition("CHARACTER",sql`${characters.id}`,sql`${characters.userId}`,q.viewerClerkId,sql`${characters.isPublic}`);
+    const visible = characterLibraryAccess(q.viewerClerkId);
     conditions.push(q.collectionId && q.viewerClerkId ? sql`(${visible} OR EXISTS(SELECT 1 FROM character_shares cs JOIN users u ON u.id=cs.shared_with_user_id WHERE cs.character_id=${characters.id} AND cs.revoked_at IS NULL AND u.clerk_user_id=${q.viewerClerkId}))` : visible);
   }
   if(q.visibility) conditions.push(publicationVisibilityFilter("CHARACTER",sql`${characters.id}`,sql`${characters.isPublic}`,q.visibility));

@@ -20,6 +20,15 @@ export const monsterLibraryColumns = {
  imageUrl:sql<string|null>`${monsters.definition}->>'imageUrl'`,
 };
 export type MonsterLibraryRow={id:string;userId:string;name:string;description:string;visibility:"PUBLIC"|"FOLLOWERS_ONLY"|"PRIVATE";createdAt:Date;forkedFromId:string|null;version:number;budget:number;size:string;compositionReferences?:MonsterReference[]|null;compositionPins?:MonsterComponentPin[]|null;compositionSlots?:MonsterSlot[]|null;imageUrl?:string|null;sourceOrigin?:string|null};
+export function monsterLibraryPublication(row: Pick<MonsterLibraryRow, "userId" | "createdAt" | "visibility" | "forkedFromId">) {
+  return {
+    publishedAt: row.visibility === "PRIVATE" ? null : row.createdAt,
+    sourceOrigin: row.forkedFromId
+      ? `fork:${row.forkedFromId}`
+      : row.userId.startsWith("system:") ? row.userId : null,
+  };
+}
+
 export function monsterToLibraryItem(row:MonsterLibraryRow):LibraryItem {
  const imageUrl = monsterArtwork(row);
  const compositionPaths: LibraryCompositionPath[] = (row.compositionSlots ?? []).flatMap(slot => (slot.supplyKeys ?? [[`primitive:${slot.primitiveId}`]]).map(chain => ({
@@ -33,17 +42,20 @@ export function monsterToLibraryItem(row:MonsterLibraryRow):LibraryItem {
  return {id:`MONSTER:${row.id}`,targetType:"MONSTER",targetId:row.id,name:row.name,description:row.description,
  compositionPaths, mechanicalDescription:`${row.size.toLowerCase()} · ${row.budget} BU budget`,category:"Monster / NPC",buCost:row.budget,
  authorId:row.userId,authorUsername:null,authorDisplayName:null,authorAvatarUrl:null,authorIsAdmin:false,
- publishedAt:row.visibility==="PRIVATE"?null:row.createdAt,visibility:row.visibility,versionNumber:row.version,
- likesCount:0,dislikesCount:0,forkCount:0,tags:[],sourceOrigin:row.forkedFromId?`fork:${row.forkedFromId}`:row.userId.startsWith("system:")?row.userId:null,
+ ...monsterLibraryPublication(row),visibility:row.visibility,versionNumber:row.version,
+ likesCount:0,dislikesCount:0,forkCount:0,tags:[],
  imageUrl,iconSource:imageUrl?"UPLOAD":"GAME_ICONS",iconKey:imageUrl?null:"lorc/gluttonous-smile",iconUrl:imageUrl,iconColor:"#ffffff"};
 }
 
 /** Older templates are resolved through the same pinned graph as their preview.
  * Access to root rows must already be checked by the calling catalogue query. */
 export async function monsterRowsToLibraryItems(rows:MonsterLibraryRow[], viewerId?:string|null):Promise<LibraryItem[]> {
+ const needsComposition = (row: MonsterLibraryRow): row is MonsterLibraryRow & { compositionReferences: MonsterReference[] } =>
+   !row.compositionSlots?.length && !!row.compositionReferences?.length;
+ if (!rows.some(needsComposition)) return rows.map(monsterToLibraryItem);
+ const { resolveMonsterComposition } = await import("@/lib/monsters/composition");
  return Promise.all(rows.map(async row => {
-  if(row.compositionSlots?.length || !row.compositionReferences?.length) return monsterToLibraryItem(row);
-  const {resolveMonsterComposition}=await import("@/lib/monsters/composition");
+  if (!needsComposition(row)) return monsterToLibraryItem(row);
   try {
    const compositionSlots=await resolveMonsterComposition({references:row.compositionReferences,...(row.compositionPins?{componentPins:row.compositionPins}:{})},viewerId,undefined,{trustedPinnedComposition:!!row.compositionPins});
    return monsterToLibraryItem({...row,compositionSlots});

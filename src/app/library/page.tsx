@@ -21,13 +21,13 @@ import {
   primitives,
   heritage,
 } from "@/db/schema";
-import { queryLibrary, visibilityCondition } from "@/lib/publishing/library-query";
+import { countLibraryShelves, visibilityCondition } from "@/lib/publishing/library-query";
 
 export const dynamic = "force-dynamic";
 
 export default async function LibraryHubPage() {
   const {userId:viewer}=await auth();
-  const [primitiveCounts, capabilityCount, effectCount, templateCounts, recentCapabilities] =
+  const [primitiveCounts, capabilityCount, effectCount, templateCounts, recentCapabilities, shelfCounts] =
     await Promise.all([
       db.select({ category: primitives.category, count: count() })
         .from(primitives)
@@ -55,17 +55,11 @@ export default async function LibraryHubPage() {
         .where(visibilityCondition("CAPABILITY",sql`${capabilities.id}`,sql`${capabilities.userId}`,viewer??undefined,sql`${capabilities.isPublic}`))
         .orderBy(desc(capabilities.createdAt), asc(capabilities.name))
         .limit(6),
+      countLibraryShelves(viewer ?? undefined),
     ]);
 
   const primitiveCount = primitiveCounts.reduce((total, row) => total + row.count, 0);
   const templateCount = new Map(templateCounts.map(row => [row.kind, row.count]));
-
-  // PLAN Eilxina (Mashu 2026-09-09): /library hub CHARACTER tile.
-  // Uses the same queryLibrary() dispatch the browse page uses,
-  // filtered to targetType=CHARACTER + sort by recency. Limit is
-  // generous (we only need the count + top row for the preview).
-  const [characterLibrary,monsterLibrary,encounterLibrary] = await Promise.all([queryLibrary({targetType:"CHARACTER",sort:"RECENT",limit:1,...(viewer?{viewerClerkId:viewer}:{})}),queryLibrary({targetType:"MONSTER",sort:"RECENT",limit:1,...(viewer?{viewerClerkId:viewer}:{})}),queryLibrary({targetType:"ENCOUNTER",sort:"RECENT",limit:1,...(viewer?{viewerClerkId:viewer}:{})})]);
-  const characterCount=characterLibrary.total;
 
   const collections = [
     { name: "Primitives", type: "PRIMITIVE", icon: CircuitBoard, tone: "gold", count: primitiveCount, caption: "Individual rules", description: "Reusable access, bonuses, movement and fictional permissions your character can own." },
@@ -77,9 +71,9 @@ export default async function LibraryHubPage() {
     { name: "Upbringings", type: "UPBRINGING_TEMPLATE", icon: ScrollText, count: templateCount.get("UPBRINGING") ?? 0, description: "Their background, work, learning and early training." },
     { name: "Manifests", type: "MANIFEST_TEMPLATE", icon: Wand2, count: templateCount.get("MANIFEST") ?? 0, description: "Their main role and developing build." },
     { name: "Builds", type: "BUILD_TEMPLATE", icon: Crown, count: null, description: "Foundations shared by the community." },
-    { name: "Monsters & NPCs", type: "MONSTER", icon: Shield, count: monsterLibrary.total, description: "Find creatures for your world and independent sheets for your table." },
-    { name: "Encounters", type: "ENCOUNTER", icon: Swords, count: encounterLibrary.total, description: "Inspect prepared scenes and start your own private run." },
-    { name: "Characters", type: "CHARACTER", icon: Swords, count: characterCount, description: "Meet a character. Make your own version." },
+    { name: "Monsters & NPCs", type: "MONSTER", icon: Shield, count: shelfCounts.monstersCount, description: "Find creatures for your world and independent sheets for your table." },
+    { name: "Encounters", type: "ENCOUNTER", icon: Swords, count: shelfCounts.encountersCount, description: "Inspect prepared scenes and start your own private run." },
+    { name: "Characters", type: "CHARACTER", icon: Swords, count: shelfCounts.charactersCount, description: "Meet a character. Make your own version." },
   ];
   return (
     <div className="sw-library-landing">
