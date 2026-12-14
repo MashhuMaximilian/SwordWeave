@@ -24,7 +24,7 @@ vi.mock("@/db/client", () => ({
             const query = new PgDialect().sqlToQuery(where);
             const ids = query.sql.includes("::text IN") ? new Set(query.params) : null;
             const rows = (fixture.rows.get(name) ?? [])
-              .filter(row => !ids || ids.has(row.id))
+              .filter(row => !ids || ids.has(row["id"]))
               .slice(0, limit);
             const keys = Object.keys(columns);
             fixture.reads.push({ table: name, columns: keys, returned: rows.length });
