@@ -111,7 +111,12 @@ export function shuffleGuestMonster(value: MonsterDefinition, catalog: GuestMons
   if (!Number.isSafeInteger(budget) || budget < 1 || budget > prepared.sheet.availableBudget) throw new Error("Choose a shuffle budget within the creature's available budget.");
   if (prepared.sheet.spent > budget) throw new Error("Kept components exceed this shuffle budget. Increase it or unlock some choices.");
   const pool = [...new Set(selectedKinds)].flatMap(kind => (kind === "PRIMITIVE" ? catalog.primitives : catalog.capabilities)
-    .map(entry => ({ data: row(entry), kind })).filter(({ data }) => typeof data["buCost"] === "number" && data["buCost"] > 0 && data["buCost"] <= budget));
+    .map(entry => ({ data: row(entry), kind })).filter(({ data }) => {
+      // Capabilities have no independent BU price. The resolver below
+      // calculates the actual cost of their primitive graph and overlaps.
+      if (kind === "CAPABILITY") return ["primitiveLinks","effectLinks"].some(key => Array.isArray(data[key]) && data[key].length);
+      return typeof data["buCost"] === "number" && data["buCost"] > 0 && data["buCost"] <= budget;
+    }));
   const random = options.random ?? Math.random;
   for (let index = pool.length - 1; index > 0; index--) {
     const other = Math.floor(random() * (index + 1));

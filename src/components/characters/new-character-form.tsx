@@ -406,31 +406,35 @@ function AccountNewCharacterForm({accountId}:{accountId:string|null}) {
     stepHeading.current?.focus();
   }, [step]);
 
-  const loadPrimitives = useCallback(async () => {
-    const response = await fetch("/api/primitives");
-    if (!response.ok)
-      throw new Error("The primitive library could not be opened.");
-    const payload = (await response.json()) as {
-      primitives?: PrimitiveOption[];
-    };
-    setPrimitives(payload.primitives ?? []);
-    return payload.primitives ?? [];
+  const loadPrimitive = useCallback(async (id:number) => {
+    const response = await fetch(`/api/primitives/options?mode=creation&id=${id}`,{cache:"no-store"});
+    if (!response.ok) throw new Error("The new primitive could not be loaded.");
+    const data = await response.json() as {primitives:PrimitiveOption[]};
+    const row = data.primitives.find(p=>p.id === id);
+    if (!row) throw new Error("The saved primitive could not be loaded. Try returning again.");
+    setPrimitives(current=>[...current.filter(p=>p.id !== id),row]);
   }, []);
 
   useCreationAuthoringReturn(accountId,"complete",draftLoaded&&hydratedAccount===accountId,creationDraftId,async entry=>{
     if(entry.targetType!=="PRIMITIVE")throw new Error("This creation step accepts primitives. You can add other entries from the character sheet.");
-    const refreshed=await loadPrimitives();if(!refreshed.some(p=>p.id===Number(entry.targetId)))throw new Error("The saved primitive could not be loaded. Try returning again.");setSelectedPrimitiveIds(previous=>[...new Set([...previous,Number(entry.targetId)])]);starterApplied.current=true;setReturnNotice(`${entry.name} selected for your character.`);
+    await loadPrimitive(Number(entry.targetId));setSelectedPrimitiveIds(previous=>[...new Set([...previous,Number(entry.targetId)])]);starterApplied.current=true;setReturnNotice(`${entry.name} selected for your character.`);
   },message=>setError(message));
   useEffect(() => {
     let current = true;
-    fetch("/api/primitives")
+    if (!accountId) return;
+    const controller = new AbortController();
+    fetch("/api/primitives/options?mode=creation",{signal:controller.signal,cache:"no-store"})
       .then(async (response) => {
         if (!response.ok)
           throw new Error("The primitive library could not be opened.");
         return response.json() as Promise<{ primitives?: PrimitiveOption[] }>;
       })
       .then((payload) => {
-        if (current) setPrimitives(payload.primitives ?? []);
+        if (current) setPrimitives(saved => {
+          const merged = new Map((payload.primitives ?? []).map(row=>[row.id,row]));
+          for (const row of saved) merged.set(row.id,row);
+          return [...merged.values()];
+        });
       })
       .catch((reason) => {
         if (current)
@@ -445,8 +449,9 @@ function AccountNewCharacterForm({accountId}:{accountId:string|null}) {
       });
     return () => {
       current = false;
+      controller.abort();
     };
-  }, []);
+  }, [accountId]);
 
   const options = useMemo(() => {
     const usable = primitives.filter((primitive) => {
@@ -580,7 +585,7 @@ function AccountNewCharacterForm({accountId}:{accountId:string|null}) {
   const handleDomainSaved = useCallback(
     async (primitiveId: number) => {
       try {
-        await loadPrimitives();
+        await loadPrimitive(primitiveId);
         setSelectedPrimitiveIds((current) =>
           current.includes(primitiveId) ? current : [...current, primitiveId],
         );
@@ -592,7 +597,7 @@ function AccountNewCharacterForm({accountId}:{accountId:string|null}) {
         );
       }
     },
-    [loadPrimitives],
+    [loadPrimitive],
   );
 
   function goNext() {
@@ -909,7 +914,7 @@ function AccountNewCharacterForm({accountId}:{accountId:string|null}) {
         primitives={primitives}
         options={options}
         primitivesLoading={catalogLoading}
-        onRefreshPrimitives={loadPrimitives}
+        onRefreshPrimitives={loadPrimitive}
         onChangeMode={() => setCreationMode(null)}
       />
     </>);
@@ -1299,7 +1304,7 @@ function QuickBuildForm({
   primitives: PrimitiveOption[];
   options: Record<PackageSlot, PrimitiveOption[]>;
   onChangeMode: () => void;
-  onRefreshPrimitives: () => Promise<unknown>;
+  onRefreshPrimitives: (id:number) => Promise<unknown>;
   primitivesLoading: boolean;
 }) {
   const router = useRouter();
@@ -1409,17 +1414,31 @@ function QuickBuildForm({
   const setField = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setState((previous) => ({ ...previous, [key]: value }));
   const nameInput = useRef<HTMLInputElement>(null);
-  const loadCatalog = useCallback(async (signal?: AbortSignal) => {
+  const refreshedHeritages = useRef(new Map<string,QuickbuildCatalog>());
+  const loadCatalog = useCallback(async (signal?: AbortSignal, id?: string) => {
     try {
-      const response = await fetch("/api/characters/quickbuild/catalog", {
+      const suffix = id ? `?id=${encodeURIComponent(id)}` : "";
+      const response = await fetch(`/api/characters/quickbuild/catalog${suffix}`, {
         signal: signal ?? null,
+        cache:"no-store",
       });
       if (!response.ok)
         throw Error("The heritage library could not be loaded.");
       const next = (await response.json()) as QuickbuildCatalog;
       if (!signal?.aborted) {
-        setCatalog(next);
-        setCatalogError(null);
+        // The individual refresh can race the initial catalogue request
+        // when returning from authoring. The fresh record wins either way.
+        if (id) refreshedHeritages.current.set(id,next);
+        const additions = [...refreshedHeritages.current.values()];
+        setCatalog(current => {
+          const base = id ? current : next;
+          if (!base) return null;
+          return {
+            heritages: [...new Map([...base.heritages,...additions.flatMap(item=>item.heritages)].map(row=>[row.id,row])).values()],
+            primitives: [...new Map([...base.primitives,...additions.flatMap(item=>item.primitives)].map(row=>[row.id,row])).values()],
+          };
+        });
+        if (!id) setCatalogError(null);
       }
       return next;
     } catch (reason) {
@@ -1528,9 +1547,9 @@ function QuickBuildForm({
     savedPackages,
   ]);
   useCreationAuthoringReturn(accountId,"quick",loaded,creationDraftId,async entry=>{
-    if(entry.targetType==="PRIMITIVE"){await onRefreshPrimitives();setPackageIds(previous=>[...new Set([...previous,Number(entry.targetId)])]);}
+    if(entry.targetType==="PRIMITIVE"){await onRefreshPrimitives(Number(entry.targetId));setPackageIds(previous=>[...new Set([...previous,Number(entry.targetId)])]);}
     else if(entry.targetType==="ITEM"){setItemIds(previous=>[...new Set([...previous,entry.targetId])]);}
-    else if(entry.targetType.endsWith("_TEMPLATE")){const refreshed=await loadCatalog();if(!refreshed?.heritages.some(h=>h.id===entry.targetId))throw new Error("The saved heritage could not be loaded. Try returning again.");const kind=entry.targetType.replace("_TEMPLATE","") as QuickbuildKind;setSelection(previous=>({...previous,[kind]:entry.targetId}));}
+    else if(entry.targetType.endsWith("_TEMPLATE")){const refreshed=await loadCatalog(undefined,entry.targetId);if(!refreshed?.heritages.some(h=>h.id===entry.targetId))throw new Error("The saved heritage could not be loaded. Try returning again.");const kind=entry.targetType.replace("_TEMPLATE","") as QuickbuildKind;setSelection(previous=>({...previous,[kind]:entry.targetId}));}
     else throw new Error("Add this entry from the character sheet after creation.");
     setReturnNotice(`${entry.name} selected for your character.`);
   },message=>setError(message));
@@ -1658,7 +1677,7 @@ function QuickBuildForm({
   }
   const handleDomainSaved = useCallback(
     (id: number) => {
-      void onRefreshPrimitives();
+      void onRefreshPrimitives(id).catch(error=>setError(error.message));
       setPackageIds((previous) =>
         previous.includes(id) ? previous : [...previous, id],
       );
@@ -2335,7 +2354,7 @@ function QuickBuildForm({
                 setError(
                   "This heritage is not available for creation. Refresh the library and choose again.",
                 );
-                void loadCatalog();
+                void loadCatalog(undefined,heritageId);
                 return;
               }
               setSelection((previous) => ({

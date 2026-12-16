@@ -95,9 +95,9 @@ export function LibraryBrowseClient({
   page,
   totalPages,
   initialState,
-  primitiveCategories,
+  primitiveCategories: initialCategories,
   familyTiers,
-  itemTags = [],
+  itemTags: initialTags = [],
   activeTags = [],
   engagement,
   currentUserInternalId,
@@ -107,7 +107,26 @@ export function LibraryBrowseClient({
     initialItems[0] ?? null,
   );
   const [state, setState] = useState<LibraryToolbarState>(initialState);
-  useEffect(() => setState(initialState), [initialState]);
+  const [lastInitial, setLastInitial] = useState(initialState);
+  if (lastInitial !== initialState) {
+    setLastInitial(initialState);
+    setState(initialState);
+  }
+  const [facets, setFacets] = useState<{ type: string; options: Props["primitiveCategories"] }>();
+  const primitiveCategories = facets?.type === "PRIMITIVE" ? facets.options : initialCategories;
+  const itemTags = facets?.type === "ITEM" ? facets.options : initialTags;
+  useEffect(() => {
+    const type = ["ALL", "GROUP_MECHANICS"].includes(state.typeFilter) ? "PRIMITIVE" : state.typeFilter;
+    if (fixedType || state.typeFilter === initialState.typeFilter || type === initialState.typeFilter || (type !== "ITEM" && type !== "PRIMITIVE")) return;
+    const controller = new AbortController();
+    fetch(`/api/library/facets?type=${type}`, { signal: controller.signal, cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!controller.signal.aborted && Array.isArray(data?.options)) setFacets({ type, options: data.options });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [state.typeFilter, initialState.typeFilter, fixedType]);
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
     if (state.typeFilter !== "ALL" && !state.typeFilter.startsWith("GROUP_")) params.set("targetType", state.typeFilter);
@@ -128,18 +147,18 @@ export function LibraryBrowseClient({
   const [detailOpen, setDetailOpen] = useState(false);
   const [nestedPreview, setNestedPreview] = useState<{targetType:string;targetId:string;name:string} | null>(null);
   const [familyExpanded, setFamilyExpanded] = useState(true);
-  const [visibleFamilyTiers, setVisibleFamilyTiers] = useState(familyTiers);
+  const [fetchedTiers, setFetchedTiers] = useState<{ category: string; tiers: PrimitiveFamilyTier[] }>();
+  const initialFamily = state.category === initialState.category && initialState.typeFilter === "PRIMITIVE";
+  const visibleFamilyTiers = initialFamily ? familyTiers : fetchedTiers?.category === state.category ? fetchedTiers.tiers : [];
   useEffect(() => {
-    if (state.category === initialState.category) { setVisibleFamilyTiers(familyTiers); return; }
-    setVisibleFamilyTiers([]);
-    if (!state.category) return;
+    if (state.typeFilter !== "PRIMITIVE" || initialFamily || !state.category) return;
     const controller = new AbortController();
     fetch(`/api/library/family-tiers?category=${encodeURIComponent(state.category)}`, {signal: controller.signal})
       .then(response => response.ok ? response.json() : null)
-      .then(result => { if (!controller.signal.aborted) setVisibleFamilyTiers(result?.tiers ?? []); })
+      .then(result => { if (!controller.signal.aborted) setFetchedTiers({ category: state.category, tiers: result?.tiers ?? [] }); })
       .catch(() => {});
     return () => controller.abort();
-  }, [state.category, initialState.category, familyTiers]);
+  }, [state.typeFilter, initialFamily, state.category]);
   const workbenchRef = useRef<HTMLDivElement>(null);
   const [leftWidth, setLeftWidth] = useState(270);
   const [rightWidth, setRightWidth] = useState(330);
@@ -235,7 +254,7 @@ export function LibraryBrowseClient({
         />
       </div>
     ),
-    [phone, state, onStateChange, primitiveCategories, itemTags, activeTags, fixedType],
+    [state, onStateChange, primitiveCategories, itemTags, activeTags, fixedType],
   );
   useFilterSlot(filterPanelContent);
 

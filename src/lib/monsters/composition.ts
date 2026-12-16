@@ -1,3 +1,4 @@
+import type { createMonsterPageLoader } from "./page-loader";
 import { readableMonsterComponents } from "./visibility";
 import { loadWorkspaceNodes,type LoadedNode } from "@/lib/character/workspace/load-nodes";
 import { resolvePinnedNode } from "@/lib/character/workspace/pinned-versions";
@@ -11,7 +12,7 @@ import { db } from "@/db/client";
 import { effectEffects } from "@/db/schema/engine";
 export type MonsterComponentPin = { key:string; name:string; kind:EntityKind; id:string; versionId:string|null; links:LoadedNode["links"]; fallback?:Record<string,unknown> };
 /** Materialize the existing version-aware composition graph, retaining alternate supply paths. */
-export async function resolveMonsterComposition(definition:Pick<MonsterDefinition,"references"> & {componentPins?:MonsterComponentPin[]},userId?:string|null,capture?: (pins:MonsterComponentPin[])=>void,options?:{trustedPinnedComposition?:boolean}):Promise<MonsterSlot[]> {
+export async function resolveMonsterComposition(definition:Pick<MonsterDefinition,"references"> & {componentPins?:MonsterComponentPin[]},userId?:string|null,capture?: (pins:MonsterComponentPin[])=>void,options?:{trustedPinnedComposition?:boolean;pageLoader?:ReturnType<typeof createMonsterPageLoader>}):Promise<MonsterSlot[]> {
  const slots:MonsterSlot[]=[];const cache=new Map<EntityKey,LoadedNode>();const captured=new Map<string,MonsterComponentPin>();
  function effective(kind:EntityKind,ref:MonsterReference){const entry=cache.get(`${kind}:${ref.id}`)!;const selected=resolvePinnedNode(kind,entry,ref.versionId?[ref.versionId]:[]);const stored=definition.componentPins?.find(p=>p.kind===kind&&p.id===ref.id&&p.versionId===(ref.versionId??selected.versionId)||p.kind===kind&&p.id===ref.id&&!ref.versionId&&p.versionId===null);if(options?.trustedPinnedComposition&&(!stored||(!stored.versionId&&!stored.fallback)))throw new Error("Pinned play composition is incomplete.");return stored?{...selected,versionId:stored.versionId,row:stored.fallback?{...stored.fallback,id:entry.row["id"],userId:entry.row["userId"]}:selected.row,links:stored.links}:selected; }
  // Read one type batch per graph frontier. Pins travel with each frontier entry.
@@ -19,7 +20,17 @@ export async function resolveMonsterComposition(definition:Pick<MonsterDefinitio
  while(frontier.length){
   if(cache.size>5000)throw new Error("This monster exceeds 5,000 distinct components. Split the composition into smaller templates.");
   const keys=[...new Set(frontier.map(r=>`${r.kind.toLowerCase()}:${r.id}` as EntityKey))].filter(k=>!cache.has(k));
-  if(keys.length){const [nodes,readable]=await Promise.all([loadWorkspaceNodes(keys),options?.trustedPinnedComposition?Promise.resolve(new Set(keys)):readableMonsterComponents(keys,userId)]);for(const key of keys){const node=nodes.get(key);if(!node||!readable.has(key))throw new Error(`${key} is unavailable.`);cache.set(key,node);}
+  if (options?.pageLoader) {
+    const page = await options.pageLoader(frontier);
+    for (const ref of frontier) {
+      const key = `${ref.kind.toLowerCase()}:${ref.id}` as EntityKey;
+      const node = page.nodes.get(key);
+      if (!node) throw new Error("Component unavailable.");
+      cache.set(key, node);
+      const children = page.nested.get(ref.id);
+      if (ref.kind === "EFFECT" && children) nested.set(ref.id, children.map(link => ({ ...link, id: String(link.id) })));
+    }
+  } else if(keys.length){const [nodes,readable]=await Promise.all([loadWorkspaceNodes(keys),options?.trustedPinnedComposition?Promise.resolve(new Set(keys)):readableMonsterComponents(keys,userId)]);for(const key of keys){const node=nodes.get(key);if(!node||!readable.has(key))throw new Error(`${key} is unavailable.`);cache.set(key,node);}
    const effectIds=keys.filter(k=>k.startsWith("effect:")).map(k=>k.slice(7));if(effectIds.length)for(const link of await db.select().from(effectEffects).where(inArray(effectEffects.parentEffectId,effectIds)))nested.set(link.parentEffectId,[...(nested.get(link.parentEffectId)??[]),{kind:"effect",id:link.childEffectId,data:{}}]);
   }
   const next:MonsterReference[]=[];

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { scheduleRoster } from "@/lib/encounters/poll-schedule";
 import { useAppAuth } from "@/components/auth/app-auth-provider";
 import Link from "next/link";
 import type { PlayOverrides, PlayMutation } from "@/lib/play-state/model";
@@ -81,19 +82,27 @@ function AccountRun({
   );
   const [data, setData] = useState<RunData | null>(null),
     [error, setError] = useState("");
-  const refreshing = useRef(false);
+  const roster = useRef<ReturnType<typeof scheduleRoster> | null>(null);
+  const stamp = useRef<string | null>(null);
   const refresh = useCallback(
-    async (signal?: AbortSignal) => {
-      if (!account || refreshing.current) return;
-      refreshing.current = true;
+    async (signal: AbortSignal, force: boolean) => {
+      if (!account) return false;
       try {
         const r = await fetch(endpoint, {
           cache: "no-store",
-          ...(signal ? { signal } : {}),
+          signal,
+          headers: !force && stamp.current ? { "x-sw-roster": stamp.current } : {},
         });
         const body = await r.json();
+        if (signal.aborted) return false;
+        if ([401,403,404].includes(r.status)) {
+          stamp.current = null;
+          setData(null);
+          localStorage.removeItem(`sw:encounter-run:${account}:${id}`);
+        }
         if (!r.ok) throw new Error(body.error ?? "Run unavailable.");
-        if (signal?.aborted) return;
+        if (body.unchanged) { setError(""); return false; }
+        stamp.current = body.stamp ?? null;
         setData(body);
         setError("");
         try {
@@ -104,6 +113,7 @@ function AccountRun({
         } catch {
           /* Session storage reports its own errors. */
         }
+        return true;
       } catch (e) {
         if ((e as Error).name !== "AbortError")
           setError(
@@ -111,8 +121,7 @@ function AccountRun({
               ? (e as Error).message
               : "Offline · showing cached encounter.",
           );
-      } finally {
-        refreshing.current = false;
+        return false;
       }
     },
     [account, endpoint, id],
@@ -128,36 +137,14 @@ function AccountRun({
     } catch {
       /* Ignore invalid cache. */
     }
-    const controller = new AbortController();
-    const initial = setTimeout(() => void refresh(controller.signal), 0);
-    const wake = () => {
-      if (document.visibilityState === "visible")
-        void refresh(controller.signal);
-    };
-    const timer = setInterval(wake, 20000);
-    window.addEventListener("focus", wake);
-    window.addEventListener("online", wake);
+    const scheduler = scheduleRoster(refresh);
+    roster.current = scheduler;
     return () => {
-      controller.abort();
-      clearTimeout(initial);
-      clearInterval(timer);
-      window.removeEventListener("focus", wake);
-      window.removeEventListener("online", wake);
+      scheduler.stop();
+      roster.current = null;
     };
   }, [account, id, refresh]);
-  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (refreshTimer.current) clearTimeout(refreshTimer.current);
-    },
-    [],
-  );
-  const creatureSaved = useCallback(() => {
-    if (refreshTimer.current) clearTimeout(refreshTimer.current);
-    refreshTimer.current = setTimeout(() => {
-      if (navigator.onLine) void refresh();
-    }, 350);
-  }, [refresh]);
+  const creatureSaved = useCallback(() => roster.current?.refresh(350), []);
   const change = useCallback(
     (field: string, value: unknown) => {
       try {
@@ -206,7 +193,7 @@ function AccountRun({
       change={change}
       changeMany={(changes) => queuePlayChanges("ENCOUNTER_RUN", id, changes)}
       readState={() => getEffectivePlayState("ENCOUNTER_RUN", id).overrides}
-      refresh={() => void refresh()}
+      refresh={() => roster.current?.refresh()}
       retry={() => retryPlaySync("ENCOUNTER_RUN", id)}
       resolveConflict={(choice) =>
         resolvePlayConflict("ENCOUNTER_RUN", id, choice)

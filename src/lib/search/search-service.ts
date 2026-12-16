@@ -10,8 +10,9 @@
 // layer here are designed to swap to FTS ranking without API changes.
 // =============================================================================
 
-import { and, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, ilike, inArray, or, sql, type SQLWrapper } from "drizzle-orm";
 import { db } from "@/db/client";
+import { visibilityCondition } from "@/lib/publishing/library-query";
 import {
   capabilities,
   characters,
@@ -57,18 +58,8 @@ interface SearchOptions {
 
 const DEFAULT_LIMIT = 30;
 
-/**
- * Build a weighted relevance score expression for a (nameColumn, bodyColumn) pair.
- * Returns 1.0 for startsWith on name, 0.8 for contains, 0.5 for body match, 0.3 fallback.
- */
-function relevanceScore(nameCol: any, bodyCol: any) {
-  const lowerName = sql<string>`LOWER(${nameCol})`;
-  const lowerBody = bodyCol ? sql<string>`LOWER(${bodyCol})` : sql<string>`NULL`;
-  const qLower = sql<string>`LOWER(${sql.raw("?")})`; // placeholder, replaced below
-  // We'll inline the query in each call site for simplicity.
-  return null as unknown as ReturnType<typeof sql>; // suppress unused
-}
-
+// Global search is a public discovery surface. Apply the Library's public
+// gate before ranking, paging or deriving snippets, even for signed-in users.
 export async function searchLibrary({
   query,
   targetType,
@@ -86,7 +77,7 @@ export async function searchLibrary({
   const startsPattern = `${escaped}%`;
 
   // Build a per-call relevance expression that captures the user's query.
-  function scoreExpr(nameCol: any, bodyCol: any) {
+  function scoreExpr(nameCol: SQLWrapper, bodyCol: SQLWrapper) {
     return sql<number>`CASE
       WHEN LOWER(${nameCol}) LIKE LOWER(${trimmed}) || '%' THEN 1.0
       WHEN LOWER(${nameCol}) LIKE '%' || LOWER(${trimmed}) || '%' THEN 0.8
@@ -123,7 +114,7 @@ export async function searchLibrary({
       .from(primitives)
       .where(
         and(
-          or(eq(primitives.isPublic, true), sql`${primitives.userId} IS NULL`),
+          visibilityCondition("PRIMITIVE", sql`${primitives.id}`, sql`${primitives.userId}`, undefined, sql`${primitives.isPublic}`),
           nameOrBody,
         ),
       )
@@ -159,7 +150,7 @@ export async function searchLibrary({
       .from(capabilities)
       .where(
         and(
-          eq(capabilities.isPublic, true),
+          visibilityCondition("CAPABILITY", sql`${capabilities.id}`, sql`${capabilities.userId}`, undefined, sql`${capabilities.isPublic}`),
           nameOrBody,
         ),
       )
@@ -193,7 +184,7 @@ export async function searchLibrary({
         score: scoreExpr(effects.name, effects.narrativeDescription),
       })
       .from(effects)
-      .where(nameOrBody)
+      .where(and(visibilityCondition("EFFECT", sql`${effects.id}`, sql`${effects.userId}`, undefined, sql`${effects.isPublic}`), nameOrBody))
       .orderBy(sql`score DESC`, sql`${effects.name} ASC`)
       .limit(perTypeLimit)
       .offset(offset);
@@ -224,7 +215,7 @@ export async function searchLibrary({
         score: scoreExpr(items.name, items.description),
       })
       .from(items)
-      .where(and(eq(items.isPublic, true), nameOrBody))
+      .where(and(visibilityCondition("ITEM", sql`${items.id}`, sql`${items.userId}`, undefined, sql`${items.isPublic}`), nameOrBody))
       .orderBy(sql`score DESC`, sql`${items.name} ASC`)
       .limit(perTypeLimit)
       .offset(offset);
@@ -266,7 +257,7 @@ export async function searchLibrary({
       .from(heritage)
       .where(
         and(
-          eq(heritage.isPublic, true),
+          visibilityCondition(sql`(${heritage.kind}::text || '_TEMPLATE')::publish_target_type`, sql`${heritage.id}`, sql`${heritage.userId}`, undefined, sql`${heritage.isPublic}`),
           inArray(heritage.kind, wantedKinds as never),
           nameOrBody,
         ),
@@ -288,23 +279,21 @@ export async function searchLibrary({
   }
 
   if (wants("CHARACTER")) {
-    const nameOrBody = or(
-      ilike(characters.name, pattern),
-      ilike(characters.notes, pattern),
-    );
+    // A public character sheet hides its notes. Do not match or rank on them.
+    const nameMatch = ilike(characters.name, pattern);
     const rows = await db
       .select({
         id: characters.id,
         name: characters.name,
-        body: characters.notes,
+        body: sql<null>`NULL`,
         authorUsername: sql<string | null>`NULL`,
-        score: scoreExpr(characters.name, characters.notes),
+        score: scoreExpr(characters.name, sql`NULL::text`),
       })
       .from(characters)
       .where(
         and(
-          eq(characters.isPublic, true),
-          nameOrBody,
+          visibilityCondition("CHARACTER", sql`${characters.id}`, sql`${characters.userId}`, undefined, sql`${characters.isPublic}`),
+          nameMatch,
         ),
       )
       .orderBy(sql`score DESC`, sql`${characters.name} ASC`)

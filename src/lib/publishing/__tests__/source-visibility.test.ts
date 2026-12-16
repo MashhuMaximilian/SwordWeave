@@ -80,3 +80,20 @@ it.each([
   expect(new PgDialect().sqlToQuery(authorClause)).toMatchObject({ sql: '"users"."clerk_user_id" = $1', params: [ownership.ownerId] });
   expect(mocks.follow).not.toHaveBeenCalled();
 });
+
+it("checks publication even for ownerless records and rechecks after revocation", async () => {
+  const source = { ...input, ownerId: null };
+  mocks.publication.mockResolvedValueOnce({ visibility: "PUBLIC" }).mockResolvedValueOnce({ visibility: "PRIVATE" });
+  expect((await checkVisibility(source)).allowed).toBe(true);
+  expect((await checkVisibility(source)).allowed).toBe(false);
+  expect((await checkVisibility({ ...source, isPublic: false })).allowed).toBe(false);
+});
+
+it("keeps owner access and revokes follower access on the next read", async () => {
+  mocks.publication.mockResolvedValue({ visibility: "FOLLOWERS_ONLY" });
+  mocks.user.mockResolvedValue({ id: "viewer" });
+  mocks.follow.mockResolvedValueOnce({ followerId: "viewer" }).mockResolvedValue(undefined);
+  for (const [viewerId, expected] of [["author", true], ["viewer", true], ["viewer", false], ["other", false], [null, false]] as const) {
+    expect((await checkVisibility({ ...input, viewerId })).allowed).toBe(expected);
+  }
+});

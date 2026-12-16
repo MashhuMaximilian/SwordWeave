@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { connectPlayState, getEffectivePlayState, getPlaySession, queuePlayChanges, resolvePlayConflict, retryPlaySync, setPlaySessionAccount, playFieldStorageKey, getPlaySessionComparison, getPlaySessionMaximum } from "../client-sync";
+import { subscribePlaySession, connectPlayState, getEffectivePlayState, getPlaySession, queuePlayChanges, resolvePlayConflict, retryPlaySync, setPlaySessionAccount, playFieldStorageKey, getPlaySessionComparison, getPlaySessionMaximum } from "../client-sync";
 import { applyPlayMutation, emptyPlayState } from "../model";
 import { restRecoveryChanges } from "../rest-recovery";
 function browser(values = new Map<string, string>()) {
@@ -22,6 +22,45 @@ describe("coordinated session client", () => {
     const other = connectPlayState("MONSTER_PLAY_COPY", "maximum-test", undefined, undefined, { accountId: "account-b" });
     try { expect(getPlaySessionMaximum("MONSTER_PLAY_COPY", "maximum-test")).toBeUndefined(); }
     finally { disconnect(); other(); }
+  });
+  it.each(["ENCOUNTER_RUN", "MONSTER_PLAY_COPY"] as const)("checks only the verified revision and keeps concurrent edits for %s", async kind => {
+    browser();
+    let state = emptyPlayState();
+    const revisions: (string | null)[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      if (init?.body) {
+        expect(new Headers(init.headers).get("x-sw-state-revision")).toBeNull();
+        state = applyPlayMutation(state, JSON.parse(init.body));
+        return Response.json({ state });
+      }
+      const revision = new Headers(init.headers).get("x-sw-state-revision");
+      revisions.push(revision);
+      return Response.json(revision === String(state.revision) ? { unchanged: true } : { state });
+    }));
+    const disconnect = connectPlayState(kind, "board", "/session?session=1", [], {accountId: "gm", method: "PATCH"});
+    try {
+      await vi.waitFor(() => expect(getPlaySession(kind, "board").status).toBe("saved"));
+      // The fetch mock records the header synchronously. Wait for the
+      // unchanged response to finish before simulating the next polling cycle.
+      const polled = new Promise<void>(resolve => {
+        const unsubscribe = subscribePlaySession(kind, "board", () => {
+          unsubscribe();
+          resolve();
+        });
+      });
+      retryPlaySync(kind, "board");
+      await polled;
+      expect(revisions).toEqual([null, "0"]);
+      // Another browser changes a different field during this tab's idle period.
+      state = {revision: 1, overrides: {"consequence:remote": {title:"Lost trail"}}, fieldRevisions: {"consequence:remote":1}};
+      retryPlaySync(kind, "board");
+      await vi.waitFor(() => expect(getPlaySession(kind, "board").state.revision).toBe(1));
+      queuePlayChanges(kind, "board", [{field: "currentVitality", value: 17}]);
+      await vi.waitFor(() => expect(getPlaySession(kind, "board").pending).toBe(0));
+      expect(state.overrides).toEqual({"consequence:remote": {title:"Lost trail"}, currentVitality:17});
+      retryPlaySync(kind, "board");
+      await vi.waitFor(() => expect(revisions).toEqual([null, "0", "0", null]));
+    } finally { disconnect(); }
   });
   it("restores encounter markers offline and uses the separate run endpoint", async()=>{
     const {values,online}=browser();let server=emptyPlayState();const writes:unknown[]=[];vi.stubGlobal("fetch",vi.fn(async(url,init)=>{expect(url).toBe("/api/encounters/runs/run?session=1");if(init?.body){expect(init.method).toBe("PATCH");const op=JSON.parse(init.body);writes.push(op);server={revision:1,overrides:{phase:"Heavy"},fieldRevisions:{phase:1}};}return Response.json({state:server});}));

@@ -32,8 +32,16 @@ export async function searchVisibleMonsterTemplates(userId: string, query: strin
   const searchable = sql`concat_ws(' ', ${monsters.name}, ${monsters.description},
     ${monsters.definition}->'catalogue'->>'role', ${monsters.definition}->'catalogue'->>'environment',
     ${monsters.definition}->'catalogue'->>'tags')`;
-  return db.select({ id: monsters.id, version: monsters.version, definition: monsters.definition, canonical })
+  // The card needs pinned modifiers for exact Vitality. Join the one
+  // selected version, omitting legacy play materialization and cropping data.
+  return db.select({
+    id: monsters.id,
+    version: monsters.version,
+    definition: sql<PinnedDefinition>`${monsterVersions.definition} - 'resolvedSlots' - 'portraitFrame'`,
+    canonical,
+  })
     .from(monsters)
+    .innerJoin(monsterVersions, and(eq(monsterVersions.monsterId, monsters.id), eq(monsterVersions.version, monsters.version)))
     .where(and(
       monsterVisibility(userId),
       ...query.split(/\s+/u).filter(Boolean).map(term => sql`position(lower(${term}) in lower(${searchable})) > 0`),

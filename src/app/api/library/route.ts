@@ -26,6 +26,8 @@ export async function GET(req: NextRequest) {
 
   const sp = req.nextUrl.searchParams;
   const targetType = sp.get("targetType") ?? undefined;
+  const atelierGroup = sp.get("atelierGroup");
+  const visibility = sp.get("visibility");
   const category = sp.get("category") ?? undefined;
   const search = sp.get("q") ?? sp.get("search") ?? undefined;
   const authorUsername = sp.get("authorUsername") ?? undefined;
@@ -50,6 +52,8 @@ export async function GET(req: NextRequest) {
       ...(origin === "system" || origin === "community" ? { origin } : {}),
       ...(tier !== null && tier !== "" && Number.isInteger(Number(tier)) && Number(tier) >= 0 ? { tier: Number(tier) } : {}),
       ...(targetType && parseType(targetType) !== "ALL" ? { targetType: parseType(targetType) as never } : {}),
+      ...(atelierGroup === "mechanics" || atelierGroup === "heritages" || atelierGroup === "all" ? { atelierGroup } : {}),
+      ...(visibility === "PUBLIC" || visibility === "FOLLOWERS_ONLY" || visibility === "PRIVATE" ? { visibility } : {}),
       ...(category ? { category } : {}),
       ...(search ? { search } : {}),
       ...(authorUsername ? { authorUsername } : {}),

@@ -19,7 +19,7 @@ import { SortableBundleList,SortableMember } from "@/components/characters/works
 // PATCH (update via initialCapability).
 
 import { Trash2 } from "lucide-react";
-import { useMemo, useEffect, useRef, useState, useTransition } from "react";
+import { useMemo, useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type {
   CapabilityFormState,
@@ -211,7 +211,13 @@ export function CapabilityForm({
   const characterAuthoring = useCharacterAuthoring();
   const experiment = useAtelierExperiment();
   const [recoveredCatalog, setRecoveredCatalog] = useState<{ primitives: typeof sourcePrimitives; effects: typeof sourceEffects } | null>(null);
-  const availablePrimitives = useMemo(() => [...sourcePrimitives, ...(recoveredCatalog?.primitives ?? []).filter((entry) => !sourcePrimitives.some((current) => current.id === entry.id))], [sourcePrimitives, recoveredCatalog]);
+  const [foundation,setFoundation] = useState<typeof sourcePrimitives>([]);
+  const availablePrimitives = useMemo(() => {
+    const rows = new Map(foundation.map(row=>[row.id,row]));
+    for (const row of recoveredCatalog?.primitives ?? []) rows.set(row.id,row);
+    for (const row of sourcePrimitives) rows.set(row.id,row);
+    return [...rows.values()];
+  },[sourcePrimitives,recoveredCatalog,foundation]);
   const availableEffects = useMemo(() => [...sourceEffects, ...(recoveredCatalog?.effects ?? []).filter((entry) => !sourceEffects.some((current) => current.id === entry.id))], [sourceEffects, recoveredCatalog]);
 
   const [orderChanged,setOrderChanged]=useState(false);
@@ -249,6 +255,27 @@ export function CapabilityForm({
     setRecoveredCatalog(saved.catalog); setForm(saved.form); setSlots(saved.slots); setEffectIds(saved.effectIds); setTableDraft(saved.tableDraft); setIncludeTable(saved.includeTable ?? false); setResolution(saved.resolution ?? {...EMPTY_RESOLUTION}); setOrderChanged(saved.orderChanged);
     setIsDirty(true); setMessage(characterAuthoring ? "Restored your unfinished character piece." : "Restored your unfinished Atelier draft.");
   });
+
+  // The Library rail pages independently of these four dedicated inputs.
+  // Character authoring supplies its own restricted options.
+  const useFoundationOptions = Boolean(experiment && !characterAuthoring);
+  const applyFoundation = useEffectEvent((rows: typeof sourcePrimitives) => {
+    setFoundation(rows);
+    if (initialCapability || isDirty || recovery.restored || slots.length) return;
+    const touch = rows.find(row=>row.category === "RANGE" && row.name.toLowerCase() === "touch range");
+    if (touch) setSlots([{primitiveId:touch.id,primitive:touch,quantity:1,isMirrored:false,role:"RANGE",sortOrder:0,slotLabel:touch.name}]);
+  });
+  useEffect(()=>{
+    if (!useFoundationOptions) return;
+    const controller = new AbortController();
+    fetch("/api/primitives/options?mode=capability",{signal:controller.signal,cache:"no-store"})
+      .then(async response=>{
+        if (!response.ok) throw new Error();
+        const data = await response.json() as {primitives:typeof sourcePrimitives};
+        if (!controller.signal.aborted) applyFoundation(data.primitives);
+      }).catch(()=>{if (!controller.signal.aborted) setMessage("Access choices could not load. Use the Library to choose a rule.");});
+    return ()=>controller.abort();
+  },[useFoundationOptions]);
 
   const bootstrappedRef = useRef<string | number | null>(null);
   useEffect(() => {
@@ -805,7 +832,7 @@ export function CapabilityForm({
 
       <AuthorChapters defaultActive="identity" order={["identity", "pieces", "table", "publish"]} guideKind="capability">
         <AuthorChapter id="pieces" title="Pieces">
-      <PhonePiecePicker entries={[...availablePrimitives.map(entry=>({id:entry.id,name:entry.name,kind:"primitive" as const,description:entry.mechanicalOutputText,buCost:entry.buCost})),...availableEffects.map(entry=>({id:entry.id,name:entry.name,kind:"effect" as const,description:entry.narrativeDescription}))]} onChoose={entry=>{if(entry.kind === "primitive") addSlot(Number(entry.id),true);if(entry.kind === "effect") setEffectIds(previous=>previous.includes(String(entry.id))?previous:[...previous,String(entry.id)]);setIsDirty(true);}}/>
+      <PhonePiecePicker allowedKinds={["primitive","effect"]} entries={[...availablePrimitives.map(entry=>({id:entry.id,name:entry.name,kind:"primitive" as const,description:entry.mechanicalOutputText,buCost:entry.buCost})),...availableEffects.map(entry=>({id:entry.id,name:entry.name,kind:"effect" as const,description:entry.narrativeDescription}))]} onChoose={entry=>{if(entry.kind === "primitive") addSlot(Number(entry.id),true);if(entry.kind === "effect") setEffectIds(previous=>previous.includes(String(entry.id))?previous:[...previous,String(entry.id)]);setIsDirty(true);}}/>
       <section className="v12-foundation-pieces v12-dedicated-slots rounded-lg border border-border bg-background/60 p-2.5">
         <header className="mb-2 flex items-center justify-between gap-2">
           <div>

@@ -93,13 +93,8 @@ export async function LibraryCatalogue({ searchParams, monsterCatalogue = false 
     .map((t) => t.trim())
     .filter(Boolean);
 
-  // Load categories + item-tag chips + library result all in parallel. The
-  // chip + category lists are only needed for the toolbar's filter UI but
-  // loading them up front (alongside queryLibrary) lets the whole page
-  // render in a single round-trip's wall-clock time. Each query is a small
-  // index scan; the cost of running them concurrently vs. serially is
-  // negligible compared to the latency reduction.
-  //
+  // The fixed Bestiary never displays primitive or item filters.
+  const showPrimitiveFilters = targetType === "PRIMITIVE" || targetType === "ALL";
   // viewerClerkId is passed so the visibility helper can include
   // FOLLOWERS_ONLY rows where the viewer follows the author. Without
   // it, only PUBLIC + system rows show up — which is the right default
@@ -116,8 +111,8 @@ export async function LibraryCatalogue({ searchParams, monsterCatalogue = false 
     familyTiers,
     currentUserInternalId,
   ] = await Promise.all([
-    listPrimitiveCategories(),
-    listItemTags(),
+    showPrimitiveFilters ? listPrimitiveCategories() : Promise.resolve([]),
+    targetType === "ITEM" ? listItemTags() : Promise.resolve([]),
     queryLibrary({
       ...(params.collectionId?{collectionId:params.collectionId}:{}),
       ...(targetType !== "ALL" ? { targetType } : {}),
@@ -148,7 +143,7 @@ export async function LibraryCatalogue({ searchParams, monsterCatalogue = false 
       limit: PAGE_SIZE,
       offset,
     }),
-    category ? listPrimitiveFamilyTiers(category) : Promise.resolve([]),
+    targetType === "PRIMITIVE" && category ? listPrimitiveFamilyTiers(category) : Promise.resolve([]),
     viewerClerkId ? resolveUserIdByClerkId(viewerClerkId) : Promise.resolve(null),
   ]);
 

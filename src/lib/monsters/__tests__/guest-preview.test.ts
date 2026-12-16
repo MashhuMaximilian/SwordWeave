@@ -46,6 +46,13 @@ describe("anonymous monster experiments", () => {
     expect(() => resolveGuestMonster({ ...base, references: [ref("PRIMITIVE", "1", { quantity: 10_001 })] }, catalog)).toThrow(/10,000/);
   });
 
+  it("uses the nested primitive costs for a capability sampled without a price", () => {
+    const sampled = { ...catalog, capabilities: [{ id: "shield", effectLinks: [{effectId:"ward"}] }] };
+    const prepared = shuffleGuestMonster(base, sampled, [], {shuffleKinds:["CAPABILITY"], shuffleBudget:8});
+    expect(prepared.sheet.spent).toBe(8);
+    expect(() => shuffleGuestMonster(base, sampled, [], {shuffleKinds:["CAPABILITY"], shuffleBudget:7})).toThrow(/No public components/);
+  });
+
   it("shuffles locally within budget while retaining locked and equipment references", () => {
     const original = { ...base, references: [ref("PRIMITIVE", "1"), ref("ITEM", "coat")] };
     const prepared = shuffleGuestMonster(original, catalog, ["reference:0"], { shuffleKinds: ["PRIMITIVE"], shuffleBudget: 12, random: () => .5 });

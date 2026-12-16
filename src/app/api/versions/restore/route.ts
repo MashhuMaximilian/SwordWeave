@@ -1,34 +1,7 @@
-/**
- * POST /api/versions/restore
- *
- * P5R-5: Restore a previous version of an entity.
- *
- * The endpoint:
- *  1. Loads the reconstructed payload for the (type, id, versionNumber) tuple.
- *  2. Verifies the caller owns the live row (or it's system content).
- *  3. Updates the live row's SCALAR fields to match the old version
- *     (name, description, buCost, isPublic, tags, etc.).
- *  4. Records a new version row representing the restore event.
- *  5. Returns success with a warning that slotted primitives/effects/
- *     capabilities/items are NOT restored (they live in join tables that
- *     aren't snapshotted — full join-table snapshotting is post-MVP).
- *
- * Slot links restoration is intentionally out of scope for P5R-5. The
- * version snapshot only captures the entity's own columns; join tables
- * (capabilityPrimitives, effectPrimitives, itemCapabilities, etc.) would
- * need their own version tracking. For P5R-5, restoring scalars gives
- * users most of the value (name/description/buCost corrections) without
- * the cost of a schema-wide change.
- *
- * Body: { type: "PRIMITIVE"|"EFFECT"|"CAPABILITY"|"ITEM"|"TEMPLATE",
- *         id: string|number,
- *         versionNumber: number }
- *
- * Response: { success: true, newVersionNumber, warnings?: string[] }
- */
+/** Restore live scalar and slot data atomically, retaining current publication permissions. */
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { and, eq, isNull, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   capabilities,
@@ -47,13 +20,11 @@ import {
 } from "@/db/schema";
 import { isCharacterSize } from "@/lib/heritage/lineage-size";
 import { recordVersion } from "@/lib/versions/auto-snapshot";
-import {
-  effectVersions,
-  itemVersions,
-  primitiveVersions,
-  heritageVersions,
-} from "@/db/schema";
-import { reconstructVersion, type VersionPayload } from "@/lib/versions/delta";
+import { selectedVersion } from "@/lib/versions/selected-version";
+import { getCallerIsAdmin } from "@/lib/auth/author-resolver";
+import { withPublishingResponse } from "@/lib/publishing/save-transaction";
+import { redactHistoricalPayloads } from "@/lib/versions/redact-historical-payloads";
+import { isDeepStrictEqual } from "node:util";
 import {
   computeCapabilityContentHash,
   computeEffectContentHash,
@@ -116,249 +87,6 @@ function asNumberArray(v: unknown): number[] {
       return null;
     })
     .filter((n): n is number => n !== null);
-}
-
-/**
- * Fetch the live row + check ownership. Returns the row's userId, or null
- * if the row doesn't exist. The caller decides whether the row is owned.
- */
-async function loadLiveRowUserId(
-  type: EntityType,
-  id: string | number,
-): Promise<string | null | "NOT_FOUND"> {
-  if (type === "PRIMITIVE") {
-    const numId = typeof id === "string" ? Number(id) : id;
-    if (!Number.isInteger(numId)) return "NOT_FOUND";
-    const row = await db.query.primitives.findFirst({
-      where: eq(primitives.id, numId),
-      columns: { userId: true },
-    });
-    return row ? row.userId : "NOT_FOUND";
-  }
-  if (type === "EFFECT") {
-    const row = await db.query.effects.findFirst({
-      where: eq(effects.id, String(id)),
-      columns: { userId: true },
-    });
-    return row ? row.userId : "NOT_FOUND";
-  }
-  if (type === "CAPABILITY") {
-    const row = await db.query.capabilities.findFirst({
-      where: eq(capabilities.id, String(id)),
-      columns: { userId: true },
-    });
-    return row ? row.userId : "NOT_FOUND";
-  }
-  if (type === "ITEM") {
-    const row = await db.query.items.findFirst({
-      where: eq(items.id, String(id)),
-      columns: { userId: true },
-    });
-    return row ? row.userId : "NOT_FOUND";
-  }
-  if (type === "TEMPLATE") {
-    const row = await db.query.heritage.findFirst({
-      where: eq(heritage.id, String(id)),
-      columns: { userId: true },
-    });
-    return row ? row.userId : "NOT_FOUND";
-  }
-  return "NOT_FOUND";
-}
-
-interface ReconstructedRow {
-  versionId: string;
-  versionNumber: number;
-  payload: Record<string, unknown>;
-}
-
-/**
- * Fetch + reconstruct the payload for a specific (type, id, versionNumber).
- * Dispatches to the right *_versions table and walks the chain.
- * Returns null if the version doesn't exist.
- */
-async function loadRestoredPayload(
-  type: EntityType,
-  id: string | number,
-  versionNumber: number,
-): Promise<ReconstructedRow | null> {
-  if (type === "PRIMITIVE") {
-    const numId = typeof id === "string" ? Number(id) : id;
-    if (!Number.isInteger(numId)) return null;
-    const rows = await db
-      .select({
-        id: primitiveVersions.id,
-        versionNumber: primitiveVersions.versionNumber,
-        deltaKind: primitiveVersions.deltaKind,
-        snapshot: primitiveVersions.snapshot,
-      })
-      .from(primitiveVersions)
-      .where(eq(primitiveVersions.primitiveId, numId))
-      .orderBy(primitiveVersions.versionNumber);
-    const target = rows.find((r) => r.versionNumber === versionNumber);
-    if (!target) return null;
-    // Wrap snapshots in VersionPayload format using deltaKind column
-    const chain = rows.map((r) => ({
-      versionNumber: r.versionNumber,
-      payload: (r.deltaKind === "FULL"
-        ? { kind: "FULL" as const, data: (r.snapshot ?? {}) as Record<string, unknown> }
-        : { kind: "DELTA" as const, patch: (r.snapshot ?? {}) as Record<string, unknown> }
-      ) as VersionPayload,
-    }));
-    let reconstructed: Record<string, unknown> | null = null;
-    try {
-      reconstructed = reconstructVersion(chain, versionNumber);
-    } catch {
-      // Fallback: use the raw snapshot if reconstruction fails
-      reconstructed = (target.snapshot ?? null) as Record<string, unknown> | null;
-    }
-    if (!reconstructed) return null;
-    // Unwrap seed-script snapshot wrapper if present
-    if (typeof reconstructed === "object" && "data" in reconstructed && typeof reconstructed["data"] === "object" && reconstructed["data"] !== null && !Array.isArray(reconstructed["data"]) && "id" in reconstructed) {
-      reconstructed = reconstructed["data"] as Record<string, unknown>;
-    }
-    return { versionId: target.id, versionNumber: target.versionNumber, payload: reconstructed };
-  }
-  if (type === "EFFECT") {
-    const rows = await db
-      .select({
-        id: effectVersions.id,
-        versionNumber: effectVersions.versionNumber,
-        deltaKind: effectVersions.deltaKind,
-        snapshot: effectVersions.snapshot,
-      })
-      .from(effectVersions)
-      .where(eq(effectVersions.effectId, String(id)))
-      .orderBy(effectVersions.versionNumber);
-    const target = rows.find((r) => r.versionNumber === versionNumber);
-    if (!target) return null;
-    // Wrap snapshots in VersionPayload format using deltaKind column
-    const chain = rows.map((r) => ({
-      versionNumber: r.versionNumber,
-      payload: (r.deltaKind === "FULL"
-        ? { kind: "FULL" as const, data: (r.snapshot ?? {}) as Record<string, unknown> }
-        : { kind: "DELTA" as const, patch: (r.snapshot ?? {}) as Record<string, unknown> }
-      ) as VersionPayload,
-    }));
-    let reconstructed: Record<string, unknown> | null = null;
-    try {
-      reconstructed = reconstructVersion(chain, versionNumber);
-    } catch {
-      // Fallback: use the raw snapshot if reconstruction fails
-      reconstructed = (target.snapshot ?? null) as Record<string, unknown> | null;
-    }
-    if (!reconstructed) return null;
-    // Unwrap seed-script snapshot wrapper if present
-    if (typeof reconstructed === "object" && "data" in reconstructed && typeof reconstructed["data"] === "object" && reconstructed["data"] !== null && !Array.isArray(reconstructed["data"]) && "id" in reconstructed) {
-      reconstructed = reconstructed["data"] as Record<string, unknown>;
-    }
-    return { versionId: target.id, versionNumber: target.versionNumber, payload: reconstructed };
-  }
-  if (type === "CAPABILITY") {
-    const { capabilityVersions } = await import("@/db/schema");
-    const rows = await db
-      .select({
-        id: capabilityVersions.id,
-        versionNumber: capabilityVersions.versionNumber,
-        deltaKind: capabilityVersions.deltaKind,
-        snapshot: capabilityVersions.snapshot,
-      })
-      .from(capabilityVersions)
-      .where(eq(capabilityVersions.capabilityId, String(id)))
-      .orderBy(capabilityVersions.versionNumber);
-    const target = rows.find((r) => r.versionNumber === versionNumber);
-    if (!target) return null;
-    // Wrap snapshots in VersionPayload format using deltaKind column
-    const chain = rows.map((r) => ({
-      versionNumber: r.versionNumber,
-      payload: (r.deltaKind === "FULL"
-        ? { kind: "FULL" as const, data: (r.snapshot ?? {}) as Record<string, unknown> }
-        : { kind: "DELTA" as const, patch: (r.snapshot ?? {}) as Record<string, unknown> }
-      ) as VersionPayload,
-    }));
-    let reconstructed: Record<string, unknown> | null = null;
-    try {
-      reconstructed = reconstructVersion(chain, versionNumber);
-    } catch {
-      // Fallback: use the raw snapshot if reconstruction fails
-      reconstructed = (target.snapshot ?? null) as Record<string, unknown> | null;
-    }
-    if (!reconstructed) return null;
-    // Unwrap seed-script snapshot wrapper if present
-    if (typeof reconstructed === "object" && "data" in reconstructed && typeof reconstructed["data"] === "object" && reconstructed["data"] !== null && !Array.isArray(reconstructed["data"]) && "id" in reconstructed) {
-      reconstructed = reconstructed["data"] as Record<string, unknown>;
-    }
-    return { versionId: target.id, versionNumber: target.versionNumber, payload: reconstructed };
-  }
-  if (type === "ITEM") {
-    const rows = await db
-      .select({
-        id: itemVersions.id,
-        versionNumber: itemVersions.versionNumber,
-        deltaKind: itemVersions.deltaKind,
-        snapshot: itemVersions.snapshot,
-      })
-      .from(itemVersions)
-      .where(eq(itemVersions.itemId, String(id)))
-      .orderBy(itemVersions.versionNumber);
-    const target = rows.find((r) => r.versionNumber === versionNumber);
-    if (!target) return null;
-    // Wrap snapshots in VersionPayload format using deltaKind column
-    const chain = rows.map((r) => ({
-      versionNumber: r.versionNumber,
-      payload: (r.deltaKind === "FULL"
-        ? { kind: "FULL" as const, data: (r.snapshot ?? {}) as Record<string, unknown> }
-        : { kind: "DELTA" as const, patch: (r.snapshot ?? {}) as Record<string, unknown> }
-      ) as VersionPayload,
-    }));
-    let reconstructed: Record<string, unknown> | null = null;
-    try {
-      reconstructed = reconstructVersion(chain, versionNumber);
-    } catch {
-      // Fallback: use the raw snapshot if reconstruction fails
-      reconstructed = (target.snapshot ?? null) as Record<string, unknown> | null;
-    }
-    if (!reconstructed) return null;
-    // Unwrap seed-script snapshot wrapper if present
-    if (typeof reconstructed === "object" && "data" in reconstructed && typeof reconstructed["data"] === "object" && reconstructed["data"] !== null && !Array.isArray(reconstructed["data"]) && "id" in reconstructed) {
-      reconstructed = reconstructed["data"] as Record<string, unknown>;
-    }
-    return { versionId: target.id, versionNumber: target.versionNumber, payload: reconstructed };
-  }
-  // TEMPLATE
-  const rows = await db
-    .select({
-      id: heritageVersions.id,
-      versionNumber: heritageVersions.versionNumber,
-      deltaKind: heritageVersions.deltaKind,
-      snapshot: heritageVersions.snapshot,
-    })
-    .from(heritageVersions)
-    .where(eq(heritageVersions.templateId, String(id)))
-    .orderBy(heritageVersions.versionNumber);
-  const target = rows.find((r) => r.versionNumber === versionNumber);
-  if (!target) return null;
-  // Wrap snapshots in VersionPayload format using deltaKind column
-  const chain = rows.map((r) => ({
-    versionNumber: r.versionNumber,
-    payload: (r.deltaKind === "FULL"
-      ? { kind: "FULL" as const, data: (r.snapshot ?? {}) as Record<string, unknown> }
-      : { kind: "DELTA" as const, patch: (r.snapshot ?? {}) as Record<string, unknown> }
-    ) as VersionPayload,
-  }));
-  let reconstructed: Record<string, unknown> | null = null;
-  try {
-    reconstructed = reconstructVersion(chain, versionNumber);
-  } catch {
-    // Fallback: use the raw snapshot if reconstruction fails
-    reconstructed = (target.snapshot ?? null) as Record<string, unknown> | null;
-  }
-  if (!reconstructed) return null;
-  // Unwrap seed-script snapshot wrapper if present
-  if (typeof reconstructed === "object" && "data" in reconstructed && typeof reconstructed["data"] === "object" && reconstructed["data"] !== null && !Array.isArray(reconstructed["data"]) && "id" in reconstructed) {
-    reconstructed = reconstructed["data"] as Record<string, unknown>;
-  }
-  return { versionId: target.id, versionNumber: target.versionNumber, payload: reconstructed };
 }
 
 /**
@@ -722,90 +450,77 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1. Verify ownership of the live row.
-    const ownerUserId = await loadLiveRowUserId(type, targetId);
-    if (ownerUserId === "NOT_FOUND") {
-      return NextResponse.json({ error: "Entity not found." }, { status: 404 });
-    }
-    // System content (userId === null) can be restored by anyone; otherwise
-    // only the owner can restore.
-    if (ownerUserId !== null && ownerUserId !== userId) {
+    return await withPublishingResponse(async () => {
+      const source = type === "PRIMITIVE" ? primitives : type === "CAPABILITY" ? capabilities
+        : type === "EFFECT" ? effects : type === "ITEM" ? items : heritage;
+      const [live] = await db.select({ userId: source.userId, isPublic: source.isPublic }).from(source)
+        .where(eq(source.id, targetId)).for("update");
+      if (!live) return NextResponse.json({ error: "Entity not found." }, { status: 404 });
+      if (live.userId === null ? !(await getCallerIsAdmin(userId)) : live.userId !== userId) {
+        return NextResponse.json({ error: "You don't own this entity." }, { status: 403 });
+      }
+      const reconstructed = await selectedVersion(type, targetId, versionNumber);
+      if (!reconstructed) return NextResponse.json({ error: "Version not found." }, { status: 404 });
+      const [visible] = await redactHistoricalPayloads(type, [reconstructed.payload], userId, true);
+      if (!isDeepStrictEqual(visible, reconstructed.payload)) {
+        return NextResponse.json({ error: "Some components are no longer available." }, { status: 409 });
+      }
+      reconstructed.payload["isPublic"] = live.isPublic;
+
+      // 3. Apply the restore — entity type dispatch.
+      let contentHash: string;
+      if (type === "PRIMITIVE") {
+        contentHash = await restorePrimitive(targetId as number, reconstructed.payload);
+      } else if (type === "EFFECT") {
+        contentHash = await restoreEffect(targetId as string, reconstructed.payload);
+      } else if (type === "CAPABILITY") {
+        contentHash = await restoreCapability(targetId as string, reconstructed.payload);
+      } else if (type === "ITEM") {
+        contentHash = await restoreItem(targetId as string, reconstructed.payload);
+      } else {
+        contentHash = await restoreTemplate(targetId as string, reconstructed.payload);
+      }
+
+      // 4. Rewrite slot links. If the version snapshot is missing the slot
+      // data (old versions that pre-date slot capture), this clears the
+      // entity's current slot links. The user gets a warning in that case.
+      const slotLinkResult = await rewriteSlotLinks(type, targetId, reconstructed.payload);
+      const totalSlots =
+        slotLinkResult.primitiveSlots +
+        slotLinkResult.effectSlots +
+        slotLinkResult.capabilitySlots;
+
+      // 5. Record a new version row representing the restore event.
+      const versionRow = await recordVersion({
+        entityKind: type.toLowerCase() as
+          | "primitive"
+          | "effect"
+          | "capability"
+          | "item"
+          | "template",
+        entityId: targetId,
+        contentHash,
+        snapshot: reconstructed.payload,
+        publishedByUserId: userId,
+      });
+
       return NextResponse.json(
-        { error: "You don't own this entity." },
-        { status: 403 },
+        {
+          success: true,
+          newVersionNumber: versionRow.versionNumber,
+          newVersionId: versionRow.versionId,
+          restoredFromVersion: versionNumber,
+          slotLinksRestored: slotLinkResult,
+          warnings: [
+            totalSlots === 0 && type !== "PRIMITIVE"
+              ? "No slot links found in the restored version. Existing slot links were cleared."
+              : `Restored ${totalSlots} slot link(s).`,
+          ],
+        },
+        { status: 200 },
       );
-    }
-
-    // 2. Load the old version's reconstructed payload. Each entity type
-    // has its own *_versions table — fetch directly to avoid the
-    // version-payload helper's narrower target-type union.
-    const reconstructed = await loadRestoredPayload(
-      type,
-      targetId,
-      versionNumber,
-    );
-    if (!reconstructed) {
-      return NextResponse.json(
-        { error: `Version v${versionNumber} not found for ${type}:${String(targetId)}.` },
-        { status: 404 },
-      );
-    }
-
-    // 3. Apply the restore — entity type dispatch.
-    let contentHash: string;
-    if (type === "PRIMITIVE") {
-      contentHash = await restorePrimitive(targetId as number, reconstructed.payload);
-    } else if (type === "EFFECT") {
-      contentHash = await restoreEffect(targetId as string, reconstructed.payload);
-    } else if (type === "CAPABILITY") {
-      contentHash = await restoreCapability(targetId as string, reconstructed.payload);
-    } else if (type === "ITEM") {
-      contentHash = await restoreItem(targetId as string, reconstructed.payload);
-    } else {
-      contentHash = await restoreTemplate(targetId as string, reconstructed.payload);
-    }
-
-    // 4. Rewrite slot links. If the version snapshot is missing the slot
-    // data (old versions that pre-date slot capture), this clears the
-    // entity's current slot links. The user gets a warning in that case.
-    const slotLinkResult = await rewriteSlotLinks(type, targetId, reconstructed.payload);
-    const totalSlots =
-      slotLinkResult.primitiveSlots +
-      slotLinkResult.effectSlots +
-      slotLinkResult.capabilitySlots;
-
-    // 5. Record a new version row representing the restore event.
-    const versionRow = await recordVersion({
-      entityKind: type.toLowerCase() as
-        | "primitive"
-        | "effect"
-        | "capability"
-        | "item"
-        | "template",
-      entityId: targetId,
-      contentHash,
-      snapshot: reconstructed.payload,
-      publishedByUserId: userId,
     });
-
-    return NextResponse.json(
-      {
-        success: true,
-        newVersionNumber: versionRow.versionNumber,
-        newVersionId: versionRow.versionId,
-        restoredFromVersion: versionNumber,
-        slotLinksRestored: slotLinkResult,
-        warnings: [
-          totalSlots === 0 && type !== "PRIMITIVE"
-            ? "No slot links found in the restored version. Existing slot links were cleared."
-            : `Restored ${totalSlots} slot link(s).`,
-        ],
-      },
-      { status: 200 },
-    );
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error.";
-    console.error("[versions/restore] Error:", message, error instanceof Error ? error.stack : "");
-    return NextResponse.json({ error: message }, { status: 400 });
+  } catch {
+    return NextResponse.json({ error: "Unable to restore this version." }, { status: 400 });
   }
 }

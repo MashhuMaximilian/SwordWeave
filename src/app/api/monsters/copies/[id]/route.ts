@@ -29,11 +29,24 @@ async function withOwnedCopy(context: Context, work: (copy: Copy) => Promise<Res
   });
 }
 export async function GET(request: Request, context: Context) {
+  const revision = request.headers.get("x-sw-state-revision");
+  if (new URL(request.url).searchParams.get("session") === "1" && revision !== null) {
+    const { userId } = await auth();
+    if (!userId) return privateJson({ error: "Sign in to open this play copy." }, { status: 401 });
+    const { id } = await context.params;
+    const [current] = await db.select({ revision: playStates.revision, pin: monsterCopies.templateVersionId })
+      .from(monsterCopies)
+      .leftJoin(playStates, and(eq(playStates.subjectKind, "MONSTER_PLAY_COPY"), eq(playStates.subjectId, monsterCopies.id)))
+      .where(and(eq(monsterCopies.id, id), eq(monsterCopies.userId, userId)));
+    if (!current) return privateJson({ error: "Not found." }, { status: 404 });
+    if (current.pin && current.revision !== null && String(current.revision) === revision)
+      return privateJson({ unchanged: true });
+  }
   return withOwnedCopy(context, async copy => {
     const definition = await monsterCopyDefinition(copy);
     const slots = definition.resolvedSlots ?? await resolveMonsterComposition(definition, copy.userId,undefined,{trustedPinnedComposition:!!copy.templateVersionId&&Array.isArray(definition.componentPins)});
     const state = await readPlayState("MONSTER_PLAY_COPY", copy.id);
-    if(new URL(request.url).searchParams.get("session")==="1")return privateJson({state,buildRefs:[`${copy.templateId}:${copy.templateVersion}`],max:resolveMonsterPlay(definition,slots,state.overrides,copy.currentVitality).sheet.maximum});
+    if(new URL(request.url).searchParams.get("session")==="1")return privateJson({state,canCheckRevision:!!copy.templateVersionId && Array.isArray(definition.componentPins),buildRefs:[`${copy.templateId}:${copy.templateVersion}`],max:resolveMonsterPlay(definition,slots,state.overrides,copy.currentVitality).sheet.maximum});
     return privateJson({ copy:{...copy,definition:{...definition,resolvedSlots:slots}}, state, packages: monsterPackages(slots), buildRefs: [`${copy.templateId}:${copy.templateVersion}`], sheet: resolveMonsterPlay(definition, slots, state.overrides, copy.currentVitality).sheet });
   });
 }

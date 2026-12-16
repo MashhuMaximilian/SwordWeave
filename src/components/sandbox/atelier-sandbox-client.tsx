@@ -54,7 +54,8 @@ import type { SandboxPreviewItem } from "@/components/library/library-item-previ
 import { useIsDark } from "@/lib/hooks/use-is-dark";
 import { PhoneTypeChoices } from "@/components/library/phone-type-choices";
 import { IconDisplay } from "@/components/icons/icon-display";
-import type { LibraryItem } from "@/lib/publishing/library-query";
+import type { AtelierEntry } from "@/lib/sandbox/atelier-entry";
+import { AtelierSelection, mergeAtelierEntry } from "./use-atelier-picker";
 import type { SaveIntent } from "@/lib/publishing/save-intent";
 import { PrimitiveFormPreview } from "./primitive-form-preview";
 import type { ModifierDraft, PrimitiveFormState } from "./primitive-form-preview";
@@ -303,20 +304,10 @@ export function AtelierSandboxClient({
   initialMechanicsKind = "primitive",
   initialNew = false,
   initialCategory = null,
-  dataLoadFailed = false,
-  primitives,
-  effects,
-  capabilities,
-  heritage,
-  items,
-  sandboxPrimitives,
-  sandboxCapabilities,
-  libraryItems,
+  initialEntry,
   primitiveCategories,
-  engagement,
   currentUserInternalId,
   currentUser,
-  versionMap,
 }: {
   initialBuild: AtelierTab;
   initialKind?: "LINEAGE" | "UPBRINGING" | "MANIFEST" | undefined;
@@ -326,21 +317,18 @@ export function AtelierSandboxClient({
   initialMechanicsKind?: "primitive" | "effect" | "capability" | undefined;
   initialNew?: boolean;
   initialCategory?: string | null;
-  dataLoadFailed?: boolean | undefined;
-  primitives: PrimitiveRow[];
-  effects: EffectRow[];
-  capabilities: CapabilityRow[];
-  heritage: HeritageRow[];
-  items: ItemRow[];
-  sandboxPrimitives: import("@/components/library/library-item-preview").SandboxPrimitiveRow[];
-  sandboxCapabilities: import("@/components/library/library-item-preview").SandboxCapabilityRow[];
-  libraryItems: LibraryItem[];
+  initialEntry: AtelierEntry;
   primitiveCategories: Array<{ value: string; label: string; count: number }>;
-  engagement: { reactions: Record<string, "LIKE" | "DISLIKE" | null>; following: Record<string, boolean> };
   currentUserInternalId: string | null;
   currentUser: { username: string; displayName: string | null; avatarUrl: string | null } | null;
-  versionMap?: Record<string, number> | undefined;
 }) {
+  const [detail, setDetail] = useState(initialEntry);
+  const remember = useCallback((entry: AtelierEntry) => setDetail(old=>mergeAtelierEntry(old,entry)),[]);
+
+  const {primitives, effects, capabilities, items, heritage, versionMap}: {
+    primitives:PrimitiveRow[]; effects:EffectRow[]; capabilities:CapabilityRow[];
+    items:ItemRow[]; heritage:HeritageRow[]; versionMap:Record<string,number>;
+  } = detail;
   const {isGameMaster}=useAccount();
   const [build, setBuild] = useState<AtelierTab>(initialBuild);
   const [editing, setEditing] = useState<EditingState>(initialEditing);
@@ -471,12 +459,13 @@ export function AtelierSandboxClient({
   // preview modal stays on top of the page, hiding the URL change.
   const stack = useModalStack();
 
-  useEffect(() => {
-    setBuild(initialBuild);
-  }, [initialBuild]);
-  useEffect(() => {
-    setEditing(initialEditing);
-  }, [initialEditing]);
+  const [seed, setSeed] = useState({initialBuild,initialEntry,initialEditing});
+  if (seed.initialEntry !== initialEntry || seed.initialBuild !== initialBuild || seed.initialEditing !== initialEditing) {
+    setSeed({initialBuild,initialEntry,initialEditing});
+    if (seed.initialEntry !== initialEntry) setDetail(previous => mergeAtelierEntry(previous,initialEntry));
+    if (seed.initialBuild !== initialBuild) setBuild(initialBuild);
+    if (seed.initialEditing !== initialEditing) setEditing(initialEditing);
+  }
 
   // Phase 8.2 batch 7 rev 2: bootstrap the character-edit modal.
 //
@@ -902,10 +891,10 @@ export function AtelierSandboxClient({
     setBuildStarted(saved.buildStarted); setMonsterDraft(saved.monsterDraft); setMonsterId(saved.monsterId ?? undefined);
     setLiveIntent(saved.liveIntent); setTabCache(saved.tabCache);
   }, "workspace");
-  const guestMonsterCatalog = useMemo(() => ({ primitives, effects, capabilities, items }), [primitives, effects, capabilities, items]);
+  const guestMonsterCatalog = useMemo(() => ({ primitives, effects, capabilities, items, heritage }), [primitives, effects, capabilities, items, heritage]);
 
   const builderNode = useMemo(() => {
-    if(monsterDraft)return <MonsterWorkbench key={monsterId??"new-monster"} {...(monsterId?{id:monsterId}:{})} embedded publicCatalog={guestMonsterCatalog} intent={liveIntent} onPreview={handleMonsterPreview} onDirty={setFormIsDirty} onSaved={handleMonsterSaved}/>;
+    if(monsterDraft)return <MonsterWorkbench key={monsterId??"new-monster"} {...(monsterId?{id:monsterId}:{})} embedded publicCatalog={guestMonsterCatalog} rememberGuest={remember} intent={liveIntent} onPreview={handleMonsterPreview} onDirty={setFormIsDirty} onSaved={handleMonsterSaved}/>;
     const urlIntent = (currentSearchParams?.get("intent") ?? null) as
       | "fork"
       | "load"
@@ -1170,7 +1159,7 @@ export function AtelierSandboxClient({
     }
     return <p className="p-4 text-sm text-muted-foreground">Choose an entity to start building.</p>;
   }, [
-    monsterDraft, monsterId, handleMonsterPreview, handleMonsterSaved, guestMonsterCatalog,
+    monsterDraft, monsterId, handleMonsterPreview, handleMonsterSaved, guestMonsterCatalog, remember,
     editing,
     buildStarted,
     mechanicsDraftKind,
@@ -1613,13 +1602,14 @@ export function AtelierSandboxClient({
           phoneSourceControl={<PhoneTypeChoices label="Browse collection" value={build} options={[{value:"mechanics",label:"Mechanics"},{value:"heritage",label:"Heritages"},{value:"item",label:"Items"},{value:"monster",label:"Monsters"}].filter(option=>isGameMaster||option.value!=="monster")} onChange={value=>guardedSwitchBuild(value as AtelierTab)}/>}
           build={build as "mechanics"}
           buildFormKind={buildFormKind}
-          libraryItems={libraryItems}
+          remember={remember}
           primitives={primitives}
           effects={effects}
           capabilities={capabilities}
+          items={items}
+          heritage={heritage}
           primitiveCategories={primitiveCategories}
-          engagement={engagement}
-          currentUserInternalId={currentUserInternalId}
+            currentUserInternalId={currentUserInternalId}
           currentUser={currentUser}
           versionMap={versionMap}
           editingKey={editingKey}
@@ -1628,13 +1618,13 @@ export function AtelierSandboxClient({
           }
           onFork={(targetType, targetId) =>
             guardedLibrarySelect(
-              (targetType === "PRIMITIVE"
+              (targetType.endsWith("_TEMPLATE") ? "heritage" : targetType === "PRIMITIVE"
                 ? "primitive"
                 : targetType === "EFFECT"
                   ? "effect"
                   : targetType === "CAPABILITY"
                     ? "capability"
-                    : "item") as AtelierEntityKind,
+                    : targetType.toLowerCase()) as AtelierEntityKind,
               targetId,
               "fork",
             )
@@ -1648,14 +1638,13 @@ export function AtelierSandboxClient({
         phoneSourceControl={<PhoneTypeChoices label="Browse collection" value={build} options={[{value:"mechanics",label:"Mechanics"},{value:"heritage",label:"Heritages"},{value:"item",label:"Items"},{value:"monster",label:"Monsters"}].filter(option=>isGameMaster||option.value!=="monster")} onChange={value=>guardedSwitchBuild(value as AtelierTab)}/>}
         build={build as "heritage" | "item" | "monster"}
         buildFormKind={buildFormKind}
-        libraryItems={libraryItems}
+        remember={remember}
         heritage={heritage}
         items={items}
-        primitives={sandboxPrimitives}
-        capabilities={sandboxCapabilities}
+        primitives={primitives}
+        capabilities={capabilities}
         effects={effects}
         primitiveCategories={primitiveCategories}
-        engagement={engagement}
         currentUserInternalId={currentUserInternalId}
         currentUser={currentUser}
         editingKey={editingKey}
@@ -1668,7 +1657,7 @@ export function AtelierSandboxClient({
             targetType === "UPBRINGING_TEMPLATE" ||
             targetType === "MANIFEST_TEMPLATE"
               ? "heritage"
-              : "item") as AtelierEntityKind,
+              : targetType.toLowerCase()) as AtelierEntityKind,
             targetId,
             "fork",
           )
@@ -1678,16 +1667,13 @@ export function AtelierSandboxClient({
     );
   }, [
     build,
-    libraryItems,
+    remember,
     primitives,
     effects,
     capabilities,
     heritage,
     items,
-    sandboxPrimitives,
-    sandboxCapabilities,
     primitiveCategories,
-    engagement,
     currentUserInternalId,
     versionMap,
     editing,
@@ -1731,7 +1717,7 @@ export function AtelierSandboxClient({
           editing primitives. NOT in the drawer — drawer follows
           sheet logic (engine drops invalid modifiers silently). */}
       <div className="v12-section-head border-b border-border bg-card/30 px-4 py-2" data-atelier-surface data-quality-shell>
-        <DataQualityPanel />
+        <DataQualityPanel primitives={primitives} />
       </div>
       <SandboxLayout
         storageKey="atelier-v12-exact-2"
@@ -1760,7 +1746,7 @@ export function AtelierSandboxClient({
         }
         preview={previewNode}
       />
-      <SecondaryBuildWorkspace primitives={primitives} effects={effects} capabilities={capabilities} items={items} />
+      <SecondaryBuildWorkspace remember={remember} heritage={heritage} primitives={primitives} effects={effects} capabilities={capabilities} items={items} />
       <UnsavedChangesModal
         isOpen={pendingAction !== null || pendingNav !== null}
         onCancel={() => {
@@ -1791,11 +1777,15 @@ export function AtelierSandboxClient({
 }
 
 function SecondaryBuildWorkspace({
+  heritage,
+  remember,
   primitives,
   effects,
   capabilities,
   items,
 }: {
+  remember:(entry:AtelierEntry)=>void;
+  heritage:HeritageRow[];
   primitives: PrimitiveRow[];
   effects: EffectRow[];
   capabilities: CapabilityRow[];
@@ -1803,7 +1793,7 @@ function SecondaryBuildWorkspace({
 }) {
   const { openDrawer } = useGlobalControls();
   const experiment = useAtelierExperiment();
-  const guestMonsterCatalog = useMemo(() => ({ primitives, effects, capabilities, items }), [primitives, effects, capabilities, items]);
+  const guestMonsterCatalog = useMemo(() => ({ primitives, effects, capabilities, items, heritage }), [primitives, effects, capabilities, items, heritage]);
   const [initialEntry, setInitialEntry] = useState<EditingState>(null);
   const [kind, setKind] = useState<"primitive" | "effect" | "capability" | "heritage" | "item" | "monster" | null>(null);
   const [secondaryMonsterId,setSecondaryMonsterId]=useState<string|undefined>();
@@ -1884,7 +1874,7 @@ function SecondaryBuildWorkspace({
   }, "workspace");
 
   const content = (
-    <AtelierExperimentScope scope={`secondary:${initialEntry?.row.id ?? secondaryMonsterId ?? "new"}`} experiment={experiment}><div className="v12-secondary-build" key={revision}>
+    <AtelierExperimentScope scope={`secondary:${initialEntry?.row.id ?? secondaryMonsterId ?? "new"}`} experiment={experiment}><AtelierSelection.Provider value={remember}><div className="v12-secondary-build" key={revision}>
       <button type="button" data-drawer-reset hidden onClick={requestReset}>Reset modal build</button>
       <header><div><p className="v12-kicker">Persistent build modal</p><h2>{initialEntry ? initialEntry.row.name : kind==="monster" ? secondaryMonsterName||"New monster" : kind ? `New ${kind}` : "Choose a long-running build"}</h2></div>{kind ? <button type="button" className="v12-metal-button" onClick={requestReset}>Change build</button> : null}</header>
       {!kind ? (
@@ -1914,7 +1904,7 @@ function SecondaryBuildWorkspace({
           }}
         />
       ) : null}
-      {kind === "monster" ? <MonsterWorkbench key={`monster-${revision}`} {...(secondaryMonsterId?{id:secondaryMonsterId}:{})} embedded publicCatalog={guestMonsterCatalog} slotEvents={slotBus} onReady={onMonsterReady} onPreview={onMonsterState} onSaved={id=>{setSecondaryMonsterId(id);commonSaved({id,name:"Creature"},"monster");}}/> : null}
+      {kind === "monster" ? <MonsterWorkbench key={`monster-${revision}`} {...(secondaryMonsterId?{id:secondaryMonsterId}:{})} embedded publicCatalog={guestMonsterCatalog} rememberGuest={remember} slotEvents={slotBus} onReady={onMonsterReady} onPreview={onMonsterState} onSaved={id=>{setSecondaryMonsterId(id);commonSaved({id,name:"Creature"},"monster");}}/> : null}
       {kind === "primitive" ? <PrimitiveForm key={`primitive-${revision}`} initialPrimitive={initialEntry?.kind === "primitive" ? initialEntry.row : null} intent={initialEntry ? "fork" : null} onStateChange={onPrimitiveState} onSaved={row=>commonSaved({id:String(row.id),name:row.name},"primitive")} /> : null}
       {kind === "capability" ? <CapabilityForm {...(phone ? {onStateChange:onCapabilityState} : {})} key={`cap-${revision}`} slotEvents={slotBus} initialCapability={initialEntry?.kind === "capability" ? initialEntry.row : null} intent={initialEntry ? "fork" : null} availablePrimitives={primitiveOptions} availableEffects={effects} onSaved={(row)=>commonSaved(row,"capability")} /> : null}
       {kind === "effect" ? <EffectForm {...(phone ? {onStateChange:onEffectState} : {})} key={`eff-${revision}`} slotEvents={slotBus} initialEffect={initialEntry?.kind === "effect" ? initialEntry.row : null} intent={initialEntry ? "fork" : null} availablePrimitives={primitiveOptions} onSaved={(row)=>commonSaved(row,"effect")} /> : null}
@@ -1930,7 +1920,7 @@ function SecondaryBuildWorkspace({
         if(saved.kind === "heritage" && saved.heritageKind) characterModal.queueSlot({kind:"heritage",heritageId:saved.id,heritageKind:saved.heritageKind,name:saved.name});
         characterModal.openForSlot();
       }}>Slot into character</button>}</div> : null}
-    </div></AtelierExperimentScope>
+    </div></AtelierSelection.Provider></AtelierExperimentScope>
   );
   useDrawerSlot(useMemo(() => ({ build: content, preview: phone || kind==="monster" ? modalPreview ?? <p className="p-4">Choose a build and add its rules to see the preview.</p> : null }), [content, phone, modalPreview, kind]));
   return <UnsavedChangesModal isOpen={pendingReplacement!==null} title="Replace the modal build?" description="This replaces the draft in Build & Preview. Your primary editor stays unchanged." onCancel={()=>setPendingReplacement(null)} onConfirm={()=>{pendingReplacement?.();setPendingReplacement(null);}}/>;

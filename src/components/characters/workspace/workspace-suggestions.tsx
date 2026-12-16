@@ -107,19 +107,28 @@ export function WorkspaceSuggestions({ characterId, destinationLabel, heritageCa
       setError("");
       setSuggestions([]);
       if (!kindsKey) { setPool([]); setCatalogCount(0); setLoading(false); setLoadedRequest(requestKey); return; }
-      const catalogKey = JSON.stringify([characterId, kindsKey, retry]);
-      let catalogRequest = catalogCache.current.get(catalogKey);
-      if (!catalogRequest) {
-        catalogRequest = fetch(`/api/characters/${characterId}/workspace/suggestions`, {
+      // Share a single request across all missing kinds. Switching from All
+      // to one type (or a mirror search) should never re-read the same rules.
+      const cache = catalogCache.current;
+      const selected = [...new Set(kindsKey.split(","))];
+      const keyFor = (kind: string) => JSON.stringify([characterId, kind, retry]);
+      const missing = selected.filter(kind => !cache.has(keyFor(kind)));
+      if (missing.length) {
+        const batch = fetch(`/api/characters/${characterId}/workspace/suggestions`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ catalogOnly: true, budget: 0, kinds: kindsKey.split(",") }),
+          body: JSON.stringify({ catalogOnly: true, rankingOnly: true, budget: 0, kinds: missing }),
         }).then(async response => {
           const result = await readJsonResponse(response);
           if (!response.ok) throw new Error(result.error || "Could not load suggestions.");
           return result.catalog as DiscoveryCandidate[];
-        }).catch(cause => { catalogCache.current.delete(catalogKey); throw cause; });
-        catalogCache.current.set(catalogKey, catalogRequest);
+        });
+        for (const kind of missing) {
+          const key = keyFor(kind);
+          cache.set(key, batch.then(rows => rows.filter(row => row.kind === kind))
+            .catch(cause => { cache.delete(key); throw cause; }));
+        }
       }
+      const catalogRequest = Promise.all(selected.map(kind => cache.get(keyFor(kind))!)).then(groups => groups.flat());
       void catalogRequest.then(catalog => {
         if (abort.signal.aborted) return;
         const nextPool = rankDiscoveryCandidates(catalog, { query, intent, budget: intent === "weakness" ? Math.max(0, currentBudget) : limit,

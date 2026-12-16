@@ -41,3 +41,35 @@ describe("monster version-aware composition",()=>{
  });
  it("rejects cycles rather than silently losing dependencies",async()=>{fixtures.nodes.set("effect:a",{row:{name:"a",isPublic:true},versions:[],links:[{kind:"effect",id:"b",data:{}}]});fixtures.nodes.set("effect:b",{row:{name:"b",isPublic:true},versions:[],links:[{kind:"effect",id:"a",data:{}}]});await expect(resolveMonsterComposition(definition([{kind:"EFFECT",id:"a"}]))).rejects.toThrow("Cyclic");});
 });
+
+describe("page-scoped monster reads", () => {
+  it("coalesces a full page, keeps mutable slots independent and checks revocation on the next page", async () => {
+    const { createMonsterPageLoader } = await import("../page-loader");
+    const pageLoader = createMonsterPageLoader("follower");
+    fixtures.nodes.set("primitive:1", primitive(1, 2));
+    const cards = await Promise.all(Array.from({ length: 30 }, (_, i) => resolveMonsterComposition(
+      definition([{ kind: "PRIMITIVE", id: "1", quantity: i + 1 }]), "follower", undefined, { pageLoader },
+    )));
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(cards.map(slots => slots[0]?.quantity)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    fixtures.denied.add("primitive:1");
+    await expect(resolveMonsterComposition(definition([{ kind: "PRIMITIVE", id: "1" }]), "follower", undefined,
+      { pageLoader: createMonsterPageLoader("follower") })).rejects.toThrow("unavailable");
+  });
+
+  it("keeps historical pins, mirrors and a missing version distinct across cards", async () => {
+    const { createMonsterPageLoader } = await import("../page-loader");
+    const pageLoader = createMonsterPageLoader(null);
+    fixtures.nodes.set("primitive:1", { ...primitive(1, 2), versions: [
+      { id: "old", number: 1, latest: false, deltaKind: "FULL", snapshot: { name: "Earlier", buCost: 2 } },
+      { id: "new", number: 2, latest: true, deltaKind: "FULL", snapshot: { name: "Current", buCost: 4 } },
+    ] });
+    const [a, b, missing] = await Promise.all(["old", "new", "missing"].map(versionId =>
+      resolveMonsterComposition(definition([{ kind: "PRIMITIVE", id: "1", isMirrored: versionId === "old", versionId }]),
+        null, undefined, { pageLoader }).catch(() => null)));
+    expect(a?.[0]).toMatchObject({ name: "Earlier", buCost: 2, isMirrored: true });
+    expect(b?.[0]).toMatchObject({ name: "Current", buCost: 4, isMirrored: false });
+    expect(missing).toBeNull();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+});

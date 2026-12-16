@@ -57,3 +57,20 @@ describe("graph version metadata", () => {
   });
 
 });
+
+it("prevents non-owners seeing character history notes or cached responses", async () => {
+  selectResult([{userId:"owner",isPublic:true}]);mocks.visibility.mockResolvedValue({allowed:true});
+  selectResult([{versionNumber:1}]);
+  selectResult([{id:"v1",versionNumber:1,publishedAt:new Date(0),deltaKind:"FULL",snapshot:{name:"Original",notes:"hidden",backstory:"private"}}]);
+  const response=await GET(new NextRequest("http://localhost/api/versions/list?targetType=CHARACTER&targetId=238809c4-2ce9-4cd0-9395-1bfd4d771cad&version=1"));
+  expect(response.headers.get("cache-control")).toContain("no-store");
+  expect((await response.json()).version.payload).toEqual({ name:"Original" });
+});
+
+it("rejects alternate primitive spellings before the publication check", async () => {
+  for (const targetId of ["032", "4294967296"]) {
+    const response = await GET(new NextRequest("http://localhost/api/versions/list?targetType=PRIMITIVE&targetId=" + targetId));
+    expect(response.status).toBe(400);
+  }
+  expect(mocks.select).not.toHaveBeenCalled();
+});

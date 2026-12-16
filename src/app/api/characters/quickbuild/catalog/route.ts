@@ -1,8 +1,7 @@
-import { visibleEntries } from "@/lib/collections/service";
+import { privateJson } from "@/lib/http/private-json";
 import { auth } from "@clerk/nextjs/server";
 import { visibilityCondition } from "@/lib/publishing/library-query";
-import { NextResponse } from "next/server";
-import { eq, asc, inArray, sql } from "drizzle-orm";
+import { and, eq, asc, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   heritage,
@@ -23,8 +22,12 @@ import {
 } from "@/lib/character/quickbuild";
 
 /** Flat, bounded queries avoid PostgreSQL alias truncation on deep Drizzle joins. */
-export async function GET() {
+export async function GET(request:Request) {
   const { userId } = await auth();
+  const id = new URL(request.url).searchParams.get("id");
+  if (id !== null && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
+    return privateJson({error:"Invalid heritage."},{status:400});
+  }
   const rows = await db
     .select({
       id: heritage.id,
@@ -37,7 +40,8 @@ export async function GET() {
       userId: heritage.userId,
     })
     .from(heritage)
-    .where(
+    .where(and(
+      id ? eq(heritage.id,id) : undefined,
       visibilityCondition(
         sql`CASE ${heritage.kind} WHEN 'LINEAGE' THEN 'LINEAGE_TEMPLATE' WHEN 'UPBRINGING' THEN 'UPBRINGING_TEMPLATE' ELSE 'MANIFEST_TEMPLATE' END::publish_target_type`,
         sql`${heritage.id}`,
@@ -45,10 +49,10 @@ export async function GET() {
         userId ?? undefined,
         sql`${heritage.isPublic}`,
       ),
-    )
-    .orderBy(asc(heritage.name));
+    ))
+    .orderBy(asc(heritage.name),asc(heritage.id));
   const ids = rows.map((h) => h.id);
-  if (!ids.length) return NextResponse.json({ heritages: [], primitives: [] });
+  if (!ids.length) return privateJson({ heritages: [], primitives: [] });
   const [hp, hc] = await Promise.all([
     db
       .select({
@@ -105,7 +109,8 @@ export async function GET() {
         .select({
           id: primitives.id,
           category: primitives.category,
-          mechanicalRule: primitives.mechanicalRule,
+          readable: visibilityCondition("PRIMITIVE",sql`${primitives.id}`,sql`${primitives.userId}`,userId ?? undefined,sql`${primitives.isPublic}`),
+          family:sql<string|null>`${primitives.mechanicalRule}->>'family'`,
           buCost: primitives.buCost,
           mirrorBuCredit: primitives.mirrorBuCredit,
           name: primitives.name,
@@ -160,14 +165,6 @@ export async function GET() {
         })),
     })),
   };
-  const readablePrimitives = new Set(
-    (
-      await visibleEntries(
-        costs.map((p) => ({ targetType: "PRIMITIVE", targetId: String(p.id) })),
-        userId ?? null,
-      )
-    ).map((p) => p.targetId),
-  );
   const rulesById = new Map(costs.map((p) => [p.id, p]));
   for (const h of catalog.heritages) {
     const resolved = quickbuildCost(catalog, {
@@ -177,10 +174,8 @@ export async function GET() {
     h.cost = resolved.netCost;
     h.rules = resolved.expansion.primitives.flatMap((slot) => {
       const p = rulesById.get(slot.primitiveId);
-      if (!p || !readablePrimitives.has(String(p.id))) return [];
-      const descriptive =
-        (p.mechanicalRule as { family?: string } | null)?.family ===
-        "DESCRIPTIVE";
+      if (!p?.readable) return [];
+      const descriptive = p.family === "DESCRIPTIVE";
       const mechanicalText = descriptive ? "" : p.mechanicalOutputText.trim();
       return [
         {
@@ -204,7 +199,5 @@ export async function GET() {
       ];
     });
   }
-  return NextResponse.json(catalog, {
-    headers: { "Cache-Control": "private, max-age=60" },
-  });
+  return privateJson(catalog);
 }

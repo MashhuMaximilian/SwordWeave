@@ -19,7 +19,7 @@ import { PhoneTypeChoices } from "@/components/library/phone-type-choices";
 //
 // All filtering, sorting, and view-mode is owned by the LibraryToolbar.
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useSandboxSaveHandler } from "./use-sandbox-save-handler";
 import { LibraryToolbar, type LibraryToolbarState } from "@/components/library/library-toolbar";
 import { WindowedLibraryTable as LibraryTable } from "@/components/library/windowed-library-table";
@@ -29,9 +29,10 @@ import {
   authorDisplayUsername,
 } from "@/lib/publishing/author-display";
 import type { LibraryItem, LibraryTargetType } from "@/lib/publishing/library-query";
-import { useCollectionFilter } from "@/components/collections/use-collection-filter";
+import type { AtelierEntry } from "@/lib/sandbox/atelier-entry";
+import { useAtelierPicker } from "./use-atelier-picker";
 import { matchesLibraryFilters } from "@/lib/publishing/filter-library-items";
-import { sortLibraryItems } from "@/lib/publishing/sort-library-items";
+
 import { cn } from "@/lib/utils";
 import { useFilterSlot } from "@/components/layout/right-filter-panel";
 import { useGlobalControls } from "@/components/layout/global-controls";
@@ -75,7 +76,7 @@ interface HeritageLibraryProps {
    * helper. Pass `null` when the build column is empty.
    */
   buildFormKind: "primitive" | "effect" | "capability" | "heritage" | "item" | "monster" | null;
-  libraryItems: LibraryItem[];
+  remember: (entry: AtelierEntry) => void;
   heritage: SandboxTemplateRow[];
   items: SandboxItemRow[];
   /** Primitives the blueprint library can preview when a sub-link to a
@@ -95,19 +96,13 @@ interface HeritageLibraryProps {
    */
   primitiveCategories: Array<{ value: string; label: string; count: number }>;
   /**
-   * Pre-fetched engagement snapshot (same shape as /library/browse).
-   * Without it, every card's heart icon starts unfilled and every
-   * fork action looks broken. Keyed by `LibraryItem.id`.
-   */
-  engagement: { reactions: Record<string, "LIKE" | "DISLIKE" | null>; following: Record<string, boolean> };
-  /**
    * Current viewer's internal ID. `null` when signed out.
    */
   currentUserInternalId: string | null;
   /** Current user's resolved profile — creator fallback for fork previews. */
   currentUser: { username: string; displayName: string | null; avatarUrl: string | null } | null;
   editingKey: string | null;
-  onSelect: (kind: "heritage" | "item", id: string) => void;
+  onSelect: (kind: SandboxPreviewItem["kind"], id: string | number) => void;
   /** Direct fork handler (Atelier). When set, the preview's Fork button
    *  loads the fork-draft into the build form instead of navigating. */
   onFork?: (targetType: string, targetId: string) => void;
@@ -164,14 +159,13 @@ export function HeritageLibrary({
   phoneSourceControl,
   build,
   buildFormKind,
-  libraryItems,
+  remember,
   heritage,
   items,
   primitives = [],
   capabilities = [],
   effects = [],
   primitiveCategories,
-  engagement,
   currentUserInternalId,
   currentUser,
   editingKey,
@@ -237,13 +231,11 @@ export function HeritageLibrary({
   // When the build mode changes, reset the type filter to the new default
   // so the user sees the right subset immediately. (Fix for "filters
   // don't auto-apply when switching tabs".)
-  useEffect(() => {
-    setToolbarState((prev) => ({
-      ...prev,
-      typeFilter: defaultTypeFilter,
-      category: "",
-    }));
-  }, [build, defaultTypeFilter]);
+  const [lastBuild,setLastBuild] = useState(build);
+  if (lastBuild !== build) {
+    setLastBuild(build);
+    setToolbarState(previous => ({...previous,typeFilter:defaultTypeFilter,category:""}));
+  }
 
   // Find the full typed row for a LibraryItem (used by the modal).
   const lookupRow = useMemo(() => {
@@ -255,7 +247,7 @@ export function HeritageLibrary({
       ) {
         const row = heritage.find((t) => t.id === item.targetId);
         if (!row) return null;
-        const vn = versionMap?.[`${item.targetType}:${item.targetId}`] ?? 1;
+        const vn = versionMap?.[`template:${item.targetId}`] ?? 1;
         return {
           kind: "heritage",
           row: {
@@ -354,24 +346,13 @@ export function HeritageLibrary({
   // filter source so the user sees the just-saved row instantly.
   // The optimistic list lives in useSandboxSaveHandler; we drop
   // entries once libraryItems updates with the real row.
-  const combinedItems = useMemo<LibraryItem[]>(() => {
-    if (optimisticItems.length === 0) return libraryItems;
-    const seen = new Set<string>();
-    const out: LibraryItem[] = [];
-    for (const it of optimisticItems) {
-      const id = String(it.id);
-      if (seen.has(id)) continue;
-      seen.add(id);
-      out.push(it);
-    }
-    for (const it of libraryItems) {
-      const id = String(it.id);
-      if (seen.has(id)) continue;
-      seen.add(id);
-      out.push(it);
-    }
-    return out;
-  }, [libraryItems, optimisticItems]);
+  const picker = useAtelierPicker(toolbarState, remember);
+  const libraryItems = useMemo(() => picker.items ?? [], [picker.items]);
+  const filteredItems = useMemo(() => {
+    const saved = picker.offset || toolbarState.collectionId ? [] : optimisticItems.filter(item => matchesLibraryFilters(item,toolbarState));
+    const seen = new Set(saved.map(item=>item.id));
+    return [...saved,...libraryItems.filter(item=>!seen.has(item.id))];
+  }, [libraryItems, optimisticItems, picker.offset, toolbarState]);
 
   // Drop optimistic entries whose id is now in real libraryItems.
   useEffect(() => {
@@ -383,16 +364,6 @@ export function HeritageLibrary({
       }
     }
   }, [libraryItems, optimisticItems, flushOptimisticIfMatched]);
-
-  // Filter items by toolbar search/typeFilter. The build-mode gate is
-  // removed — the user can see any kind in the blueprint library per the
-  // user's spec.
-  const collectionAllowed=useCollectionFilter(toolbarState.collectionId,combinedItems);
-  const deferredToolbarState = useDeferredValue(toolbarState);
-  const filteredItems = useMemo(() => sortLibraryItems(
-    combinedItems.filter(item => (!collectionAllowed||collectionAllowed.has(item.id)) && matchesLibraryFilters(item, deferredToolbarState)),
-    deferredToolbarState.sort,
-  ), [combinedItems, deferredToolbarState,collectionAllowed]);
 
   // Card click → push to modal stack. The "Load into build" action still
   // calls the parent's onSelect; we pop the stack afterwards. Sub-entity
@@ -529,11 +500,7 @@ export function HeritageLibrary({
           build={build}
           buildFormKind={buildFormKind}
           onLoadIntoBuild={() => {
-            if (item.kind === "heritage") {
-              onSelect("heritage", item.row.id);
-            } else {
-              onSelect("item", String(item.row.id));
-            }
+            onSelect(item.kind, item.row.id);
             stack.clear();
           }}
           currentUser={currentUser}
@@ -596,6 +563,15 @@ export function HeritageLibrary({
       ),
     });
   }
+
+  // Resolve only after the parent has merged the selected graph.
+  const openSelection = useEffectEvent((item: LibraryItem) => {
+    const full = lookupRow(item);
+    picker.setReady(null);
+    if (full) pushPreview(full);
+  });
+  const selected = picker.ready;
+  useEffect(() => { if (selected) openSelection(selected); }, [selected]);
 
   // Right-side filter panel slot: render the full toolbar inside it.
   // The search bar is duplicated in the column header for quick access.
@@ -717,22 +693,20 @@ export function HeritageLibrary({
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto p-3">
-        <LibraryTable
+        {picker.controls}
+        {picker.items || filteredItems.length ? <LibraryTable
           surface="atelier"
           compact={phone}
           items={filteredItems}
           view={phone ? "LIST" : toolbarState.view}
-          engagement={engagement}
+          engagement={picker.engagement}
           currentUserInternalId={currentUserInternalId}
-          onSelect={(item) => {
-            const full = lookupRow(item);
-            if (full) pushPreview(full);
-          }}
+          onSelect={picker.select}
           {...(editingKey !== null ? { selectedKey: editingKey } : {})}
           showClearFilters={false}
           emptyTitle="No entries match"
           emptyDescription="The corpus doesn't have anything for this combination. Try a different kind, or check Filters to widen the search."
-        />
+        /> : null}
       </div>
     </div>
   );

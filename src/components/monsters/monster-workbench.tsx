@@ -1,4 +1,5 @@
 "use client";
+import type { AtelierEntry } from "@/lib/sandbox/atelier-entry";
 import { MarkdownEditor } from "@/components/ui/markdown-editor";
 import { Markdown } from "@/components/ui/markdown";
 import { MonsterVisibilityChoices } from "./monster-visibility-choices";
@@ -28,7 +29,7 @@ type BestiaryEntry={id:string;name:string;budget?:number;size?:string;descriptio
 function entryVitality(entry:BestiaryEntry){if(typeof entry.baselineVitality==="number"&&entry.baselineVitality>0)return entry.baselineVitality;return typeof entry.budget==="number"&&Number.isSafeInteger(entry.budget)&&entry.budget>0?monsterBaselines(entry.budget).vitality:null;}
 const stages=[{title:"The concept",hint:"Name & story"},{title:"Foundation",hint:"Budget, attributes & size"},{title:"Weaknesses",hint:"Optional mirrored rules"},{title:"Abilities",hint:"Library & mechanics"},{title:"Review & save",hint:"Resolve your creature"}];
 const initial:MonsterDefinition={name:"",concept:"",budget:25,size:"MEDIUM",attributes:{physical:3,mental:0,magical:0},proficientAttribute:"physical",baselineVitality:null,practiceSlices:{},references:[]};
-type WorkbenchProps={id?:string;browse?:boolean;embedded?:boolean;publicCatalog?:GuestMonsterCatalog;slotEvents?:EventTarget;intent?:SaveIntent;onReady?:()=>void;onPreview?:(value:{definition:PinnedDefinition;sheet:Sheet;slots:MonsterSlot[]}|null)=>void;onDirty?:(dirty:boolean)=>void;onSaved?:(id:string)=>void};
+type WorkbenchProps={id?:string;browse?:boolean;embedded?:boolean;publicCatalog?:GuestMonsterCatalog;rememberGuest?:(entry:AtelierEntry)=>void;slotEvents?:EventTarget;intent?:SaveIntent;onReady?:()=>void;onPreview?:(value:{definition:PinnedDefinition;sheet:Sheet;slots:MonsterSlot[]}|null)=>void;onDirty?:(dirty:boolean)=>void;onSaved?:(id:string)=>void};
 export function MonsterWorkbench(props:WorkbenchProps){
  const {isLoaded,userId}=useAppAuth();
  if(!isLoaded)return <main className="sw-monster-page"><p role="status">Loading account…</p></main>;
@@ -36,7 +37,7 @@ export function MonsterWorkbench(props:WorkbenchProps){
  // render during the interval before effects clear or fetch the new account.
  return <AccountMonsterWorkbench key={`${userId??"anonymous"}:${props.id??"new"}`} {...props}/>;
 }
-function AccountMonsterWorkbench({id,browse=false,embedded=false,publicCatalog,slotEvents,intent=null,onReady,onPreview,onDirty,onSaved}:WorkbenchProps){
+function AccountMonsterWorkbench({id,browse=false,embedded=false,publicCatalog,rememberGuest,slotEvents,intent=null,onReady,onPreview,onDirty,onSaved}:WorkbenchProps){
  const {isSignedIn,isLoaded,userId,redirectToSignIn}=useAppAuth();
  const experiment=useAtelierExperiment();
  const [bestiarySearch,setBestiarySearch]=useState(""),[previewEntry,setPreviewEntry]=useState<BestiaryEntry|null>(null);
@@ -47,7 +48,15 @@ function AccountMonsterWorkbench({id,browse=false,embedded=false,publicCatalog,s
  const definitionRevision=useRef(0);
  function removeReference(index:number){setDefinition({...definition,references:definition.references.filter((_,position)=>position!==index)});setLocks(current=>current.flatMap(lock=>{if(!lock.startsWith("reference:"))return [lock];const position=Number(lock.slice(10));return position===index?[]:[`reference:${position>index?position-1:position}`];}));}
  async function previewMechanics(review:boolean){if(previewPending)return;setPreviewPending(true);await action(async()=>{const revision=definitionRevision.current;const b=experiment?.anonymous&&publicCatalog?resolveGuestMonster(definition,publicCatalog):await request("/api/monsters","POST",{definition:{...definition,practiceSlices:{}},preview:true});if(revision!==definitionRevision.current)return;setSheet(b.sheet);setComponentSlots(b.slots??[]);setDefinitionState({...b.definition,name:definition.name});if(review)setStage(4);});setPreviewPending(false);}
- async function proposeShuffle(shuffleKinds:("PRIMITIVE"|"CAPABILITY")[],shuffleBudget:number){if(shufflePending)return;setShufflePending(true);await action(async()=>{const revision=definitionRevision.current;const results=await Promise.allSettled(Array.from({length:3},()=>experiment?.anonymous&&publicCatalog?Promise.resolve().then(()=>shuffleGuestMonster(definition,publicCatalog,locks,{shuffleKinds,shuffleBudget})):request("/api/monsters","POST",{definition:{...definition,practiceSlices:{}},shuffle:true,locks,shuffleKinds,shuffleBudget})));if(revision!==definitionRevision.current)return;const options=results.flatMap(result=>result.status==="fulfilled"?[{definition:result.value.definition as MonsterDefinition,sheet:result.value.sheet as Sheet,slots:(result.value.slots??[]) as MonsterSlot[]}]:[]);if(!options.length){const failed=results.find(result=>result.status==="rejected");throw failed?.status==="rejected"?failed.reason:new Error("No set fits this budget.");}setShuffleOptions(options);});setShufflePending(false);}
+ async function proposeShuffle(shuffleKinds:("PRIMITIVE"|"CAPABILITY")[],shuffleBudget:number){if(shufflePending)return;setShufflePending(true);await action(async()=>{const revision=definitionRevision.current;let catalog:GuestMonsterCatalog|undefined;
+ if(experiment?.anonymous&&publicCatalog){
+   const params=new URLSearchParams({kind:"guest-shuffle",budget:String(shuffleBudget),primitive:shuffleKinds.includes("PRIMITIVE")?"1":"0",capability:shuffleKinds.includes("CAPABILITY")?"1":"0"});
+   const candidates:AtelierEntry=await request(`/api/atelier/entry?${params}`);
+   if(revision!==definitionRevision.current)return;
+   rememberGuest?.(candidates);
+   catalog={...publicCatalog,primitives:[...publicCatalog.primitives,...candidates.primitives],capabilities:[...publicCatalog.capabilities,...candidates.capabilities],effects:[...publicCatalog.effects,...candidates.effects]};
+ }
+ const results=await Promise.allSettled(Array.from({length:3},()=>catalog?Promise.resolve().then(()=>shuffleGuestMonster(definition,catalog!,locks,{shuffleKinds,shuffleBudget})):request("/api/monsters","POST",{definition:{...definition,practiceSlices:{}},shuffle:true,locks,shuffleKinds,shuffleBudget})));if(revision!==definitionRevision.current)return;const options=results.flatMap(result=>result.status==="fulfilled"?[{definition:result.value.definition as MonsterDefinition,sheet:result.value.sheet as Sheet,slots:(result.value.slots??[]) as MonsterSlot[]}]:[]);if(!options.length){const failed=results.find(result=>result.status==="rejected");throw failed?.status==="rejected"?failed.reason:new Error("No set fits this budget.");}setShuffleOptions(options);});setShufflePending(false);}
  function chooseSet(option:{definition:MonsterDefinition;sheet:Sheet;slots:MonsterSlot[]}){const nextLocks=locks.filter(lock=>!lock.startsWith("reference:"));definition.references.forEach((reference,index)=>{if(!locks.includes(`reference:${index}`))return;const next=option.definition.references.findIndex(candidate=>candidate.kind===reference.kind&&candidate.id===reference.id&&candidate.isMirrored===reference.isMirrored&&candidate.versionId===reference.versionId);if(next>=0)nextLocks.push(`reference:${next}`);});setDefinition({...option.definition,name:definition.name});setSheet(option.sheet);setComponentSlots(option.slots);setLocks(nextLocks);setShuffleOptions(shuffleOptions);}
 
 
@@ -57,6 +66,25 @@ function AccountMonsterWorkbench({id,browse=false,embedded=false,publicCatalog,s
  useEffect(()=>{if(!browse){stepHeading.current?.focus({preventScroll:true});stepHeading.current?.scrollIntoView({block:"start",behavior:"instant"});}},[stage,browse]);
  function setDefinition(next:MonsterDefinition){definitionRevision.current+=1;setDefinitionState(next);setSheet(null);setComponentSlots([]);setShuffleOptions([]);}
  const resolutionKey=JSON.stringify({name:definition.name,concept:definition.concept,budget:definition.budget,attributes:definition.attributes,proficientAttribute:definition.proficientAttribute,baselineVitality:definition.baselineVitality,size:definition.size,references:definition.references,imageUrl:definition.imageUrl,portraitFrame:definition.portraitFrame,sourceOrigin:definition.sourceOrigin});
+ // Old guest drafts contain references only. Reopen just the missing
+ // public entries, one at a time, without importing unrelated catalogues.
+ const missing = experiment?.anonymous && publicCatalog && rememberGuest && !browse
+   ? definition.references.find(ref => {
+       const field=({PRIMITIVE:"primitives",CAPABILITY:"capabilities",EFFECT:"effects",ITEM:"items",HERITAGE:"heritage"} as const)[ref.kind];
+       return !publicCatalog[field]?.some(row=>"id" in row && String(row.id)===ref.id);
+     }) : undefined;
+ const missingKey=missing ? new URLSearchParams({kind:missing.kind.toLowerCase(),id:missing.id}).toString() : "";
+ useEffect(()=>{
+   if(!missingKey||!rememberGuest)return;
+   const controller=new AbortController();
+   fetch(`/api/atelier/entry?${missingKey}`,{signal:controller.signal,cache:"no-store"})
+     .then(async response=>{
+       if(!response.ok)throw new Error();
+       const entry=await response.json() as AtelierEntry;
+       if(!controller.signal.aborted)rememberGuest(entry);
+     }).catch(()=>{if(!controller.signal.aborted)setError("A component is no longer available. Choose a public component.");});
+   return ()=>controller.abort();
+ },[missingKey,rememberGuest]);
  const recovery=useAtelierDraftRecovery("monster",{definition,locks,stage,visibility,sourceCollectionId},!browse&&definition!==initial,saved=>{definitionRevision.current++;setDefinitionState(saved.definition);setLocks(saved.locks);setStage(saved.stage);setVisibility(saved.visibility);setSourceCollectionId(saved.sourceCollectionId);});
  useEffect(()=>{if(!experiment?.anonymous||!publicCatalog||browse)return;try{const result=resolveGuestMonster(JSON.parse(resolutionKey),publicCatalog);setSheet(result.sheet);setComponentSlots(result.slots);setError("");}catch(reason){setSheet(null);setComponentSlots([]);setError(reason instanceof Error?reason.message:"Unable to preview this composition.");}},[experiment?.anonymous,publicCatalog,resolutionKey,browse]);
  useEffect(()=>{
@@ -90,12 +118,12 @@ function AccountMonsterWorkbench({id,browse=false,embedded=false,publicCatalog,s
  useEffect(()=>{
   if(!isLoaded)return;
   let active=true;const controller=new AbortController();
-  const tasks=[request("/api/monsters","GET",undefined,controller.signal).then(b=>{if(!active)return;setRows(b.monsters);setHasMore(b.monsters.length===100);setCopies(b.copies);})];
+  const tasks=browse?[request("/api/monsters","GET",undefined,controller.signal).then(b=>{if(!active)return;setRows(b.monsters);setHasMore(b.monsters.length===100);setCopies(b.copies);})]:[];
   if(userId)tasks.push(request("/api/collections?own=true","GET",undefined,controller.signal).then(b=>{if(active)setSourceCollections((b.collections??[]).filter((c:{system_kind:string|null})=>!c.system_kind));}));
   if(id)tasks.push(request(`/api/monsters/${id}`,"GET",undefined,controller.signal).then(b=>{if(!active)return;if(!recovery.restored){setDefinition(b.monster.definition);setVisibility(b.monster.visibility??(b.monster.isPublic?"PUBLIC":"PRIVATE"));setSourceCollectionId(b.monster.sourceCollectionId??"");setSheet(b.sheet);setComponentSlots(b.slots??[]);}setRecordCanEdit(b.canEdit);}));
   void Promise.allSettled(tasks).then(results=>{if(!active)return;const failed=results.find(result=>result.status==="rejected");if(failed?.status==="rejected")setError(failed.reason instanceof Error?failed.reason.message:"Unable to load this account.");setLoadedAccount(accountIdentity);});
   return()=>{active=false;controller.abort();};
- },[id,isLoaded,userId,accountIdentity]);
+ },[id,isLoaded,userId,accountIdentity,browse]);
  async function action(fn:()=>Promise<void>){setError("");try{await fn();}catch(e){setError(e instanceof Error?e.message:"Request failed.");}}
  async function createPlayCopy(event:FormEvent<HTMLFormElement>){event.preventDefault();const name=copyName.trim();if(!name||copyPending||!id)return;setError("");setCopyPending(true);try{const b=await request(`/api/monsters/${id}/copies`,"POST",{name});location.href=`/monsters/play/${b.id}`;}catch(e){setError(e instanceof Error?e.message:"Unable to create play copy.");setCopyPending(false);}}
  async function loadMore(){setLoadingMore(true);try{const b=await request(`/api/monsters?offset=${rows.length}`);setRows(current=>[...current,...(b.monsters??[])]);setHasMore((b.monsters??[]).length===100);}catch(e){setError(e instanceof Error?e.message:"Unable to load more templates.");}finally{setLoadingMore(false);}}

@@ -6,6 +6,7 @@ import { loadDiscoveryCatalog } from "@/lib/character/workspace/discovery/catalo
 import { rankDiscoveryCandidates } from "@/lib/character/workspace/discovery/matching";
 
 const requestSchema = z.object({
+  rankingOnly: z.boolean().default(false),
   catalogOnly: z.boolean().default(false),
   query: z.string().trim().max(500).default(""),
   intent: z.enum(["surprise", "defense", "mobility", "training", "healing", "weakness"]).default("surprise"),
@@ -27,7 +28,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!parsed.success) return NextResponse.json({ error: "Enter a valid search and a non-negative BU allowance." }, { status: 400 });
     const criteria = parsed.data;
     const kinds = criteria.intent === "weakness" ? ["primitive" as const] : criteria.kinds;
-    const catalog = await loadDiscoveryCatalog(kinds, userId);
+    const catalog = criteria.rankingOnly
+      ? await loadDiscoveryCatalog(kinds, userId, true)
+      : await loadDiscoveryCatalog(kinds, userId);
     // The editor can reuse this authorized snapshot for local searches. No shared cache:
     // publication visibility is evaluated for this viewer, and Apply checks it again.
     if (criteria.catalogOnly) return NextResponse.json({ catalog, catalogCount: catalog.length }, { headers: { "Cache-Control": "private, no-store" } });

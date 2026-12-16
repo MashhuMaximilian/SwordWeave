@@ -108,14 +108,23 @@ const COMPANION_PICKER_PAGE_SIZE = 24;
 export async function listCharacterCompanionCandidates(characterId: string, clerkUserId: string, query: string, offset: number, filters: CharacterCompanionPickerFilters): Promise<CharacterCompanionPickerPage> {
   await requireCharacterCompanionOwner(characterId, clerkUserId);
   const templates = await searchVisibleMonsterTemplates(clerkUserId, query, offset, COMPANION_PICKER_PAGE_SIZE + 1, filters);
+  const [{ createMonsterPageLoader }, { resolveMonsterComposition }, { resolveMonster }] = await Promise.all([
+    import("@/lib/monsters/page-loader"), import("@/lib/monsters/composition"), import("@/lib/monsters/resolve"),
+  ]);
+  const pageLoader = createMonsterPageLoader(clerkUserId);
   const candidates = await Promise.all(templates.slice(0, COMPANION_PICKER_PAGE_SIZE).map(async (template): Promise<CharacterCompanionPickerEntry | null> => {
-    const prepared = await readAttachableMonster(template.id, template.version, clerkUserId);
-    if (!prepared) return null;
+    let vitality: number;
+    try {
+      const slots = await resolveMonsterComposition(template.definition, clerkUserId, undefined, { pageLoader });
+      vitality = resolveMonster(template.definition, slots).maximum;
+    } catch {
+      return null;
+    }
     return {
-      id: template.id, name: prepared.name, version: template.version,
+      id: template.id, name: template.definition.name, version: template.version,
       description: template.definition.concept ?? "", size: template.definition.size,
       imageUrl: monsterArtwork({ ...template.definition, id: template.id }),
-      vitality: prepared.currentVitality, budget: template.definition.budget,
+      vitality, budget: template.definition.budget,
       origin: template.canonical ? "system" : "community",
       ...(template.definition.catalogue?.environment ? { habitat: template.definition.catalogue.environment } : {}),
       ...(template.definition.catalogue?.role ? { role: template.definition.catalogue.role } : {}),

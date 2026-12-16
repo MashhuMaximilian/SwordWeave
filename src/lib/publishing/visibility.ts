@@ -4,9 +4,7 @@
 // Used by source pages, library queries, version pages, and preview modals.
 // =============================================================================
 
-import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { follows, publications, users } from "@/db/schema";
 import type { publishTargetTypeEnum } from "@/db/schema";
 import { isUuid } from "@/lib/engagement/version-helpers";
 
@@ -43,11 +41,6 @@ export async function checkVisibility(input: {
     return { allowed: true };
   }
 
-  // System content (no owner) is always public
-  if (!ownerId) {
-    return { allowed: true };
-  }
-
   try {
     // Check publications table for visibility tier (source of truth)
     const pub = await db.query.publications.findFirst({
@@ -68,7 +61,7 @@ export async function checkVisibility(input: {
         case "PRIVATE":
           return { allowed: false, reason: "private" };
         case "FOLLOWERS_ONLY":
-          if (!viewerId) {
+          if (!viewerId || !ownerId) {
             return { allowed: false, reason: "followers_only" };
           }
           // Check if viewer follows the owner
@@ -120,36 +113,4 @@ export async function checkVisibility(input: {
 
   // No publication row at all — fall back to isPublic boolean
   return isPublic ? { allowed: true } : { allowed: false, reason: "private" };
-}
-
-/**
- * Build a WHERE clause that filters by visibility for library queries.
- * Used by queryLibrary and similar list queries.
- *
- * For a given viewer:
- * - Include PUBLIC content (isPublic = true)
- * - Include FOLLOWERS_ONLY content if viewer follows the author
- * - Include PRIVATE content if viewer is the author
- * - Include system content (no userId)
- */
-export function visibilityWhereClause(
-  viewerId: string | null,
-  table: { isPublic: unknown; userId: unknown },
-) {
-  if (!viewerId) {
-    // Not logged in — only public + system content
-    return or(
-      eq(table.isPublic as Parameters<typeof eq>[0], true as Parameters<typeof eq>[1]),
-      isNull(table.userId as Parameters<typeof eq>[0]),
-    );
-  }
-
-  // Logged in — public + system + own content
-  // FOLLOWERS_ONLY filtering requires a JOIN against publications + follows,
-  // which is too expensive for list queries. We handle it at the detail level.
-  return or(
-    eq(table.isPublic as Parameters<typeof eq>[0], true as Parameters<typeof eq>[1]),
-    isNull(table.userId as Parameters<typeof eq>[0]),
-    eq(table.userId as Parameters<typeof eq>[0], viewerId as Parameters<typeof eq>[1]),
-  );
 }

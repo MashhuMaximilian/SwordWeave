@@ -22,6 +22,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { Pool, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-serverless";
 import { loadEnvConfig } from "@next/env";
+import { observeClient } from "@/lib/operations/route-usage";
 import * as schema from "@/db/schema";
 
 // =============================================================================
@@ -81,6 +82,9 @@ function ensureClient() {
   if (_db) return _db;
   const url = getDatabaseUrl();
   _pool = new Pool({ connectionString: url });
+  if (process.env["SW_HOSTING"] === "hetzner" || process.env["SW_ROUTE_USAGE"] === "1") {
+    _pool.on("connect", observeClient);
+  }
   _db = drizzle({ client: _pool, schema });
   return _db;
 }
@@ -95,6 +99,8 @@ function ensureClient() {
 type Database = ReturnType<typeof drizzle<typeof schema>>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 const transactionScope = new AsyncLocalStorage<Transaction>();
+
+export function inTransaction() { return !!transactionScope.getStore(); }
 
 export function getDb(): Database {
   return (transactionScope.getStore() ?? ensureClient()) as Database;

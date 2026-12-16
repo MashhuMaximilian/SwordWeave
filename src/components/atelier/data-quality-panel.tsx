@@ -12,12 +12,10 @@
  * so the panel and the form stay in lockstep: if the form rejects
  * the modifier, this panel flags it.
  *
- * NOTE: We can't import server-only `MODIFIER_TARGET_SPEC` here
- * (the validator is client-safe, but the spec lives in
- * modifier-scope which is safe too). We just need to read the
- * modifier shape from the public Primitives API.
+ * Audit only the authorized rows already loaded for this workspace.
+ * Opening a single editor must never trigger a second catalogue download.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { validateModifierDraft } from "@/lib/primitives/modifier-validator";
 
 interface ModifierShape {
@@ -31,16 +29,7 @@ interface PrimitiveRow {
   id: number;
   name: string;
   category: string;
-  hardModifiers: ModifierShape[];
-}
-
-type PrimitiveApiRow = {
-  id?: number | string;
-  primitive?: PrimitiveRow;
-};
-
-interface PrimitiveApiResponse {
-  primitives?: PrimitiveApiRow[];
+  hardModifiers: unknown;
 }
 
 interface MalformedEntry {
@@ -51,25 +40,12 @@ interface MalformedEntry {
   errorMessage: string;
 }
 
-function extractPrimitives(payload: unknown): PrimitiveRow[] {
-  if (!payload || typeof payload !== "object") return [];
-  const data = payload as PrimitiveApiResponse;
-  const list = data.primitives ?? [];
-  const out: PrimitiveRow[] = [];
-  for (const entry of list) {
-    const p = entry.primitive;
-    if (p && typeof p.id === "number") {
-      out.push(p);
-    }
-  }
-  return out;
-}
-
 function auditModifiers(primitives: PrimitiveRow[]): MalformedEntry[] {
   const issues: MalformedEntry[] = [];
   for (const prim of primitives) {
     if (!Array.isArray(prim.hardModifiers)) continue;
-    prim.hardModifiers.forEach((mod, idx) => {
+    prim.hardModifiers.forEach((mod: ModifierShape, idx) => {
+      if (!mod || typeof mod !== "object") return;
       const target = String(mod.target ?? "");
       const scope = mod.metadata?.targetScope;
       const values = Array.isArray(scope?.values)
@@ -98,60 +74,11 @@ function auditModifiers(primitives: PrimitiveRow[]): MalformedEntry[] {
   return issues;
 }
 
-export function DataQualityPanel() {
-  const [primitives, setPrimitives] = useState<PrimitiveRow[] | null>(null);
+export function DataQualityPanel({ primitives }: { primitives: PrimitiveRow[] }) {
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/primitives", { method: "GET" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload: unknown = await res.json();
-        if (!cancelled) {
-          setPrimitives(extractPrimitives(payload));
-        }
-      } catch (e) {
-        if (!cancelled) {
-          setError(e instanceof Error ? e.message : "Unable to load primitives.");
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const issues = useMemo(() => {
-    if (!primitives) return [];
-    return auditModifiers(primitives);
-  }, [primitives]);
-
-  if (dismissed) return null;
-
-  if (error) {
-    return (
-      <div className="flex items-center gap-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-        <span className="min-w-0 flex-1">Could not load modifier audit: {error}</span>
-        <button type="button" aria-label="Dismiss modifier audit" onClick={() => setDismissed(true)} className="shrink-0 px-2 py-1 text-amber-200/80 hover:text-amber-100">×</button>
-      </div>
-    );
-  }
-
-  if (!primitives) {
-    return (
-      <div className="rounded-md border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
-        Scanning primitives for malformed modifiers…
-      </div>
-    );
-  }
-
-  if (issues.length === 0) {
-    return null;
-  }
+  const issues = useMemo(() => auditModifiers(primitives), [primitives]);
+  if (dismissed || issues.length === 0) return null;
 
   // Group by primitive so the user sees each problematic primitive once
   // with all its bad modifiers listed.

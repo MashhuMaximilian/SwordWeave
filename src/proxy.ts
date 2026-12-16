@@ -1,3 +1,4 @@
+import { currentUsage } from "@/lib/operations/route-usage";
 import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
 import { isPublicPage, PUBLIC_PAGES, PUBLIC_MARKDOWN_ASSETS, markdownPath, PUBLIC_MARKDOWN_MEDIA_TYPE } from "@/lib/seo/public-pages";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
@@ -27,6 +28,12 @@ const isPublicRoute = createRouteMatcher([
 ]);
 
 const authenticatedProxy = clerkMiddleware(async (auth, req) => {
+  // Observe first. Enforcement is an independent operator decision.
+  if (process.env["SW_READ_LIMIT"] === "enforce" && currentUsage()?.over && req.method === "GET" && !(await auth()).userId) {
+    return NextResponse.json({ error: "Please retry shortly." }, {
+      status: 429, headers: { "Retry-After": "60", "Cache-Control": "private, no-store" },
+    });
+  }
   if (req.nextUrl.pathname.endsWith('.md')) {
     if (PUBLIC_MARKDOWN_ASSETS.has(req.nextUrl.pathname)) {
       const response = NextResponse.next();

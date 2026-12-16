@@ -1,3 +1,4 @@
+import type { EntityKey } from "@/lib/character/workspace/model";
 import { monsterArtwork } from "@/lib/monsters/art";
 import { sql } from "drizzle-orm";
 import { monsters } from "@/db/schema/monsters";
@@ -50,18 +51,38 @@ export function monsterToLibraryItem(row:MonsterLibraryRow):LibraryItem {
 /** Older templates are resolved through the same pinned graph as their preview.
  * Access to root rows must already be checked by the calling catalogue query. */
 export async function monsterRowsToLibraryItems(rows:MonsterLibraryRow[], viewerId?:string|null):Promise<LibraryItem[]> {
- const needsComposition = (row: MonsterLibraryRow): row is MonsterLibraryRow & { compositionReferences: MonsterReference[] } =>
-   !row.compositionSlots?.length && !!row.compositionReferences?.length;
- if (!rows.some(needsComposition)) return rows.map(monsterToLibraryItem);
- const { resolveMonsterComposition } = await import("@/lib/monsters/composition");
+ if (!rows.length) return [];
+ const [{ createMonsterPageLoader }, { resolveMonsterComposition }, { readableMonsterComponents }] = await Promise.all([
+   import("@/lib/monsters/page-loader"), import("@/lib/monsters/composition"), import("@/lib/monsters/visibility"),
+ ]);
+ const pageLoader = createMonsterPageLoader(viewerId);
+ // Some early imports stored resolved slots instead of graph references.
+ // These snapshots cannot grant access to components that are now private.
+ const slotKeys = (slot: MonsterSlot): EntityKey[] => [
+   `primitive:${slot.primitiveId}`,
+   ...[slot.originCapabilityId && `capability:${slot.originCapabilityId}`,
+       slot.originEffectId && `effect:${slot.originEffectId}`,
+       slot.originHeritageId && `heritage:${slot.originHeritageId}`,
+       slot.originItemId && `item:${slot.originItemId}`].filter(Boolean) as EntityKey[],
+   ...(slot.supplyKeys ?? []).flat() as EntityKey[],
+ ];
+ const legacyKeys = new Set(rows.flatMap(row => (row.compositionSlots ?? []).flatMap(slotKeys)));
+ const visible = legacyKeys.size ? await readableMonsterComponents([...legacyKeys], viewerId) : new Set<EntityKey>();
  return Promise.all(rows.map(async row => {
-  if (!needsComposition(row)) return monsterToLibraryItem(row);
-  try {
-   const compositionSlots=await resolveMonsterComposition({references:row.compositionReferences,...(row.compositionPins?{componentPins:row.compositionPins}:{})},viewerId,undefined,{trustedPinnedComposition:!!row.compositionPins});
-   return monsterToLibraryItem({...row,compositionSlots});
-  } catch {
-   // A removed or inaccessible component must never break the whole catalogue.
-   return monsterToLibraryItem(row);
-  }
+   if (row.compositionSlots?.length) {
+     const slots = row.compositionSlots.filter(slot => slotKeys(slot).every(key => visible.has(key)));
+     return monsterToLibraryItem({ ...row, compositionSlots: slots });
+   }
+   if (!row.compositionReferences?.length) return monsterToLibraryItem(row);
+   try {
+     const compositionSlots = await resolveMonsterComposition({
+       references: row.compositionReferences,
+       ...(row.compositionPins ? { componentPins: row.compositionPins } : {}),
+     }, viewerId, undefined, { pageLoader });
+     return monsterToLibraryItem({ ...row, compositionSlots });
+   } catch {
+     // Keep the authorized root visible without disclosing inaccessible components.
+     return monsterToLibraryItem(row);
+   }
  }));
 }

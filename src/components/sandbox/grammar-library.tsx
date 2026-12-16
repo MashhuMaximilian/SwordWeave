@@ -18,7 +18,7 @@ import { PhoneTypeChoices } from "@/components/library/phone-type-choices";
 // Pristine mode: clicks swap silently via the parent's onSelect.
 // Dirty mode: parent's guardedLibrarySelect opens the unsaved modal.
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useSandboxSaveHandler } from "./use-sandbox-save-handler";
 import { LibraryToolbar, type LibraryToolbarState } from "@/components/library/library-toolbar";
 import { WindowedLibraryTable as LibraryTable } from "@/components/library/windowed-library-table";
@@ -28,9 +28,10 @@ import {
   authorDisplayUsername,
 } from "@/lib/publishing/author-display";
 import type { LibraryItem, LibraryTargetType } from "@/lib/publishing/library-query";
-import { useCollectionFilter } from "@/components/collections/use-collection-filter";
+import type { AtelierEntry } from "@/lib/sandbox/atelier-entry";
+import { useAtelierPicker } from "./use-atelier-picker";
 import { matchesLibraryFilters } from "@/lib/publishing/filter-library-items";
-import { sortLibraryItems } from "@/lib/publishing/sort-library-items";
+
 import { useFilterSlot } from "@/components/layout/right-filter-panel";
 import { useGlobalControls } from "@/components/layout/global-controls";
 import { useModalStack } from "@/components/ui/modal-stack";
@@ -110,7 +111,9 @@ interface GrammarLibraryProps {
    * build column is empty.
    */
   buildFormKind: "primitive" | "effect" | "capability" | "heritage" | "item" | "monster" | null;
-  libraryItems: LibraryItem[];
+  remember: (entry: AtelierEntry) => void;
+  heritage: import("@/components/library/library-item-preview").SandboxTemplateRow[];
+  items: import("@/components/library/library-item-preview").SandboxItemRow[];
   /**
    * Full typed rows used to render the modal preview. Kept here so the
    * modal can show all fields (mirror data, slots, etc.) — LibraryItem
@@ -126,13 +129,6 @@ interface GrammarLibraryProps {
    */
   primitiveCategories: Array<{ value: string; label: string; count: number }>;
   /**
-   * Pre-fetched engagement snapshot. Same shape as /library/browse.
-   * Without this, every card's heart icon starts unfilled even when
-   * the viewer has already liked the entry — looks like nothing's
-   * working. Keyed by `LibraryItem.id`.
-   */
-  engagement: { reactions: Record<string, "LIKE" | "DISLIKE" | null>; following: Record<string, boolean> };
-  /**
    * Current viewer's internal ID. Used by LikeForkBar to gate fork on
    * own content + show follow buttons. `null` when signed out.
    */
@@ -143,7 +139,7 @@ interface GrammarLibraryProps {
   /** Latest published version numbers per entity. Keyed by "primitive:<id>" etc. */
   versionMap: Record<string, number> | undefined;
   onSelect: (
-    kind: "primitive" | "effect" | "capability",
+    kind: PreviewKind,
     id: string | number,
   ) => void;
   /** Direct fork handler (Atelier). When set, the preview's Fork button
@@ -226,12 +222,13 @@ export function GrammarLibrary({
   phoneSourceControl,
   build,
   buildFormKind,
-  libraryItems,
+  remember,
+  heritage,
+  items,
   primitives,
   effects,
   capabilities,
   primitiveCategories,
-  engagement,
   currentUserInternalId,
   currentUser,
   editingKey,
@@ -256,7 +253,7 @@ export function GrammarLibrary({
           ? "EFFECT"
           : "CAPABILITY";
 
-  const availableTypes = AVAILABLE_TYPES_BY_BUILD[build];
+
 
   // Toolbar state — owned here, filtered list is derived.
   // View default: LIST. Same rationale as /library (Phase 8 fix):
@@ -354,19 +351,16 @@ export function GrammarLibrary({
       }
     });
     return unsub;
-  }, [subscribe]);
+  }, [subscribe,defaultTypeFilter]);
 
   // When the build mode changes, reset the type filter to the new default
   // and clear other filters so the user sees the right subset immediately.
   // (Fix for "filters don't auto-apply when switching tabs".)
-  useEffect(() => {
-    setToolbarState((prev) => ({
-      ...prev,
-      typeFilter: defaultTypeFilter,
-      category: "",
-      subKinds: [],
-    }));
-  }, [build, defaultTypeFilter]);
+  const [lastBuild,setLastBuild] = useState(build);
+  if (lastBuild !== build) {
+    setLastBuild(build);
+    setToolbarState(previous => ({...previous,typeFilter:defaultTypeFilter,category:""}));
+  }
 
   // Find the full typed row for a LibraryItem (used by the modal).
   const lookupRow = useMemo(() => {
@@ -414,9 +408,17 @@ export function GrammarLibrary({
           latestVersionNumber: vn,
         };
       }
+      if (item.targetType === "ITEM") {
+        const row = items.find(row=>row.id === item.targetId);
+        if (row) return {kind:"item",row,latestVersionNumber:versionMap?.[`item:${row.id}`] ?? 1};
+      }
+      if (item.targetType.endsWith("_TEMPLATE")) {
+        const row = heritage.find(row=>row.id === item.targetId);
+        if (row) return {kind:"heritage",row,latestVersionNumber:versionMap?.[`template:${row.id}`] ?? 1};
+      }
       return null;
     };
-  }, [primitives, effects, capabilities, versionMap]);
+  }, [primitives, effects, capabilities, versionMap, heritage, items]);
 
   // Apply toolbar filters to libraryItems. Sandbox Library is gated by
   // build-mode (only the typeFilter values listed in `availableTypes`
@@ -433,28 +435,13 @@ export function GrammarLibrary({
   // instantly, before router.refresh() lands. Once the server-side
   // libraryItems updates (useEffect below), we drop the matching
   // optimistic row.
-  const combinedItems = useMemo<LibraryItem[]>(() => {
-    if (optimisticItems.length === 0) return libraryItems;
-    // Optimistic items come first so they show at the top of the
-    // list. Dedupe by id against libraryItems (in case the server
-    // data has already arrived but the optimistic copy is still in
-    // state).
-    const seen = new Set<string>();
-    const out: LibraryItem[] = [];
-    for (const it of optimisticItems) {
-      const id = String(it.id);
-      if (seen.has(id)) continue;
-      seen.add(id);
-      out.push(it);
-    }
-    for (const it of libraryItems) {
-      const id = String(it.id);
-      if (seen.has(id)) continue;
-      seen.add(id);
-      out.push(it);
-    }
-    return out;
-  }, [libraryItems, optimisticItems]);
+  const picker = useAtelierPicker(toolbarState, remember);
+  const libraryItems = useMemo(() => picker.items ?? [], [picker.items]);
+  const filteredItems = useMemo(() => {
+    const saved = picker.offset || toolbarState.collectionId ? [] : optimisticItems.filter(item => matchesLibraryFilters(item,toolbarState));
+    const seen = new Set(saved.map(item=>item.id));
+    return [...saved,...libraryItems.filter(item=>!seen.has(item.id))];
+  }, [libraryItems, optimisticItems, picker.offset, toolbarState]);
 
   // Phase 8.1 batch 13.6 follow-up: drop optimistic entries whose
   // id is now present in the real libraryItems. This happens
@@ -470,15 +457,6 @@ export function GrammarLibrary({
       }
     }
   }, [libraryItems, optimisticItems, flushOptimisticIfMatched]);
-
-  const collectionAllowed=useCollectionFilter(toolbarState.collectionId,combinedItems);
-  const deferredToolbarState = useDeferredValue(toolbarState);
-  const filteredItems = useMemo(() => {
-    const allowedKeys = availableTypes.map(type => type.key);
-    return sortLibraryItems(combinedItems.filter(item =>
-      (allowedKeys.includes("ALL") || allowedKeys.includes(item.targetType)) &&
-      (!collectionAllowed||collectionAllowed.has(item.id)) && matchesLibraryFilters(item, deferredToolbarState)), deferredToolbarState.sort);
-  }, [combinedItems, availableTypes, deferredToolbarState,collectionAllowed]);
 
   // Right-side filter panel slot: render the full toolbar inside it.
   // The search bar is duplicated in the column header for quick access.
@@ -596,13 +574,7 @@ export function GrammarLibrary({
           build={build}
           buildFormKind={buildFormKind}
           onLoadIntoBuild={() => {
-            if (item.kind === "primitive") {
-              onSelect("primitive", item.row.id);
-            } else if (item.kind === "effect") {
-              onSelect("effect", item.row.id);
-            } else {
-              onSelect("capability", item.row.id);
-            }
+            onSelect(item.kind, item.row.id);
             stack.clear();
           }}
           currentUser={currentUser}
@@ -635,6 +607,15 @@ export function GrammarLibrary({
       ),
     });
   }
+
+  // Resolve only after the parent has merged the selected graph.
+  const openSelection = useEffectEvent((item: LibraryItem) => {
+    const full = lookupRow(item);
+    picker.setReady(null);
+    if (full) pushPreview(full);
+  });
+  const selected = picker.ready;
+  useEffect(() => { if (selected) openSelection(selected); }, [selected]);
 
   return (
     <div className="v12-source-browser flex h-full flex-col">
@@ -730,26 +711,20 @@ export function GrammarLibrary({
           {phone || !entriesCollapsed ? <div className="v12-source-pane-scroll">
           {(toolbarState.typeFilter === "PRIMITIVE" || toolbarState.category) ? <div className="v12-tier-tabs" aria-label="Source tiers">{["", "1", "2", "3", "4", "5"].map(tier => <button type="button" key={tier} aria-pressed={(toolbarState.tier ?? "") === tier} onClick={() => setToolbarState(prev => ({ ...prev, tier }))}>{tier ? `Tier ${["", "I", "II", "III", "IV", "V"][Number(tier)]}` : "All"}</button>)}</div> : null}
           <div className="v12-origin-tabs" aria-label="Source origin">{(["all", "system", "community"] as const).map(origin => <button type="button" key={origin} aria-pressed={(toolbarState.origin ?? "all") === origin} onClick={() => setToolbarState(prev => ({ ...prev, origin }))}>{origin === "all" ? "All origins" : origin === "system" ? "System" : "Community"}</button>)}</div>
-          <div className="v12-source-results-head">
-            <p className="v12-kicker">Exact entries · canonical + community</p>
-            <span>{filteredItems.length}</span>
-          </div>
-          <LibraryTable
+          {picker.controls}
+          {picker.items || filteredItems.length ? <LibraryTable
             surface="atelier"
           compact={phone}
             items={filteredItems}
             view={phone ? "LIST" : toolbarState.view}
-            engagement={engagement}
+            engagement={picker.engagement}
             currentUserInternalId={currentUserInternalId}
-            onSelect={(item) => {
-              const full = lookupRow(item);
-              if (full) pushPreview(full);
-            }}
+            onSelect={picker.select}
             {...(editingKey !== null ? { selectedKey: editingKey } : {})}
             showClearFilters={false}
             emptyTitle="No entries match"
             emptyDescription="Try a wider BU range, another family, or clear a filter to find more entries."
-          />
+          /> : null}
           </div> : null}
         </section>
       </div>

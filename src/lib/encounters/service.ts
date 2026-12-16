@@ -319,7 +319,14 @@ export async function ownedRun(owner: string, id: string, lock = false) {
   if (!run) throw new EncounterError("Encounter run not found.", 404);
   return run;
 }
-export async function getRun(owner: string, id: string, sessionOnly = false) {
+export async function getRun(owner: string, id: string, sessionOnly = false, revision: string | null = null) {
+  if (sessionOnly && revision !== null) {
+    const [current] = await db.select({ revision: playStates.revision })
+      .from(encounterRuns).leftJoin(playStates, and(eq(playStates.subjectKind, "ENCOUNTER_RUN"), eq(playStates.subjectId, encounterRuns.id)))
+      .where(and(eq(encounterRuns.id, id), eq(encounterRuns.ownerId, owner)));
+    if (!current) throw new EncounterError("Encounter run not found.", 404);
+    if (current.revision !== null && String(current.revision) === revision) return { unchanged: true };
+  }
   return withDatabaseTransaction(async () => {
     const run = await ownedRun(owner, id);
     const state = await readPlayState("ENCOUNTER_RUN", id);
@@ -443,6 +450,9 @@ export async function getRun(owner: string, id: string, sessionOnly = false) {
         party: { ...run.party, characterIds: partyLinks.map((c) => c.id) },
       },
       members: summaries,
+      // Legacy definitions resolve against today's links and may lose access
+      // between polls, even when the roster itself has not changed.
+      pinnedRoster: [...definitions.values()].every(({ definition }) => Array.isArray(definition.componentPins)),
       partyLinks,
       state,
     };

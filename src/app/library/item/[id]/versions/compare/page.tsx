@@ -1,3 +1,4 @@
+import { auth } from "@clerk/nextjs/server";
 // =============================================================================
 // /library/item/[id]/versions/compare — side-by-side diff view
 //
@@ -51,22 +52,13 @@ export default async function VersionComparePage({
   const parsed = parseCompositeId(decodeURIComponent(rawId));
   if (!parsed) notFound();
 
-  const history = await getVersionHistory(parsed.type, parsed.id);
+  const { userId } = await auth();
+  const history = await getVersionHistory(parsed.type, parsed.id, userId, { from, to });
   if (!history || history.versions.length < 2) notFound();
-
-  // Resolve which versions to compare
-  const totalVersions = history.versions.length;
-  const fromNum = clampInt(from, 1, totalVersions, 1);
-  const toNum = clampInt(to, 1, totalVersions, totalVersions);
-
-  const fromVer = history.versions[fromNum - 1];
-  const toVer = history.versions[toNum - 1];
-  if (!fromVer || !toVer) notFound();
-
-  // Safety: if from > to, swap so diff makes sense (newer on right)
-  const [leftVer, rightVer] = fromVer.versionNumber < toVer.versionNumber
-    ? [fromVer, toVer]
-    : [toVer, fromVer];
+  // Metadata is in chronological order, including for reversed deep links.
+  const compared = history.versions.filter(version => version.loaded);
+  const leftVer = compared[0], rightVer = compared.at(-1);
+  if (!leftVer || !rightVer) notFound();
 
   const left = leftVer.payload as Record<string, unknown>;
   const right = rightVer.payload as Record<string, unknown>;
@@ -129,18 +121,6 @@ export default async function VersionComparePage({
       </div>
     </div>
   );
-}
-
-function clampInt(
-  raw: string | undefined,
-  min: number,
-  max: number,
-  fallback: number,
-): number {
-  if (!raw) return fallback;
-  const n = parseInt(raw, 10);
-  if (Number.isNaN(n)) return fallback;
-  return Math.max(min, Math.min(max, n));
 }
 
 function SummaryChip({

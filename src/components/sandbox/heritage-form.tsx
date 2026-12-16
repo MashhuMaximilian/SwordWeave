@@ -642,7 +642,7 @@ export function HeritageForm({
 
       <AuthorChapters defaultActive="identity" order={["identity", "pieces", "publish"]} guideKind={form.kind === "LINEAGE" ? "lineage" : form.kind === "UPBRINGING" ? "upbringing" : "manifest"}>
         <AuthorChapter id="pieces" title="Pieces">
-      <PhonePiecePicker entries={[...availablePrimitives.map(entry=>({id:entry.id,name:entry.name,kind:"primitive" as const,description:entry.mechanicalOutputText,buCost:entry.buCost})),...availableCapabilities.map(entry=>({id:entry.id,name:entry.name,kind:"capability" as const}))]} onChoose={entry=>{if(entry.kind === "primitive") setPrimitiveIds(previous=>previous.includes(Number(entry.id))?previous:[...previous,Number(entry.id)]);if(entry.kind === "capability") setCapabilityIds(previous=>previous.includes(String(entry.id))?previous:[...previous,String(entry.id)]);setIsDirty(true);}}/>
+      <PhonePiecePicker allowedKinds={["primitive","capability"]} entries={[...availablePrimitives.map(entry=>({id:entry.id,name:entry.name,kind:"primitive" as const,description:entry.mechanicalOutputText,buCost:entry.buCost})),...availableCapabilities.map(entry=>({id:entry.id,name:entry.name,kind:"capability" as const}))]} onChoose={entry=>{if(entry.kind === "primitive") setPrimitiveIds(previous=>previous.includes(Number(entry.id))?previous:[...previous,Number(entry.id)]);if(entry.kind === "capability") setCapabilityIds(previous=>previous.includes(String(entry.id))?previous:[...previous,String(entry.id)]);setIsDirty(true);}}/>
       <section className="rounded-md border border-border bg-background p-4">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-bold">

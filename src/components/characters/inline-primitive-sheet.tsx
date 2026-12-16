@@ -69,6 +69,7 @@ export interface PrimitiveLibraryRow {
   userId: string | null;
   isPublic: boolean;
   hardModifiers: ReadonlyArray<unknown>;
+  modifierCount?: number;
 }
 
 /** Minimal shape returned by GET /api/characters/[id]/conditions (or
@@ -169,14 +170,16 @@ export function InlinePrimitiveSheet({
   // Phase 9.5: when the parent closes & reopens the sheet (open flips
   // false → true), reset to the requested initialMode so the picker
   // always lands on the right tab for the entry point.
-  useEffect(() => {
+  const [lastOpening,setLastOpening] = useState({open,initialMode});
+  if (lastOpening.open !== open || lastOpening.initialMode !== initialMode) {
+    setLastOpening({open,initialMode});
     if (open) setMode(initialMode);
-  }, [open, initialMode]);
+  }
   const [rows, setRows] = useState<PrimitiveLibraryRow[] | null>(null);
   const [conditions, setConditions] = useState<CharacterConditionRow[] | null>(
     null,
   );
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(open && mode === "search");
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [pendingSlotId, setPendingSlotId] = useState<number | null>(null);
@@ -195,35 +198,62 @@ export function InlinePrimitiveSheet({
   } | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  // Phase 9.1: lazy-load primitives on first open (avoid pre-fetching
-  // for every accordion — the picker only opens on demand).
+  const [offset,setOffset] = useState(0);
+  const [total,setTotal] = useState(0);
+  const [previewId,setPreviewId] = useState<number | null>(null);
+  const searchKey = JSON.stringify([characterId, open, mode, query, offset]);
+  const [lastSearch, setLastSearch] = useState(searchKey);
+  if (lastSearch !== searchKey) {
+    setLastSearch(searchKey);
+    setRows(null);
+    setPreviewId(null);
+    setPreviewRow(null);
+    setError(null);
+    setLoading(open && mode === "search");
+  }
   useEffect(() => {
-    if (!open || rows !== null) return;
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError(null);
+    if (!open || mode !== "search") return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
       try {
-        const res = await fetch("/api/primitives", { cache: "no-store" });
-        if (!res.ok) {
-          throw new Error(`Failed to load primitives (${res.status}).`);
-        }
-        const data = (await res.json()) as { primitives?: PrimitiveLibraryRow[] };
-        if (cancelled) return;
-        setRows(data.primitives ?? []);
-      } catch (err) {
-        if (cancelled) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load primitives.",
-        );
+        const params = new URLSearchParams({mode:"inline",q:query,offset:String(offset)});
+        const res = await fetch(`/api/primitives/options?${params}`,{cache:"no-store",signal:controller.signal});
+        if (!res.ok) throw new Error("Unable to load these primitives.");
+        const data = await res.json() as {primitives:PrimitiveLibraryRow[];total:number};
+        if (controller.signal.aborted) return;
+        if (!data.total && offset) setOffset(0);
+        setRows(data.primitives);
+        setTotal(data.total);
+      } catch {
+        if (!controller.signal.aborted) setError("Unable to load primitives. Try another search.");
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, rows]);
+    },180);
+    return () => { window.clearTimeout(timer);controller.abort(); };
+  },[open, mode, query, offset]);
+
+  // The result page contains three modifier chips and an excerpt. Fetch
+  // the complete authorized rule only for the primitive the player opens.
+  useEffect(() => {
+    if (!previewId) return;
+    const controller = new AbortController();
+    fetch(`/api/primitives/${previewId}`,{cache:"no-store",signal:controller.signal})
+      .then(async response => {
+        if (!response.ok) throw new Error();
+        const {primitive} = await response.json();
+        if (!controller.signal.aborted) setPreviewRow({...primitive,description:primitive.narrativeRule});
+      }).catch(() => {
+        if (!controller.signal.aborted) setError("This primitive is unavailable. Try another entry.");
+      }).finally(() => {
+        if (!controller.signal.aborted) setPreviewId(null);
+      });
+    return () => controller.abort();
+  }, [previewId]);
+  function openPreview(row:PrimitiveLibraryRow) {
+    setError(null);
+    setPreviewId(row.id);
+  }
 
   // Phase 9.2: lazy-load conditions when Promote tab is opened.
   // Conditions live in localStorage under `sw:cond:<characterId>:<id>`
@@ -292,28 +322,7 @@ export function InlinePrimitiveSheet({
     };
   }, [open, mode, conditions, characterId]);
 
-  const filtered = useMemo(() => {
-    if (!rows) return null;
-    const q = query.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((r) => {
-      if (r.name.toLowerCase().includes(q)) return true;
-      if (r.description && r.description.toLowerCase().includes(q)) return true;
-      if (r.category.toLowerCase().includes(q)) return true;
-      // Phase 9.5 (Mashu 2026-09-07): also search the hard
-      // modifiers. Users often remember a primitive by its
-      // "+1 to physical when X" rather than its name. The
-      // match is a stringified scan — modifiers are objects
-      // with a `target`, `operation`, `value` etc., so we
-      // include all string/number fields.
-      if (r.hardModifiers.length > 0) {
-        const blob = JSON.stringify(r.hardModifiers).toLowerCase();
-        if (blob.includes(q)) return true;
-      }
-      return false;
-    });
-  }, [rows, query]);
-
+  const filtered = rows;
   const buckets = useMemo(() => {
     if (!filtered) return null;
     const authored: PrimitiveLibraryRow[] = [];
@@ -552,7 +561,7 @@ export function InlinePrimitiveSheet({
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                maxLength={256} onChange={(e) => {setOffset(0);setQuery(e.target.value);}}
                 placeholder={
                   mode === "search"
                     ? "Search name, description, category..."
@@ -573,6 +582,7 @@ export function InlinePrimitiveSheet({
               {error}
             </p>
           )}
+          {previewId && <p role="status">Loading rule…</p>}
           {loading && (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
@@ -584,26 +594,31 @@ export function InlinePrimitiveSheet({
               a preview modal instead of slotting immediately). */}
           {!loading && mode === "search" && buckets && (
             <div className="space-y-5">
+              <div aria-live="polite" className="flex items-center justify-between gap-2 text-sm">
+                {total > 24 && <button type="button" disabled={!offset} onClick={()=>setOffset(offset-24)}>Previous</button>}
+                <span>{total ? `${offset+1}–${Math.min(offset+24,total)} of ${total}` : "No matching primitives"}</span>
+                {total > 24 && <button type="button" disabled={offset+24>=total} onClick={()=>setOffset(offset+24)}>Next</button>}
+              </div>
               <Bucket
                 label="Authored"
                 icon={<User className="size-3.5" />}
                 accent="text-primary"
                 rows={buckets.authored}
-                onPreview={setPreviewRow}
+                onPreview={openPreview}
               />
               <Bucket
                 label="Public"
                 icon={<Globe className="size-3.5" />}
                 accent="text-emerald-500"
                 rows={buckets.public}
-                onPreview={setPreviewRow}
+                onPreview={openPreview}
               />
               <Bucket
                 label="System"
                 icon={<Sparkles className="size-3.5" />}
                 accent="text-muted-foreground"
                 rows={buckets.system}
-                onPreview={setPreviewRow}
+                onPreview={openPreview}
               />
             </div>
           )}
@@ -830,9 +845,9 @@ function Bucket({
                       </li>
                     );
                   })}
-                  {r.hardModifiers.length > 3 && (
+                  {(r.modifierCount ?? r.hardModifiers.length) > 3 && (
                     <li className="rounded-full border border-border bg-card px-2 py-0.5 text-xs text-muted-foreground">
-                      +{r.hardModifiers.length - 3} more
+                      +{(r.modifierCount ?? r.hardModifiers.length) - 3} more
                     </li>
                   )}
                 </ul>
@@ -898,9 +913,11 @@ function PrimitivePreviewModal({
 }) {
   const [localKind, setLocalKind] = useState<AccordionKind>(accordionKind);
   // Keep local in sync with parent (the panel's accordion picker).
-  useEffect(() => {
+  const [lastKind,setLastKind] = useState(accordionKind);
+  if (lastKind !== accordionKind) {
+    setLastKind(accordionKind);
     setLocalKind(accordionKind);
-  }, [accordionKind]);
+  }
   return (
     <div
       role="dialog"

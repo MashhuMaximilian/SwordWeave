@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/db/client", () => ({ db: {} }));
-vi.mock("@/lib/publishing/library-query", () => ({ queryCompleteLibrary: vi.fn(), visibilityCondition: vi.fn() }));
+vi.mock("@/lib/publishing/library-query", () => ({ queryDiscoveryLibrary: vi.fn(), visibilityCondition: vi.fn() }));
 import { loadCompleteLibraryType } from "../catalog";
 import type { LibraryItem } from "@/lib/publishing/library-query";
 
@@ -11,7 +11,7 @@ describe("complete discovery corpus", () => {
     const result = await loadCompleteLibraryType("PRIMITIVE", "viewer-1", query);
     expect(result).toHaveLength(251);
     expect(query).toHaveBeenCalledTimes(1);
-    expect(query).toHaveBeenCalledWith({ targetType: "PRIMITIVE", viewerClerkId: "viewer-1", origin: "all", sort: "ALPHABETICAL" });
+    expect(query).toHaveBeenCalledWith("PRIMITIVE", "viewer-1");
   });
   it("deduplicates identical rows without collapsing independently authored entries", async () => {
     const query = vi.fn().mockResolvedValue([{ id: "PRIMITIVE:1", name: "Shield" }, { id: "PRIMITIVE:1", name: "Shield" }, { id: "PRIMITIVE:2", name: "Shield" }]);

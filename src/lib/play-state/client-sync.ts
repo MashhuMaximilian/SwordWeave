@@ -5,7 +5,7 @@ import type { VitalityRuntimeUpdate } from "@/lib/character/vitality-update";
 import { emitCharacterLogAdded, emitVitalityChanged } from "@/lib/character/character-events";
 import { emptyPlayState, type PlayMutation, type PlayOverrides, type PlayState, type SubjectKind } from "./model";
 export type PlaySessionSnapshot = { state: PlayState; buildRefs: string[]; ready: boolean; pending: number; status: "loading" | "saved" | "pending" | "offline" | "conflict" | "legacy" | "error"; error: string | null; conflicts: string[] };
-type Session = { accountId: string; controller: AbortController; verified: boolean; kind: SubjectKind; id: string; endpoint: string; method: "POST" | "PATCH"; users: number; snapshot: PlaySessionSnapshot; queue: PlayMutation[]; acknowledged: string[]; legacy: PlayOverrides | null; busy: boolean; applying: boolean; listeners: Set<() => void>; timer?: ReturnType<typeof setTimeout>; stop: () => void; delay: number; runtime?: VitalityRuntimeUpdate; max?: number };
+type Session = { confirmedReadRevision?: number; accountId: string; controller: AbortController; verified: boolean; kind: SubjectKind; id: string; endpoint: string; method: "POST" | "PATCH"; users: number; snapshot: PlaySessionSnapshot; queue: PlayMutation[]; acknowledged: string[]; legacy: PlayOverrides | null; busy: boolean; applying: boolean; listeners: Set<() => void>; timer?: ReturnType<typeof setTimeout>; stop: () => void; delay: number; runtime?: VitalityRuntimeUpdate; max?: number };
 const sessions = new Map<string, Session>();
 const key = (kind: SubjectKind, id: string) => `${kind}:${id}`;
 let accountId: string | null = null;
@@ -86,10 +86,18 @@ function install(s: Session) {
 }
 async function request(s: Session, operation?: PlayMutation) {
   if (!active(s)) throw new DOMException("Session disconnected", "AbortError");
-  const response = await fetch(s.endpoint, operation ? { signal: s.controller.signal, method: s.method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(operation) } : { cache: "no-store", signal: s.controller.signal });
+  // Use only an authoritative read in this session as a baseline. Never
+  // shortcut a write, recovery, cached startup or a cross-tab state change.
+  const compact = !operation && s.verified &&
+    (s.kind === "ENCOUNTER_RUN" || s.kind === "MONSTER_PLAY_COPY") &&
+    s.snapshot.status === "saved" && s.confirmedReadRevision === s.snapshot.state.revision;
+  const response = await fetch(s.endpoint, operation ? { signal: s.controller.signal, method: s.method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(operation) } : { cache: "no-store", signal: s.controller.signal, ...(compact ? { headers: { "x-sw-state-revision": String(s.confirmedReadRevision) } } : {}) });
   const result = await response.json();
   if (!active(s)) throw new DOMException("Session disconnected", "AbortError");
   if (!response.ok) throw Object.assign(new Error(result.error ?? "Session sync failed."), { status: response.status, result });
+  if (compact && result.unchanged) return { state: s.snapshot.state };
+  if (operation || result.canCheckRevision === false) delete s.confirmedReadRevision;
+  else s.confirmedReadRevision = result.state.revision;
   return result;
 }
 function schedule(s: Session) {
@@ -115,6 +123,11 @@ async function sync(s: Session) {
         announce(s, { status: "legacy", error: null }); persist(s); return;
       }
       s.legacy = null; install(s); persist(s);
+      // A fresh run/copy GET is already authoritative when nothing is queued.
+      if ((s.kind === "ENCOUNTER_RUN" || s.kind === "MONSTER_PLAY_COPY") && !s.queue.length) {
+        announce(s, { status: "saved", error: null, conflicts: [] });
+        return;
+      }
     }
     const operation = s.queue[0];
     const before = s.snapshot.state.revision;

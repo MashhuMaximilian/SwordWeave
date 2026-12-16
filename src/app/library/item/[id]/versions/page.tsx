@@ -1,3 +1,5 @@
+import { auth } from "@clerk/nextjs/server";
+import { visibilityCondition } from "@/lib/publishing/library-query";
 // =============================================================================
 // /library/item/[id]/versions — version history page
 //
@@ -29,12 +31,13 @@ import { VersionPreviewButton } from "@/components/library/version-preview-butto
 import { IconDisplay } from "@/components/icons/icon-display";
 import { db } from "@/db/client";
 import { characters } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { primitives, effects, capabilities, effectPrimitives } from "@/db/schema";
 import { inArray } from "drizzle-orm";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ preview?: string }>;
 }
 
 function parseCompositeId(raw: string): {
@@ -59,12 +62,14 @@ function parseCompositeId(raw: string): {
   return { type: type as VersionTargetType, id };
 }
 
-export default async function VersionHistoryPage({ params }: PageProps) {
+export default async function VersionHistoryPage({ params, searchParams }: PageProps) {
   const { id: rawId } = await params;
   const parsed = parseCompositeId(decodeURIComponent(rawId));
   if (!parsed) notFound();
 
-  const result = await getVersionHistory(parsed.type, parsed.id);
+  const [{ userId }, { preview }] = await Promise.all([auth(), searchParams]);
+  const result = await getVersionHistory(parsed.type, parsed.id, userId,
+    preview ? { preview: Number(preview) } : undefined);
   if (!result) notFound();
 
   // PLAN Eilxina Part F (Mashu 2026-09-10): if the target is a
@@ -79,13 +84,13 @@ export default async function VersionHistoryPage({ params }: PageProps) {
     parsed.type === "CHARACTER" &&
     result.versions.length === 0
   ) {
-    const synthetic = await synthesizeCurrentStateAsV1(parsed.id);
+    const synthetic = await synthesizeCurrentStateAsV1(parsed.id, result.owner);
     if (synthetic) {
       result.versions.push(synthetic);
     }
   }
 
-  // Collect all referenced entity IDs from all version payloads so we
+  // Collect links from only the explicitly selected payload so we
   // can bulk-resolve their names for the preview modal.
   const referencedPrimitiveIds = new Set<number>();
   const referencedEffectIds = new Set<string>();
@@ -144,14 +149,17 @@ export default async function VersionHistoryPage({ params }: PageProps) {
 
     // Fetch effect→primitive links so we can compute BU for effects
     // shown inside capability/item previews.
-    const effectPrimRows = referencedEffectIds.size > 0
+    const effectPrimRows = effRows.length > 0
       ? await db.select({
           effectId: effectPrimitives.effectId,
           primitiveId: effectPrimitives.primitiveId,
           quantity: effectPrimitives.quantity,
-        }).from(effectPrimitives).where(inArray(effectPrimitives.effectId, [...referencedEffectIds]))
+        }).from(effectPrimitives).innerJoin(primitives, eq(primitives.id, effectPrimitives.primitiveId))
+          .where(and(inArray(effectPrimitives.effectId, effRows.map(row => row.id)),
+            visibilityCondition("PRIMITIVE", sql`${primitives.id}`, sql`${primitives.userId}`, userId ?? undefined, sql`${primitives.isPublic}`)))
       : [];
 
+    for (const r of primRows) primitiveBuCosts[r.id] = r.buCost ?? 0;
     // Also ensure all primitives referenced by effects are in the
     // buCost map (they might not be directly in the capability's
     // primitiveSlots).
@@ -173,8 +181,7 @@ export default async function VersionHistoryPage({ params }: PageProps) {
       effectPrimitiveLinks[r.effectId]!.push({ primitiveId: r.primitiveId, quantity: r.quantity });
     }
 
-    // Build primitive buCost map for preview modal
-    for (const r of primRows) primitiveBuCosts[r.id] = r.buCost ?? 0;
+
 
     // Compute per-version BU cost for capabilities/effects/heritage
     // (these don't have a top-level buCost in their payload — it's
@@ -202,8 +209,8 @@ export default async function VersionHistoryPage({ params }: PageProps) {
       }
       if (total > 0) versionBuCosts[v.versionNumber] = total;
     }
-  } catch (err) {
-    console.error("[versions page] name resolution failed:", err);
+  } catch {
+    console.error("[versions page] name resolution failed");
   }
 
   return (
@@ -263,7 +270,8 @@ export default async function VersionHistoryPage({ params }: PageProps) {
         {result.versions.length >= 2 ? (
           <div className="mt-3">
             <Link
-              href={`/library/item/${parsed.type}:${parsed.id}/versions/compare?from=${result.versions.length - 1}&to=${result.versions.length}`}
+              prefetch={false}
+              href={`/library/item/${parsed.type}:${parsed.id}/versions/compare?from=${result.versions.at(-2)!.versionNumber}&to=${result.versions.at(-1)!.versionNumber}`}
               className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
               title="Open the side-by-side diff view for the latest two versions"
             >
@@ -306,12 +314,13 @@ export default async function VersionHistoryPage({ params }: PageProps) {
               key={v.id}
               version={v}
               previousVersionNumber={previous?.versionNumber ?? null}
-              isLatest={i === result.versions.length - 1}
+              owner={result.owner}
+              isLatest={v.latest ?? i === result.versions.length - 1}
               targetType={parsed.type}
               targetId={parsed.id}
               nameMap={nameMap}
               primitiveBuCosts={primitiveBuCosts}
-              computedBuCost={versionBuCosts[v.versionNumber] ?? null}
+              computedBuCost={versionBuCosts[v.versionNumber] ?? v.buCost ?? null}
               effectPrimitiveLinks={effectPrimitiveLinks}
             />
           );
@@ -386,6 +395,7 @@ function buildSandboxSlotUrl(
 function VersionRow({
   version,
   previousVersionNumber,
+  owner,
   isLatest,
   targetType,
   targetId,
@@ -396,6 +406,7 @@ function VersionRow({
 }: {
   version: VersionEntry;
   previousVersionNumber: number | null;
+  owner: boolean;
   isLatest: boolean;
   targetType: VersionTargetType;
   targetId: string;
@@ -445,6 +456,8 @@ function VersionRow({
           if (!slotUrl) return null;
           return (
             <Link
+              prefetch={false}
+              rel="nofollow"
               href={slotUrl}
               className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
               title={`Slot v${version.versionNumber} into your build sandbox`}
@@ -454,7 +467,8 @@ function VersionRow({
             </Link>
           );
         })()}
-        <VersionPreviewButton
+        {version.loaded ? <VersionPreviewButton
+          initiallyOpen={version.id !== "synthetic:v1"}
           targetType={targetType}
           targetId={targetId}
           versionNumber={version.versionNumber}
@@ -462,10 +476,15 @@ function VersionRow({
           nameMap={nameMap}
           primitiveBuCosts={primitiveBuCosts}
           effectPrimitiveLinks={effectPrimitiveLinks}
-        />
+        /> : <Link
+          prefetch={false}
+          rel="nofollow"
+          href={`/library/item/${targetType}:${targetId}/versions?preview=${version.versionNumber}#v${version.versionNumber}`}
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-foreground hover:border-primary hover:text-primary"
+        >Preview v{version.versionNumber}</Link>}
         {(() => {
           const apiType: "PRIMITIVE" | "EFFECT" | "CAPABILITY" | "ITEM" | "TEMPLATE" | "CHARACTER" | null = mapToApiType(targetType);
-          if (!apiType) return null;
+          if (!apiType || !owner) return null;
           return (
             <RestoreButton
               targetType={apiType}
@@ -477,6 +496,7 @@ function VersionRow({
         })()}
         {previousVersionNumber !== null && (
           <Link
+            prefetch={false}
             href={`/library/item/${targetType}:${targetId}/versions/compare?from=${previousVersionNumber}&to=${version.versionNumber}`}
             className="ml-auto inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
             title={`Compare v${previousVersionNumber} with v${version.versionNumber}`}
@@ -514,14 +534,14 @@ function VersionRow({
 
       <p className="mt-2 text-sm text-foreground/90">{summary}</p>
 
-      <details className="mt-3 group">
+      {version.loaded && <details className="mt-3 group">
         <summary className="cursor-pointer select-none text-xs font-medium text-muted-foreground hover:text-foreground">
           Show reconstructed payload
         </summary>
         <pre className="mt-2 max-h-96 overflow-auto rounded-md bg-secondary/50 p-3 font-mono text-xs leading-relaxed">
           {JSON.stringify(stripPayloadMeta(version.payload), null, 2)}
         </pre>
-      </details>
+      </details>}
     </li>
   );
 }
@@ -575,12 +595,12 @@ function ChangeStatsBadge({
 
 function buildSummary(v: VersionEntry): string {
   if (v.deltaKind === "FULL") {
-    return "Initial publication — full snapshot of the content.";
+    return v.versionNumber === 1 ? "Initial publication." : "Full snapshot.";
   }
   const { added, modified, removed } = v.changeStats;
   const total = added + modified + removed;
   if (total === 0) {
-    return "Metadata-only update (no field changes detected).";
+    return "Open the comparison to review this revision.";
   }
   const pieces: string[] = [];
   if (added > 0) pieces.push(`${added} added`);
@@ -630,6 +650,7 @@ function formatDate(d: Date): string {
  */
 async function synthesizeCurrentStateAsV1(
   characterId: string,
+  owner: boolean,
 ): Promise<VersionEntry | null> {
   try {
     const rows = await db
@@ -658,10 +679,11 @@ async function synthesizeCurrentStateAsV1(
       upbringingName: c.upbringingName,
       upbringingDescription: c.upbringingDescription,
       manifestName: c.manifestName,
-      notes: c.notes,
+      ...(owner ? { notes: c.notes } : {}),
     };
     return {
       id: "synthetic:v1",
+      loaded: true,
       versionNumber: 1,
       deltaKind: "FULL",
       publishedAt: c.createdAt ?? new Date(),

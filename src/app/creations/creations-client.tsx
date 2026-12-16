@@ -21,7 +21,7 @@ import { EntityTypeIcon } from "@/components/icons/entity-type-icon";
 // PUBLIC or FOLLOWERS_ONLY.
 // =============================================================================
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Swords } from "lucide-react";
@@ -37,7 +37,9 @@ import { useFilterSlot } from "@/components/layout/right-filter-panel";
 import { useGlobalControls } from "@/components/layout/global-controls";
 import { PreviewActions } from "@/components/preview/preview-shared";
 import { visibilityLabel, type Visibility } from "@/components/library/visibility-select";
-import type { LibraryEngagement } from "@/lib/engagement/library-engagement";
+import { fetchArchivePage } from "./archive-action";
+import type { ArchiveFilters } from "./archive-query";
+type ArchivePage = Awaited<ReturnType<typeof fetchArchivePage>>;
 import { cn } from "@/lib/utils";
 import { authorDisplayUsername } from "@/lib/publishing/author-display";
 import type { LibraryItem } from "@/lib/publishing/library-query";
@@ -63,24 +65,11 @@ const TAB_TYPES: Record<CreationTab, TypeFilter[]> = {
   encounters: [],
 };
 
-type StatusFilter = "all" | "draft";
-// Phase 9 follow-up: fork/creation kind filter. "fork" = rows whose
-// sourceOrigin starts with "fork:" (came from someone else's entity);
-// "creation" = everything else (authored-from-scratch or re-edit of own
-// row).
-type KindFilter = "all" | "fork" | "creation";
-// Phase 9 follow-up: visibility filter at the canonical level.
-// Mirrors the publications.visibility enum so users can slice their
-// creations by audience.
-type VisibilityFilter = "all" | "public" | "followers" | "private";
-
 interface CreationsClientProps {
-  items: LibraryItem[];
+  initialPage: ArchivePage;
   counts: Record<Exclude<TypeFilter, "all">, number>;
   initialEncounterCount: number;
-  initialType: string;
-  initialStatus: string;
-  engagement: LibraryEngagement;
+  initialFilters: ArchiveFilters;
   currentUserInternalId: string | null;
 }
 
@@ -111,21 +100,36 @@ const TARGET_TYPE_MAP: Record<string, TypeFilter> = {
 };
 
 export function CreationsClient({
-  items: initialItems,
+  initialPage,
   counts,
-  initialType,
+  initialFilters,
   initialEncounterCount,
-  initialStatus,
-  engagement: initialEngagement,
   currentUserInternalId,
 }: CreationsClientProps) {
   const {isGameMaster}=useAccount();
-  const [type, setType] = useState<TypeFilter>(
-    (TYPE_CHIPS.find((c) => c.key === initialType)?.key ?? "all") as TypeFilter,
-  );
-  const [tab, setTab] = useState<CreationTab>(
-    initialType === "encounter" ? "encounters" : initialType === "template" ? "heritages" : initialType === "monster" ? "monsters" : ["character", "build"].includes(initialType) ? "characters" : "mechanics",
-  );
+  const [filters, setFilters] = useState(initialFilters);
+  const { type, tab, status, kind, visibility, search, collectionFilter, heritageKind } = filters;
+  const update = useCallback((patch: Partial<ArchiveFilters>) =>
+    setFilters(current => ({ ...current, page: 1, ...patch })), []);
+  const [reload, setReload] = useState(0);
+  const [response, setResponse] = useState<{
+    filters: ArchiveFilters; source: ArchivePage; reload: number; data?: ArchivePage;
+  } | null>(null);
+  const initial = filters === initialFilters && !reload;
+  const latest = response?.filters === filters && response.source === initialPage && response.reload === reload;
+  const page = initial ? initialPage : latest ? response.data : null;
+  const pending = !initial && !latest;
+  useEffect(() => {
+    if (initial || tab === "collections" || tab === "encounters") return;
+    let active = true;
+    const timer = setTimeout(() => {
+      void fetchArchivePage(filters).then(
+        data => { if (active) setResponse({ filters, source: initialPage, reload, data }); },
+        () => { if (active) setResponse({ filters, source: initialPage, reload }); },
+      );
+    }, search ? 220 : 0);
+    return () => { active = false; clearTimeout(timer); };
+  }, [filters, initial, initialPage, reload, search, tab]);
   const [encounterCount, setEncounterCount] = useState(initialEncounterCount);
   const tabListRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -135,19 +139,7 @@ export function CreationsClient({
     const left = list.scrollLeft + selected.getBoundingClientRect().left - list.getBoundingClientRect().left;
     list.scrollTo({ left: Math.max(0, left - (list.clientWidth - selected.offsetWidth) / 2) });
   }, [tab]);
-  const [status, setStatus] = useState<StatusFilter>(
-    initialStatus === "draft" ? "draft" : "all",
-  );
-  // Phase 9 follow-up: two new orthogonal filter dimensions.
-  const [kind, setKind] = useState<KindFilter>("all");
-  const [collectionFilter,setCollectionFilter]=useState("");
   const [collectionRows,setCollectionRows]=useState<{id:string;name:string;system_kind:string|null}[]>([]);
-  const [collectionMemberships,setCollectionMemberships]=useState<{collectionId:string;targetType:string;targetId:string}[]>([]);
-
-
-  const [visibility, setVisibility] = useState<VisibilityFilter>("all");
-  const [heritageKind, setHeritageKind] = useState("all");
-  const [search, setSearch] = useState("");
   // LibraryTable supports both modes. This personal archive defaults to its
   // richer catalog grid. Resizing into a narrow screen switches to LIST so
   // the records remain readable without cramped two-column cards. Local state
@@ -159,22 +151,16 @@ export function CreationsClient({
   // which didn't trigger a re-render of the table.
   const [visibilityById, setVisibilityById] = useState<
     Record<string, "PRIVATE" | "FOLLOWERS_ONLY" | "PUBLIC">
-  >(() => {
-    const map: Record<string, "PRIVATE" | "FOLLOWERS_ONLY" | "PUBLIC"> = {};
-    for (const item of initialItems) {
-      map[item.id] = item.visibility ?? "PRIVATE";
-    }
-    return map;
-  });
+  >({});
   const items = useMemo(
     () =>
-      initialItems.map((item) => ({
+      (page?.items ?? []).map((item) => ({
         ...item,
         category:
           item.category?.toUpperCase().startsWith("USER:") ? null : item.category,
         visibility: visibilityById[item.id] ?? item.visibility ?? "PRIVATE",
       })),
-    [initialItems, visibilityById],
+    [page, visibilityById],
   );
 
   const router = useRouter();
@@ -194,12 +180,12 @@ export function CreationsClient({
           <div className="flex flex-wrap gap-1.5">
             {TYPE_CHIPS.filter(c => c.key === "all" || TAB_TYPES[tab].includes(c.key)).map((c) => {
               const active = type === c.key;
-              const count = c.key === "all" ? items.length : counts[c.key] ?? 0;
+              const count = c.key === "all" ? TAB_TYPES[tab].reduce((n, key) => n + (key === "all" ? 0 : counts[key]), 0) : counts[c.key];
               return (
                 <button
                   key={c.key}
                   type="button"
-                  onClick={() => setType(c.key)}
+                  onClick={() => update({type: c.key})}
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
                     active
@@ -232,7 +218,7 @@ export function CreationsClient({
                 <button
                   key={c.key}
                   type="button"
-                  onClick={() => setStatus(c.key)}
+                  onClick={() => update({status: c.key})}
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
                     active
@@ -263,20 +249,11 @@ export function CreationsClient({
               ] as const
             ).map((c) => {
               const active = kind === c.key;
-              const count =
-                c.key === "all"
-                  ? items.length
-                  : c.key === "fork"
-                    ? items.filter((it) => it.sourceOrigin?.startsWith("fork:"))
-                      .length
-                    : items.filter(
-                        (it) => !it.sourceOrigin?.startsWith("fork:"),
-                      ).length;
               return (
                 <button
                   key={c.key}
                   type="button"
-                  onClick={() => setKind(c.key)}
+                  onClick={() => update({kind: c.key})}
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
                     active
@@ -285,9 +262,6 @@ export function CreationsClient({
                   )}
                 >
                   {c.label}
-                  {count > 0 ? (
-                    <span className="ml-1 opacity-70">({count})</span>
-                  ) : null}
                 </button>
               );
             })}
@@ -315,7 +289,7 @@ export function CreationsClient({
                 <button
                   key={c.key}
                   type="button"
-                  onClick={() => setVisibility(c.key)}
+                  onClick={() => update({visibility: c.key})}
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
                     active
@@ -335,51 +309,21 @@ export function CreationsClient({
         </p>
       </div>
     ),
-    [tab, type, status, kind, visibility, items, counts],
+    [tab, type, status, kind, visibility, counts, update],
   );
   useFilterSlot(tab === "encounters" || tab === "collections" ? null : filterSlot);
 
-  useEffect(()=>{
-    const load=async()=>{
-      const chunks=Array.from({length:Math.ceil(items.length/500)},(_,i)=>items.slice(i*500,(i+1)*500));
-      const [list,matches]=await Promise.all([fetch("/api/collections").then(r=>r.json()),Promise.all(chunks.map(chunk=>fetch("/api/collections/matches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entries:chunk.map(item=>({targetType:item.targetType,targetId:item.targetId}))})}).then(r=>r.json()))).then(results=>({memberships:results.flatMap(r=>r.memberships??[])}))]);
-      setCollectionRows(list.collections??[]);setCollectionMemberships(matches.memberships??[]);
-    }; void load().catch(()=>{});window.addEventListener("sw-collections-changed",load);return()=>window.removeEventListener("sw-collections-changed",load);
-  },[items]);
-  const filteredItems = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    return items.filter((item) => {
-      if(collectionFilter){const selected=collectionRows.find(c=>c.id===collectionFilter);if(selected?.system_kind==="ORIGINAL"&&item.sourceOrigin?.startsWith("fork:"))return false;if(selected?.system_kind==="FORKS"&&!item.sourceOrigin?.startsWith("fork:"))return false;if(selected?.system_kind!=="ORIGINAL"&&selected?.system_kind!=="FORKS"&&!collectionMemberships.some(m=>m.collectionId===collectionFilter&&m.targetType===item.targetType&&m.targetId===item.targetId))return false;}
-      const mapped = TARGET_TYPE_MAP[item.targetType] ?? "primitive";
-      if (!TAB_TYPES[tab].includes(mapped)) return false;
-      if (tab === "heritages" && heritageKind !== "all" && item.targetType !== heritageKind) return false;
-      if (type !== "all" && mapped !== type) return false;
-      // "Drafts only" = unpublished (no publishedAt). LibraryItem doesn't
-      // carry isPublic; the query layer fills publishedAt only for public rows.
-      if (status === "draft" && item.publishedAt !== null) return false;
-      // Phase 9 follow-up: Kind filter. "fork" = sourceOrigin starts with
-      // "fork:" (came from someone else's entity); "creation" = the rest
-      // (authored-from-scratch, re-edit of own row, admin canon-edit).
-      if (kind === "fork" && !item.sourceOrigin?.startsWith("fork:")) return false;
-      if (kind === "creation" && item.sourceOrigin?.startsWith("fork:")) return false;
-      // Phase 9 follow-up: Visibility filter. visibility comes from the
-      // publications table joined at page-load time; `visibilityById`
-      // overrides it for optimistic UI updates from the preview modal.
-      // PRIVATE is the default for unpublished rows (no publications
-      // row) — we treat missing/null visibility as PRIVATE here so the
-      // "Private only" chip correctly captures both explicit and
-      // implicit private states.
-      if (visibility !== "all") {
-        const itemVis = item.visibility ?? "PRIVATE";
-        if (visibility === "public" && itemVis !== "PUBLIC") return false;
-        if (visibility === "followers" && itemVis !== "FOLLOWERS_ONLY") return false;
-        if (visibility === "private" && itemVis !== "PRIVATE") return false;
-      }
-      if (q && !item.name.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [collectionFilter, collectionRows, collectionMemberships, items, tab, heritageKind, type, status, kind, visibility, search]);
-
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = () => {
+      void fetch("/api/collections", { signal: controller.signal, cache: "no-store" })
+        .then(r => r.json()).then(list => setCollectionRows(list.collections ?? [])).catch(() => {});
+    };
+    const changed = () => { load(); if (collectionFilter) setReload(n => n + 1); };
+    load();
+    window.addEventListener("sw-collections-changed", changed);
+    return () => { controller.abort(); window.removeEventListener("sw-collections-changed", changed); };
+  }, [collectionFilter]);
   const hasActiveFilters =
     type !== "all" ||
     status !== "all" ||
@@ -389,21 +333,15 @@ export function CreationsClient({
   const tabMeta: Record<CreationTab, { description: string; count: number }> = {
     mechanics: {
       description: "Rules, effects, capabilities, and equipment",
-      count: items.filter((item) =>
-        TAB_TYPES.mechanics.includes(TARGET_TYPE_MAP[item.targetType] ?? "primitive"),
-      ).length,
+      count: counts.primitive + counts.effect + counts.capability + counts.item,
     },
     heritages: {
       description: "Lineages, upbringings, and manifests",
-      count: items.filter((item) =>
-        TAB_TYPES.heritages.includes(TARGET_TYPE_MAP[item.targetType] ?? "primitive"),
-      ).length,
+      count: counts.template,
     },
     characters: {
       description: "Character sheets and reusable builds",
-      count: items.filter((item) =>
-        TAB_TYPES.characters.includes(TARGET_TYPE_MAP[item.targetType] ?? "primitive"),
-      ).length,
+      count: counts.character + counts.build,
     },
     monsters: {
       description: "Your monster and NPC templates",
@@ -444,7 +382,7 @@ export function CreationsClient({
           const iconType = tabIcon[key];
           return (
             <button key={key} type="button" role="tab" aria-selected={tab === key}
-              onClick={() => { setTab(key); setType('all'); }}
+              onClick={() => { update({tab: key, type: 'all'}); }}
               className={cn('v12-creations-tab', tab === key ? 'is-active' : '')}>
               {key === "encounters" ? <Swords size={20}/> : <EntityTypeIcon type={iconType}/>}
               <span>{label}</span>
@@ -463,9 +401,9 @@ export function CreationsClient({
           {([['all', 'All mechanics'], ['primitive', 'Primitives'], ['effect', 'Effects'], ['capability', 'Capabilities'], ['item', 'Items']] as const).map(([key, label]) => {
             const count = key === "all"
               ? tabMeta.mechanics.count
-              : items.filter((item) => TARGET_TYPE_MAP[item.targetType] === key).length;
+              : counts[key];
             return (
-              <button key={key} type="button" aria-pressed={type === key} onClick={() => setType(key)}
+              <button key={key} type="button" aria-pressed={type === key} onClick={() => update({type: key})}
                 className={cn('v12-creations-chip', type === key ? 'is-active' : '')}>
                 <EntityTypeIcon type={key === "all" ? "GROUP_MECHANICS" : key}/><span>{label}</span><b>{count}</b>
               </button>
@@ -476,7 +414,7 @@ export function CreationsClient({
       {tab === "heritages" && (
         <div role="group" aria-label="Heritage kind" className="v12-creations-subtabs">
           {([['all', 'All heritages'], ['LINEAGE_TEMPLATE', 'Lineages'], ['MANIFEST_TEMPLATE', 'Manifests'], ['UPBRINGING_TEMPLATE', 'Upbringings']] as const).map(([key, label]) => (
-            <button key={key} type="button" aria-pressed={heritageKind === key} onClick={() => setHeritageKind(key)}
+            <button key={key} type="button" aria-pressed={heritageKind === key} onClick={() => update({heritageKind: key})}
               className={cn('v12-creations-chip', heritageKind === key ? 'is-active' : '')}>
               <EntityTypeIcon type={key === "all" ? "GROUP_HERITAGES" : key}/><span>{label}</span>
             </button>
@@ -488,7 +426,7 @@ export function CreationsClient({
           <div className="min-w-0 flex-1">
             <ColumnSearchBar
               search={search}
-              onSearchChange={setSearch}
+              onSearchChange={search => update({search})}
               onOpenFilters={() => setFilterPanelOpen(true)}
               hasActiveFilters={hasActiveFilters}
             />
@@ -497,19 +435,21 @@ export function CreationsClient({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3"><Link href="/collections" className="text-sm text-primary">Manage collections</Link><select aria-label="Filter by collection" className="rounded border bg-background p-2 text-sm" value={collectionFilter} onChange={e=>setCollectionFilter(e.target.value)}><option value="">All collections</option>{collectionRows.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+      <div className="flex flex-wrap items-center gap-3"><Link href="/collections" className="text-sm text-primary">Manage collections</Link><select aria-label="Filter by collection" className="rounded border bg-background p-2 text-sm" value={collectionFilter} onChange={e=>update({collectionFilter: e.target.value})}><option value="">All collections</option>{collectionRows.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
       <div className="v12-creations-index-head">
         <div>
           <span>Archive index</span>
           <strong>{tab === "mechanics" ? mechanicIndexLabel[type] : tabMeta[tab].description}</strong>
         </div>
         <p>
-          <b>{filteredItems.length}</b>
-          <span>{filteredItems.length === 1 ? "record" : "records"} in view</span>
+          <b>{page?.total}</b>
+          <span>{page?.total === 1 ? "record" : "records"} in view</span>
         </p>
       </div>
 
-      {items.length === 0 ? (
+      {pending ? <p role="status">Loading creations…</p> : !page ? (
+        <p role="alert">Could not load your creations. <button type="button" onClick={() => setReload(n => n+1)}>Try again</button></p>
+      ) : Object.values(counts).every(n => n === 0) ? (
         <div className="v12-creations-empty">
           <p className="text-sm font-medium text-muted-foreground">
             You haven&apos;t authored anything yet.
@@ -522,15 +462,15 @@ export function CreationsClient({
       ) : (
         <div className={cn("v12-catalogue-results", view === "GRID" ? "is-grid" : "is-list")}>
           <LibraryTable
-            items={filteredItems}
+            items={items}
             view={view}
             surface="catalogue"
-            engagement={initialEngagement}
+            engagement={page.engagement}
             currentUserInternalId={currentUserInternalId}
             onSelect={(item) => {
               if(item.targetType==="MONSTER"){if(stack.canPush)stack.push({key:`creation:${item.id}`,label:item.name,category:"Monster",content:<MonsterTemplatePreview id={item.targetId} compact/>});return;}
               if (!stack.canPush) return;
-              const isDraft = item.publishedAt === null;
+              const isDraft = item.visibility === "PRIVATE";
               stack.push({
                 key: `creation:${item.id}`,
                 label: item.name,
@@ -656,6 +596,11 @@ export function CreationsClient({
             emptyTitle="No creations match"
             emptyDescription="Adjust your type/status filters or search for a different name."
           />
+          {page.pages > 1 && <nav aria-label="Archive pages" className="flex items-center justify-center gap-3 py-4">
+            <button type="button" className="v12-metal-button" disabled={page.page <= 1} onClick={() => update({page: page.page-1})}>Previous</button>
+            <span aria-live="polite">{page.page} / {page.pages}</span>
+            <button type="button" className="v12-metal-button" disabled={page.page >= page.pages} onClick={() => update({page: page.page+1})}>Next</button>
+          </nav>}
         </div>
       )}
       </>}

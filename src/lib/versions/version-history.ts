@@ -1,28 +1,13 @@
-// =============================================================================
-// Version history query service — Phase 6.5 #8
-//
-// Lists all versions of a published target (PRIMITIVE, CAPABILITY, CHARACTER,
-// TEMPLATE) with metadata for the version history page. Reconstructs each
-// version's payload so the UI can show what changed without N+1 queries.
-//
-// Output VersionEntry[] is sorted ASC by versionNumber (v1 first).
-// =============================================================================
-
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
-  capabilityVersions,
-  characterVersions,
-  primitiveVersions,
-  heritageVersions,
-  effectVersions,
-  itemVersions,
-  users,
+  capabilities, characters, primitives, heritage, effects, items, users,
+  capabilityVersions, characterVersions, primitiveVersions, heritageVersions, effectVersions, itemVersions,
 } from "@/db/schema";
-import {
-  reconstructVersion,
-  type VersionPayload,
-} from "@/lib/versions/delta";
+import { isUuid } from "@/lib/engagement/version-helpers";
+import { visibilityCondition } from "@/lib/publishing/library-query";
+import { applySelfDescribingDelta, type SelfDescribingDelta } from "./delta";
+import { redactHistoricalPayloads } from "./redact-historical-payloads";
 
 export type VersionTargetType =
   | "PRIMITIVE"
@@ -44,7 +29,10 @@ export interface VersionEntry {
   publishedByUserId: string | null;
   publishedByUsername: string | null;
   publishedByDisplayName: string | null;
-  /** Reconstructed payload (FULL or DELTA applied cumulatively) */
+  /** Metadata rows omit the snapshot until explicitly opened. */
+  loaded?: boolean;
+  buCost?: number | null;
+  latest?: boolean;
   payload: Record<string, unknown>;
   /** Change stats — only meaningful for DELTA versions */
   changeStats: {
@@ -56,6 +44,7 @@ export interface VersionEntry {
 
 export interface VersionHistoryResult {
   versions: VersionEntry[];
+  owner: boolean;
   targetType: VersionTargetType;
   targetId: string;
   targetName: string;
@@ -70,451 +59,129 @@ export interface VersionHistoryResult {
   };
 }
 
-interface RawVersionRow {
-  id: string;
-  versionNumber: number;
-  deltaKind: "FULL" | "DELTA";
-  snapshot: unknown;
-  publishedAt: Date;
-  publishedByUserId: string | null;
-  publisherUsername: string | null;
-  publisherDisplayName: string | null;
-  publisherIsAnonymized: boolean | null;
-  publisherDeletedAt: Date | null;
-  /**
-   * Phase 9 follow-up: when the publisher is a Clerk admin, we render
-   * them as "system" — same rule as the OwnerBar in the live preview.
-   * Admins editing canon are swordweave staff acting on behalf of the
-   * corpus, not a personal fork. Carrying the flag up from the join
-   * lets the page display "system / unpublished" for admin edits
-   * while keeping `publishedByUserId` accurate for audit purposes.
-   */
-  publisherIsAdmin: boolean | null;
+type HistoryRow = Pick<VersionEntry, "versionNumber" | "deltaKind">;
+type Payload = Record<string, unknown>;
+
+/** Allow overlapping comparisons to share their base and every intermediate
+ * row. A discontinuity must never silently show a different version. */
+export function requiredVersionNumbers(metadata: HistoryRow[], wanted: Set<number>) {
+  const required = new Set<number>();
+  for (let i = metadata.length - 1; i >= 0; i--) {
+    const row = metadata[i]!;
+    if (!wanted.has(row.versionNumber) && !required.has(row.versionNumber)) continue;
+    required.add(row.versionNumber);
+    if (row.deltaKind === "FULL") continue;
+    if (metadata[i-1]?.versionNumber !== row.versionNumber - 1) return null;
+    required.add(row.versionNumber - 1);
+  }
+  return required;
 }
 
-/**
- * Fetch the full version history of a target, oldest → newest.
- *
- * @param targetType — which version table to read from
- * @param targetId   — id within that target's primary table
- */
+export function reconstructHistory(rows: (HistoryRow & { snapshot: Payload })[], wanted: Set<number>) {
+  const selected = new Map<number, Payload>();
+  let current: Payload | undefined;
+  let previous: number | undefined;
+  for (const { versionNumber, deltaKind, snapshot } of rows) {
+    if (!snapshot || Array.isArray(snapshot) || typeof snapshot !== "object") return null;
+    if (deltaKind === "FULL") current = snapshot;
+    else {
+      if (!current || previous !== versionNumber - 1 || Object.entries(snapshot).some(([field, entry]) =>
+        ["__proto__", "prototype", "constructor"].includes(field) || !entry || typeof entry !== "object" ||
+        (!("value" in entry) && !("__deleted" in entry && entry.__deleted === true)))) return null;
+      current = applySelfDescribingDelta(current, snapshot as SelfDescribingDelta);
+    }
+    previous = versionNumber;
+    if (!wanted.has(versionNumber)) continue;
+    const data = current["data"];
+    selected.set(versionNumber, "id" in current && data && typeof data === "object" && !Array.isArray(data) ? data as Payload : current);
+  }
+  return selected.size === wanted.size ? selected : null;
+}
+
+function sourceFor(type: VersionTargetType) {
+  switch (type) {
+    case "PRIMITIVE": return { source: primitives, versions: primitiveVersions, parent: primitiveVersions.primitiveId };
+    case "CAPABILITY": return { source: capabilities, versions: capabilityVersions, parent: capabilityVersions.capabilityId };
+    case "EFFECT": return { source: effects, versions: effectVersions, parent: effectVersions.effectId };
+    case "ITEM": return { source: items, versions: itemVersions, parent: itemVersions.itemId };
+    case "CHARACTER": return { source: characters, versions: characterVersions, parent: characterVersions.characterId };
+    default: return { source: heritage, versions: heritageVersions, parent: heritageVersions.templateId };
+  }
+}
+
+/** Read the live permission gate first, then a metadata list. Only a
+ * deliberate preview or comparison transfers historical JSON. */
 export async function getVersionHistory(
   targetType: VersionTargetType,
   targetId: string,
+  viewer: string | null,
+  selection?: { preview: number } | { from?: string | undefined; to?: string | undefined },
 ): Promise<VersionHistoryResult | null> {
-  const target = await resolveTargetName(targetType, targetId);
-  // Target must exist. If resolveTargetName returned null, the target is
-  // either deleted, never existed, or the id is wrong — surface a 404.
-  if (target === null) return null;
-  const targetName = target.name;
+  const { source, versions: table, parent } = sourceFor(targetType);
+  const id = targetType === "PRIMITIVE" ? Number(targetId) : targetId;
+  if (typeof id === "number" ? (!Number.isInteger(id) || id < 1 || id > 2147483647) : !isUuid(id)) return null;
+  const ownerId = targetType === "CHARACTER"
+    ? sql`coalesce((select u.clerk_user_id from users u where u.id::text = ${source.userId}), ${source.userId})`
+    : sql`${source.userId}`;
+  const access = visibilityCondition(targetType, sql`${source.id}`, ownerId, viewer ?? undefined, sql`${source.isPublic}`);
+  const [target] = await db.select({
+    name: source.name,
+    owner: viewer ? sql<boolean>`coalesce(${ownerId} = ${viewer}, false)` : sql<boolean>`false`,
+    ...("iconSource" in source ? {
+      iconSource: source.iconSource, iconKey: source.iconKey, iconUrl: source.iconUrl, iconColor: source.iconColor,
+    } : { iconSource: sql<null>`null`, iconKey: sql<null>`null`, iconUrl: sql<null>`null`, iconColor: sql<string>`'#ffffff'` }),
+  }).from(source).where(and(eq(source.id, id), access,
+    source === heritage ? eq(heritage.kind, targetType.replace("_TEMPLATE", "") as "LINEAGE" | "MANIFEST" | "UPBRINGING") : undefined)).limit(1);
+  if (!target) return null;
+  const rows = await db.select({
+    id: table.id, versionNumber: table.versionNumber, deltaKind: table.deltaKind, latest: table.isLatest,
+    publishedAt: table.publishedAt, publishedByUserId: table.publishedByUserId,
+    publisherUsername: users.username, publisherDisplayName: users.displayName,
+    publisherIsAnonymized: users.isAnonymized, publisherDeletedAt: users.deletedAt, publisherIsAdmin: users.isAdmin,
+    changeStats: sql<VersionEntry["changeStats"] | null>`
+      CASE WHEN ${table.deltaKind} = 'DELTA' AND jsonb_typeof(${table.snapshot}) = 'object'
+      THEN (SELECT jsonb_build_object(
+        'added', count(*) FILTER (WHERE NOT (value ? '__prev') AND NOT (value ? '__deleted')),
+        'modified', count(*) FILTER (WHERE (value ? '__prev') AND NOT (value ? '__deleted')),
+        'removed', count(*) FILTER (WHERE value->>'__deleted' = 'true')
+      ) FROM jsonb_each(${table.snapshot}) WHERE key NOT IN
+        ('notes','backstory','dependencyPins','primitiveSlots','capabilitySlots','itemSlots','heritageSlots','effectSlots'))
+      END`,
+    buCost: sql<unknown>`case when ${table.deltaKind} = 'FULL' then ${table.snapshot}->'buCost' end`,
+  }).from(table).leftJoin(users, eq(users.id, table.publishedByUserId))
+    .where(eq(parent, id)).orderBy(asc(table.versionNumber));
 
-  const rows = await fetchVersionRows(targetType, targetId);
-  // Target exists but has zero published versions — return an empty list.
-  // The page renders an "empty state" instead of 404.
-
-  // Build a reconstructable chain. reconstructVersion() wants
-  // [{ versionNumber, payload: { kind: 'FULL', data } | { kind: 'DELTA', patch } }, ...]
-  //
-  // The DB snapshot column stores plain data (for FULL) or delta patches
-  // (for DELTA), NOT wrapped in VersionPayload. We wrap them here using
-  // the deltaKind column to determine the correct envelope.
-  const chain = rows.map((r) => ({
-    versionNumber: r.versionNumber,
-    payload: (r.deltaKind === "FULL"
-      ? { kind: "FULL" as const, data: (r.snapshot ?? {}) as Record<string, unknown> }
-      : { kind: "DELTA" as const, patch: (r.snapshot ?? {}) as Record<string, unknown> }
-    ) as VersionPayload,
-  }));
-
-  const versions: VersionEntry[] = [];
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i];
-    if (!r) continue;
-    let payload: Record<string, unknown> = {};
-    try {
-      payload = reconstructVersion(chain, r.versionNumber);
-    } catch {
-      payload = (r.snapshot ?? {}) as Record<string, unknown>;
-    }
-
-    // Some seed-script snapshots store {id, data: {...}, sourceOrigin}.
-    // If the reconstructed payload has a "data" key that's an object
-    // (and not a plain field like "description"), unwrap it.
-    if (
-      payload &&
-      typeof payload === "object" &&
-      "data" in payload &&
-      typeof payload["data"] === "object" &&
-      payload["data"] !== null &&
-      !Array.isArray(payload["data"]) &&
-      "id" in payload
-    ) {
-      payload = payload["data"] as Record<string, unknown>;
-    }
-
-    const prev = i > 0 ? versions[i - 1] : null;
-    const changeStats =
-      r.deltaKind === "DELTA" && prev
-        ? diffStats(prev.payload, payload)
-        : { added: 0, modified: 0, removed: 0 };
-
-    const publisherVisible =
-      !r.publisherIsAnonymized && !r.publisherDeletedAt;
-    // Phase 9 follow-up: when the publisher is a Clerk admin, mask
-    // the username/displayName as null so the version-history UI
-    // renders "system / unpublished" instead of "@xeun". The audit
-    // trail is preserved (publishedByUserId stays set) so an admin
-    // can still trace the edit, but the public-facing attribution
-    // matches the OwnerBar's "by System" treatment in the live
-    // preview. Same rule, same source of truth.
-    const isAdminPublisher = r.publisherIsAdmin === true;
-
-    versions.push({
-      id: r.id,
-      versionNumber: r.versionNumber,
-      deltaKind: r.deltaKind,
-      publishedAt: r.publishedAt,
-      publishedByUserId: r.publishedByUserId,
-      publishedByUsername:
-        publisherVisible && !isAdminPublisher ? r.publisherUsername : null,
-      publishedByDisplayName:
-        publisherVisible && !isAdminPublisher
-          ? r.publisherDisplayName
-          : null,
-      payload,
-      changeStats,
-    });
-  }
-
-  return {
-    versions,
-    targetType,
-    targetId,
-    targetName: targetName ?? "(unknown)",
-    targetIcon: {
-      iconSource: target?.iconSource ?? null,
-      iconKey: target?.iconKey ?? null,
-      iconUrl: target?.iconUrl ?? null,
-      iconColor: target?.iconColor ?? "#ffffff",
-    },
-  };
-}
-
-// =============================================================================
-// Internal helpers
-// =============================================================================
-
-/**
- * Dispatch on targetType → version table, fetching raw version rows with
- * publisher join. Pulled out as a function to keep type narrowing simple.
- */
-async function fetchVersionRows(
-  type: VersionTargetType,
-  targetId: string,
-): Promise<RawVersionRow[]> {
-  if (type === "PRIMITIVE") {
-    return db
-      .select({
-        id: primitiveVersions.id,
-        versionNumber: primitiveVersions.versionNumber,
-        deltaKind: primitiveVersions.deltaKind,
-        snapshot: primitiveVersions.snapshot,
-        publishedAt: primitiveVersions.publishedAt,
-        publishedByUserId: primitiveVersions.publishedByUserId,
-        publisherUsername: users.username,
-        publisherDisplayName: users.displayName,
-        publisherIsAnonymized: users.isAnonymized,
-        publisherDeletedAt: users.deletedAt,
-        // Phase 9 follow-up: hoist is_admin to mask admin publishers
-        // as "system" in the version-history UI.
-        publisherIsAdmin: users.isAdmin,
-      })
-      .from(primitiveVersions)
-      .leftJoin(users, eq(users.id, primitiveVersions.publishedByUserId))
-      .where(eq(primitiveVersions.primitiveId, Number(targetId)))
-      .orderBy(asc(primitiveVersions.versionNumber))
-      .then((rs) => rs as RawVersionRow[]);
-  }
-
-  if (type === "CAPABILITY") {
-    return db
-      .select({
-        id: capabilityVersions.id,
-        versionNumber: capabilityVersions.versionNumber,
-        deltaKind: capabilityVersions.deltaKind,
-        snapshot: capabilityVersions.snapshot,
-        publishedAt: capabilityVersions.publishedAt,
-        publishedByUserId: capabilityVersions.publishedByUserId,
-        publisherUsername: users.username,
-        publisherDisplayName: users.displayName,
-        publisherIsAnonymized: users.isAnonymized,
-        publisherDeletedAt: users.deletedAt,
-        publisherIsAdmin: users.isAdmin,
-      })
-      .from(capabilityVersions)
-      .leftJoin(users, eq(users.id, capabilityVersions.publishedByUserId))
-      .where(eq(capabilityVersions.capabilityId, targetId))
-      .orderBy(asc(capabilityVersions.versionNumber))
-      .then((rs) => rs as RawVersionRow[]);
-  }
-
-  if (type === "EFFECT") {
-    return db
-      .select({
-        id: effectVersions.id,
-        versionNumber: effectVersions.versionNumber,
-        deltaKind: effectVersions.deltaKind,
-        snapshot: effectVersions.snapshot,
-        publishedAt: effectVersions.publishedAt,
-        publishedByUserId: effectVersions.publishedByUserId,
-        publisherUsername: users.username,
-        publisherDisplayName: users.displayName,
-        publisherIsAnonymized: users.isAnonymized,
-        publisherDeletedAt: users.deletedAt,
-        publisherIsAdmin: users.isAdmin,
-      })
-      .from(effectVersions)
-      .leftJoin(users, eq(users.id, effectVersions.publishedByUserId))
-      .where(eq(effectVersions.effectId, targetId))
-      .orderBy(asc(effectVersions.versionNumber))
-      .then((rs) => rs as RawVersionRow[]);
-  }
-
-  if (type === "ITEM") {
-    return db
-      .select({
-        id: itemVersions.id,
-        versionNumber: itemVersions.versionNumber,
-        deltaKind: itemVersions.deltaKind,
-        snapshot: itemVersions.snapshot,
-        publishedAt: itemVersions.publishedAt,
-        publishedByUserId: itemVersions.publishedByUserId,
-        publisherUsername: users.username,
-        publisherDisplayName: users.displayName,
-        publisherIsAnonymized: users.isAnonymized,
-        publisherDeletedAt: users.deletedAt,
-        publisherIsAdmin: users.isAdmin,
-      })
-      .from(itemVersions)
-      .leftJoin(users, eq(users.id, itemVersions.publishedByUserId))
-      .where(eq(itemVersions.itemId, targetId))
-      .orderBy(asc(itemVersions.versionNumber))
-      .then((rs) => rs as RawVersionRow[]);
-  }
-
-  if (type === "CHARACTER") {
-    return db
-      .select({
-        id: characterVersions.id,
-        versionNumber: characterVersions.versionNumber,
-        deltaKind: characterVersions.deltaKind,
-        snapshot: characterVersions.snapshot,
-        publishedAt: characterVersions.publishedAt,
-        publishedByUserId: characterVersions.publishedByUserId,
-        publisherUsername: users.username,
-        publisherDisplayName: users.displayName,
-        publisherIsAnonymized: users.isAnonymized,
-        publisherDeletedAt: users.deletedAt,
-        publisherIsAdmin: users.isAdmin,
-      })
-      .from(characterVersions)
-      .leftJoin(users, eq(users.id, characterVersions.publishedByUserId))
-      .where(eq(characterVersions.characterId, String(targetId)))
-      .orderBy(asc(characterVersions.versionNumber))
-      .then((rs) => rs as RawVersionRow[]);
-  }
-
-  if (
-    type === "LINEAGE_TEMPLATE" ||
-    type === "UPBRINGING_TEMPLATE" ||
-    type === "MANIFEST_TEMPLATE"
-  ) {
-    // template_versions.templateId is a uuid; the kind discriminator lives on
-    // the heritage table, not the version table. Since uuid PKs are globally
-    // unique, filtering by templateId alone is sufficient — the URL parameter
-    // already encodes the kind.
-    return db
-      .select({
-        id: heritageVersions.id,
-        versionNumber: heritageVersions.versionNumber,
-        deltaKind: heritageVersions.deltaKind,
-        snapshot: heritageVersions.snapshot,
-        publishedAt: heritageVersions.publishedAt,
-        publishedByUserId: heritageVersions.publishedByUserId,
-        publisherUsername: users.username,
-        publisherDisplayName: users.displayName,
-        publisherIsAnonymized: users.isAnonymized,
-        publisherDeletedAt: users.deletedAt,
-        publisherIsAdmin: users.isAdmin,
-      })
-      .from(heritageVersions)
-      .leftJoin(users, eq(users.id, heritageVersions.publishedByUserId))
-      .where(eq(heritageVersions.templateId, String(targetId)))
-      .orderBy(asc(heritageVersions.versionNumber))
-      .then((rs) => rs as RawVersionRow[]);
-  }
-
-  return [];
-}
-
-async function resolveTargetName(
-  type: VersionTargetType,
-  id: string,
-): Promise<{
-  name: string;
-  iconSource: "GAME_ICONS" | "UPLOAD" | null;
-  iconKey: string | null;
-  iconUrl: string | null;
-  iconColor: string;
-} | null> {
-  const {
-    primitives,
-    capabilities,
-    characters,
-    heritage,
-    effects,
-    items,
-  } = await import("@/db/schema");
-
-  // Phase 8: per-entity iconography. We select the same 4 columns
-  // every table has (iconSource, iconKey, iconUrl, iconColor) so the
-  // version-history page can render the entity's icon in the header.
-  const iconCols = {
-    iconSource: true,
-    iconKey: true,
-    iconUrl: true,
-    iconColor: true,
-  } as const;
-
-  if (type === "PRIMITIVE") {
-    const numId = Number(id);
-    if (!Number.isFinite(numId)) return null;
-    const row = await db.query.primitives.findFirst({
-      where: (table, { eq }) => eq(table.id, numId),
-      columns: { name: true, ...iconCols },
-    });
-    if (!row) return null;
-    return {
-      name: row.name,
-      iconSource: row.iconSource ?? null,
-      iconKey: row.iconKey ?? null,
-      iconUrl: row.iconUrl ?? null,
-      iconColor: row.iconColor ?? "#ffffff",
-    };
-  }
-  if (type === "CAPABILITY") {
-    const row = await db.query.capabilities.findFirst({
-      where: (table, { eq }) => eq(table.id, id),
-      columns: { name: true, ...iconCols },
-    });
-    if (!row) return null;
-    return {
-      name: row.name,
-      iconSource: row.iconSource ?? null,
-      iconKey: row.iconKey ?? null,
-      iconUrl: row.iconUrl ?? null,
-      iconColor: row.iconColor ?? "#ffffff",
-    };
-  }
-  if (type === "EFFECT") {
-    const row = await db.query.effects.findFirst({
-      where: (table, { eq }) => eq(table.id, id),
-      columns: { name: true, ...iconCols },
-    });
-    if (!row) return null;
-    return {
-      name: row.name,
-      iconSource: row.iconSource ?? null,
-      iconKey: row.iconKey ?? null,
-      iconUrl: row.iconUrl ?? null,
-      iconColor: row.iconColor ?? "#ffffff",
-    };
-  }
-  if (type === "ITEM") {
-    const row = await db.query.items.findFirst({
-      where: (table, { eq }) => eq(table.id, id),
-      columns: { name: true, ...iconCols },
-    });
-    if (!row) return null;
-    return {
-      name: row.name,
-      iconSource: row.iconSource ?? null,
-      iconKey: row.iconKey ?? null,
-      iconUrl: row.iconUrl ?? null,
-      iconColor: row.iconColor ?? "#ffffff",
-    };
-  }
-  if (type === "CHARACTER") {
-    // Phase 8: characters table doesn't carry icon columns (only
-    // portraitUrl, the free-form hero art field). The version-history
-    // header falls back to no-icon for characters — same as the
-    // /creations list which shows characters with a placeholder
-    // glyph. Future: if the user asks for character icons, add the
-    // same 4 columns here and merge them into the iconCols object.
-    const row = await db.query.characters.findFirst({
-      where: (table, { eq }) => eq(table.id, String(id)),
-      columns: { name: true },
-    });
-    if (!row) return null;
-    return {
-      name: row.name,
-      iconSource: null,
-      iconKey: null,
-      iconUrl: null,
-      iconColor: "#ffffff",
-    };
-  }
-  if (
-    type === "LINEAGE_TEMPLATE" ||
-    type === "UPBRINGING_TEMPLATE" ||
-    type === "MANIFEST_TEMPLATE"
-  ) {
-    const tplKind = type.replace(/_TEMPLATE$/, "") as "LINEAGE" | "UPBRINGING" | "MANIFEST";
-    const row = await db.query.heritage.findFirst({
-      where: (table, { and, eq }) =>
-        and(eq(table.kind, tplKind), eq(table.id, String(id))),
-      columns: { name: true, ...iconCols },
-    });
-    if (!row) return null;
-    return {
-      name: row.name,
-      iconSource: row.iconSource ?? null,
-      iconKey: row.iconKey ?? null,
-      iconUrl: row.iconUrl ?? null,
-      iconColor: row.iconColor ?? "#ffffff",
-    };
-  }
-  return null;
-}
-
-/**
- * Compute a simple field-level diff stat between two reconstructed payloads.
- * Used to summarize a DELTA version's impact ("modified 3 fields, added 1").
- */
-function diffStats(
-  prev: Record<string, unknown>,
-  next: Record<string, unknown>,
-): { added: number; modified: number; removed: number } {
-  const prevKeys = new Set(Object.keys(prev));
-  const nextKeys = new Set(Object.keys(next));
-
-  let added = 0;
-  let modified = 0;
-  let removed = 0;
-
-  for (const k of nextKeys) {
-    if (!prevKeys.has(k)) {
-      added++;
-    } else if (
-      JSON.stringify(prev[k]) !== JSON.stringify(next[k])
-    ) {
-      modified++;
+  const wanted = new Set<number>();
+  if (selection && rows.length) {
+    const first = rows[0]!.versionNumber, last = rows.at(-1)!.versionNumber;
+    if ("preview" in selection) wanted.add(selection.preview);
+    else {
+      wanted.add(Number.parseInt(selection.from ?? "", 10) || first);
+      wanted.add(Number.parseInt(selection.to ?? "", 10) || last);
     }
   }
-
-  for (const k of prevKeys) {
-    if (!nextKeys.has(k)) removed++;
-  }
-
-  return { added, modified, removed };
+  const numbers = requiredVersionNumbers(rows, wanted);
+  if (!numbers || [...wanted].some(number => !numbers.has(number))) return null;
+  const snapshots = numbers.size ? await db.select({
+    versionNumber: table.versionNumber, deltaKind: table.deltaKind, snapshot: table.snapshot,
+  }).from(table).where(and(eq(parent, id), inArray(table.versionNumber, [...numbers])))
+    .orderBy(asc(table.versionNumber)) : [];
+  const selected = reconstructHistory(snapshots, wanted);
+  if (!selected) return null;
+  const redacted = await redactHistoricalPayloads(targetType, [...selected.values()], viewer, target.owner);
+  const payloads = new Map([...selected.keys()].map((key, index) => [key, redacted[index]!]));
+  const versions: VersionEntry[] = rows.map(r => {
+    const showPublisher = !r.publisherIsAnonymized && !r.publisherDeletedAt && !r.publisherIsAdmin;
+    return {
+      id: r.id, versionNumber: r.versionNumber, deltaKind: r.deltaKind, latest: r.latest,
+      publishedAt: r.publishedAt, publishedByUserId: r.publishedByUserId,
+      publishedByUsername: showPublisher ? r.publisherUsername : null,
+      publishedByDisplayName: showPublisher ? r.publisherDisplayName : null,
+      payload: payloads.get(r.versionNumber) ?? {}, loaded: payloads.has(r.versionNumber),
+      buCost: typeof r.buCost === "number" ? r.buCost : null,
+      changeStats: r.changeStats ?? { added: 0, modified: 0, removed: 0 },
+    };
+  });
+  return { versions, owner: target.owner, targetType, targetId, targetName: target.name,
+    targetIcon: { iconSource: target.iconSource, iconKey: target.iconKey, iconUrl: target.iconUrl, iconColor: target.iconColor ?? "#ffffff" } };
 }

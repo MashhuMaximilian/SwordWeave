@@ -1,9 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { directVisibilityCondition } from "./access";
-import { resolveMonster } from "@/lib/monsters/resolve";
-import type { PinnedDefinition } from "@/lib/monsters/service";
-import type { EncounterDefinition } from "./model";
 import type { Visibility } from "@/lib/publishing/visibility";
 
 export type EncounterDirectoryEntry = {
@@ -79,55 +76,60 @@ export async function listEncounterDirectory(
     sql`m.visibility`,
     viewer,
   );
-  const result =
-    await db.execute(sql`SELECT e.id,e.name,e.owner_id,e.revision,e.visibility,e.definition,e.updated_at,
-    CASE WHEN u.is_anonymized THEN NULL ELSE u.username END AS author_username, CASE WHEN u.is_anonymized THEN NULL ELSE u.display_name END AS author_display_name, u.is_admin AS author_is_admin,
-    (SELECT COALESCE(jsonb_agg(jsonb_build_object('quantity',x.quantity,'definition',CASE WHEN ${monsterAccess} THEN v.definition ELSE NULL END)), '[]'::jsonb) FROM encounter_entries x JOIN monster_versions v ON v.id=x.version_id JOIN monsters m ON m.id=x.template_id WHERE x.encounter_id=e.id) AS pins,
-    (SELECT count(*)::int FROM encounter_runs r WHERE r.encounter_id=e.id AND r.owner_id=${viewer}) AS run_count,
-    (SELECT r.id FROM encounter_runs r WHERE r.encounter_id=e.id AND r.owner_id=${viewer} ORDER BY r.created_at DESC LIMIT 1) AS latest_run_id
-    FROM encounters e LEFT JOIN users u ON u.clerk_user_id=e.owner_id WHERE ${sql.join(conditions, sql` AND `)} ORDER BY e.updated_at DESC,e.id LIMIT ${limit} OFFSET ${offset}`);
+  // Limit encounters first. A version can be pinned by several cards, so
+  // calculate its item cost once, on the database side. As in monsterCost,
+  // the first occurrence of a dependency wins even when it isn't an item.
+  const result = await db.execute(sql`
+    WITH page AS MATERIALIZED (
+      SELECT e.id,e.name,e.owner_id,e.revision,e.visibility,e.updated_at,
+        e.definition->>'note' AS note, e.definition->>'partyBu' AS party_bu,
+        e.definition->>'partyItemBu' AS party_item_bu, e.definition->>'partySize' AS party_size
+      FROM encounters e WHERE ${sql.join(conditions, sql` AND `)}
+      ORDER BY e.updated_at DESC, e.id LIMIT ${limit} OFFSET ${offset}
+    ), pins AS MATERIALIZED (
+      SELECT x.encounter_id,x.template_id,x.version_id,x.quantity,x.id
+      FROM encounter_entries x JOIN page ON page.id=x.encounter_id
+    ), versions AS MATERIALIZED (
+      SELECT v.id, v.monster_id, v.definition->>'name' AS name, (v.definition->>'budget')::numeric AS budget,
+        v.definition#>>'{catalogue,role}' AS role,
+        v.definition#>>'{catalogue,environment}' AS environment,
+        CASE WHEN jsonb_typeof(v.definition->'resolvedSlots')='array'
+          AND slots.instances <= 10000 THEN slots.item_bu END AS item_bu
+      FROM (SELECT DISTINCT template_id,version_id FROM pins) p
+      JOIN monster_versions v ON v.id=p.version_id AND v.monster_id=p.template_id
+      JOIN monsters m ON m.id=v.monster_id AND ${monsterAccess}
+      CROSS JOIN LATERAL (
+        SELECT COALESCE(sum((slot->>'quantity')::int),0) AS instances,
+          COALESCE(sum(greatest(0,(slot->>'buCost')::numeric)*(slot->>'quantity')::int)
+            FILTER (WHERE occurrence=1 AND (slot->>'item')::boolean
+              AND (slot->>'isMirrored')::boolean IS NOT TRUE),0) AS item_bu
+        FROM (
+          SELECT slot, row_number() OVER (PARTITION BY slot->>'dependencyKey' ORDER BY ord) AS occurrence
+          FROM jsonb_array_elements(CASE WHEN jsonb_typeof(v.definition->'resolvedSlots')='array'
+            THEN v.definition->'resolvedSlots' ELSE '[]'::jsonb END) WITH ORDINALITY AS s(slot,ord)
+        ) ranked
+      ) slots
+    ), totals AS (
+      SELECT p.encounter_id, count(*)::int AS templates, sum(p.quantity) AS creatures,
+        bool_or(v.id IS NULL) AS unavailable,
+        sum(v.budget*p.quantity) AS enemy_bu,
+        CASE WHEN bool_and(v.item_bu IS NOT NULL) THEN sum(v.item_bu*p.quantity) END AS item_bu,
+        jsonb_agg(jsonb_strip_nulls(jsonb_build_object('name',v.name,'quantity',p.quantity,
+          'budget',v.budget,'role',nullif(v.role,''),'environment',nullif(v.environment,'')))
+          ORDER BY p.id) FILTER (WHERE v.id IS NOT NULL) AS roster
+      FROM pins p LEFT JOIN versions v ON v.id=p.version_id AND v.monster_id=p.template_id
+      GROUP BY p.encounter_id
+    )
+    SELECT e.*, t.templates,t.creatures,t.unavailable,t.enemy_bu,t.item_bu,t.roster,
+      CASE WHEN u.is_anonymized THEN NULL ELSE u.username END AS author_username,
+      CASE WHEN u.is_anonymized THEN NULL ELSE u.display_name END AS author_display_name,
+      u.is_admin AS author_is_admin,
+      (SELECT count(*)::int FROM encounter_runs r WHERE r.encounter_id=e.id AND r.owner_id=${viewer}) AS run_count,
+      (SELECT r.id FROM encounter_runs r WHERE r.encounter_id=e.id AND r.owner_id=${viewer} ORDER BY r.created_at DESC LIMIT 1) AS latest_run_id
+    FROM page e LEFT JOIN totals t ON t.encounter_id=e.id
+    LEFT JOIN users u ON u.clerk_user_id=e.owner_id ORDER BY e.updated_at DESC,e.id`);
   return result.rows.map((row) => {
-    const definition = row["definition"] as Omit<
-      EncounterDefinition,
-      "entries"
-    >;
-    const pins = row["pins"] as {
-      quantity: number;
-      definition: PinnedDefinition | null;
-    }[];
-    let enemyBu = 0,
-      enemyItemBu: number | null = 0,
-      creatureCount = 0,
-      unavailable = false;
-    const creatures: EncounterDirectoryEntry["creatures"] = [];
-    for (const pin of pins) {
-      creatureCount += pin.quantity;
-      if (!pin.definition) {
-        unavailable = true;
-        enemyItemBu = null;
-        continue;
-      }
-      const d = pin.definition;
-      enemyBu += d.budget * pin.quantity;
-      if (d.resolvedSlots) {
-        try {
-          if (enemyItemBu !== null)
-            enemyItemBu +=
-              resolveMonster(d, d.resolvedSlots).itemBu * pin.quantity;
-        } catch {
-          enemyItemBu = null;
-        }
-      } else enemyItemBu = null;
-      creatures.push({
-        name: d.name,
-        quantity: pin.quantity,
-        budget: d.budget,
-        ...(d.catalogue?.role ? { role: d.catalogue.role } : {}),
-        ...(d.catalogue?.environment
-          ? { environment: d.catalogue.environment }
-          : {}),
-      });
-    }
+    const templateCount = Number(row["templates"] ?? 0);
     return {
       id: String(row["id"]),
       ownerId: String(row["owner_id"]),
@@ -140,17 +142,17 @@ export async function listEncounterDirectory(
         (row["author_display_name"] as string | null) ??
         (String(row["owner_id"]).startsWith("system:") ? "System" : null),
       authorIsAdmin: !!row["author_is_admin"],
-      note: definition.note ?? "",
+      note: String(row["note"] ?? ""),
       updatedAt: new Date(row["updated_at"] as string).toISOString(),
-      partyBu: definition.partyBu ?? null,
-      partyItemBu: definition.partyItemBu ?? null,
-      partySize: definition.partySize ?? null,
-      enemyBu,
-      enemyItemBu,
-      creatureCount,
-      templateCount: pins.length,
-      creatures,
-      unavailable,
+      partyBu: row["party_bu"] == null ? null : Number(row["party_bu"]),
+      partyItemBu: row["party_item_bu"] == null ? null : Number(row["party_item_bu"]),
+      partySize: row["party_size"] == null ? null : Number(row["party_size"]),
+      enemyBu: Number(row["enemy_bu"] ?? 0),
+      enemyItemBu: templateCount && row["item_bu"] == null ? null : Number(row["item_bu"] ?? 0),
+      creatureCount: Number(row["creatures"] ?? 0),
+      templateCount,
+      creatures: (row["roster"] ?? []) as EncounterDirectoryEntry["creatures"],
+      unavailable: Boolean(row["unavailable"]),
       runCount: Number(row["run_count"]),
       latestRunId: row["latest_run_id"] as string | null,
     } satisfies EncounterDirectoryEntry;

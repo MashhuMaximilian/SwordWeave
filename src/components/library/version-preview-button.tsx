@@ -22,6 +22,7 @@ import {
 } from "@/components/sandbox/sandbox-preview-modal";
 
 interface VersionPreviewButtonProps {
+  initiallyOpen?: boolean;
   targetType: string;
   targetId: string;
   versionNumber: number;
@@ -342,6 +343,7 @@ function SimplifiedPreview({
 }
 
 export function VersionPreviewButton({
+  initiallyOpen = false,
   targetType,
   targetId,
   versionNumber,
@@ -350,7 +352,7 @@ export function VersionPreviewButton({
   primitiveBuCosts,
   effectPrimitiveLinks,
 }: VersionPreviewButtonProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   const previewItem = mapPayloadToPreviewItem(targetType, targetId, payload, nameMap, primitiveBuCosts, effectPrimitiveLinks);
 
   return (

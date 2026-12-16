@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { AnyPgTable, AnyPgColumn } from "drizzle-orm/pg-core";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
@@ -134,10 +134,13 @@ export async function loadWorkspaceNodes(
   keys: readonly EntityKey[],
   currentOnly = false,
   cache?: WorkspaceDefinitionCache,
+  /** A page read may need current rows plus specific pins. Partial histories
+   * must never enter or reuse a workspace's complete definition cache. */
+  pagePins?: { ids: ReadonlySet<string>; live: ReadonlySet<EntityKey> },
 ): Promise<Map<EntityKey, LoadedNode>> {
   const output = new Map<EntityKey, LoadedNode>();
   const missing = keys.filter(key => {
-    const node = cache?.get(key);
+    const node = pagePins ? undefined : cache?.get(key);
     if (!node) return true;
     output.set(key, currentOnly ? { ...node, versions: node.versions.filter(version => version.latest) } : node);
     return false;
@@ -151,8 +154,13 @@ export async function loadWorkspaceNodes(
         );
       if (!ids.length) return;
       const config = configuration[kind];
+      const onlyPinned = pagePins && !ids.some(id => pagePins.live.has(`${kind}:${id}`));
+      const history = pagePins ? pageVersionCondition(config, pagePins.ids, !!onlyPinned) :
+        currentOnly ? eq(config.versions.isLatest, true) : undefined;
       const [rows, versions, ...relations] = await Promise.all([
-        db.select().from(config.table).where(inArray(config.id, ids)),
+        onlyPinned
+          ? db.select({ id: config.id, userId: config.table.userId }).from(config.table).where(inArray(config.id, ids))
+          : db.select().from(config.table).where(inArray(config.id, ids)),
         db
           .select({
             entityId: config.versionEntity,
@@ -163,8 +171,8 @@ export async function loadWorkspaceNodes(
             snapshot: config.versions.snapshot,
           })
           .from(config.versions)
-          .where(and(inArray(config.versionEntity, ids), currentOnly ? eq(config.versions.isLatest, true) : undefined)),
-        ...config.relations.map((r) =>
+          .where(and(inArray(config.versionEntity, ids), history)),
+        ...config.relations.map((r) => onlyPinned ? [] :
           db
             .select()
             .from(r.table)
@@ -197,9 +205,34 @@ export async function loadWorkspaceNodes(
             })),
         };
         output.set(key, node);
-        if (!currentOnly) cache?.set(key, node);
+        if (!currentOnly && !pagePins) cache?.set(key, node);
       }
     }),
   );
   return output;
+}
+
+
+/** Restrict history to the live head and exact selected chains. An older
+ * FULL is self-contained. DELTAs need contiguous rows back to their nearest
+ * FULL, bounded by the same window as reconstructPinnedVersion. */
+function pageVersionCondition(config: (typeof configuration)[EntityKind], pins: ReadonlySet<string>, onlyPinned: boolean) {
+  const versions = config.versions;
+  if (!pins.size) return eq(versions.isLatest, true);
+  const parent = sql.identifier(config.versionEntity.name);
+  return sql`(
+    ${onlyPinned ? sql`false` : versions.isLatest} OR EXISTS (
+      SELECT 1 FROM ${versions} selected_pin
+      WHERE selected_pin.${parent} = ${config.versionEntity}
+        AND selected_pin.id::text = ANY(${sql.param([...pins])}::text[])
+        AND ${versions.versionNumber} BETWEEN selected_pin.version_number - 79 AND selected_pin.version_number
+        AND NOT EXISTS (
+          SELECT 1 FROM ${versions} newer_base
+          WHERE newer_base.${parent} = selected_pin.${parent}
+            AND newer_base.delta_kind = 'FULL'
+            AND newer_base.version_number > ${versions.versionNumber}
+            AND newer_base.version_number <= selected_pin.version_number
+        )
+    )
+  )`;
 }
