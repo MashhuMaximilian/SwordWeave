@@ -42,7 +42,7 @@ The opposition's visible intent is useful information. It does not reveal every 
 
 Torren moves 10 ft along the dry bank. Mira moves 10 ft to a better viewing point. Ilex moves 10 ft toward the worker. Each has used only part of their own allowance. They have not received an extra Main Intent for making that movement.
 
-The Watcher at 40 ft now has Torren, at 10 ft, exactly 30 ft away. Its Near reach is sufficient. It can locate him and has an unobstructed projected path. Its Water Impact uses attack +3 against Torren's DC 12. The DM rolls 10, for 13: a hit. The example 1d8 output rolls 5. Torren has no matching acquired resistance, so he loses 5 Vitality, falling from 12 to 7.
+The Watcher at 40 ft now has Torren, at 10 ft, exactly 30 ft away. Its Near reach is sufficient. It can locate him and has an unobstructed projected path. Its Water Impact uses attack +3 against Torren's DC 12. The DM rolls 10, for 13: a hit. At PB +2 the Watcher rolls 2d8. The dice show 2 and 3, for 5 damage. Torren has no matching acquired resistance, so he loses 5 Vitality, falling from 12 to 7.
 
 A hit does not automatically consume Torren's reaction, cancel his intent, or move him. This Water Impact did not include a knockback rule. His player records 7/12 and continues. He could propose a valid response if a relevant opportunity existed, but he does not spend the slot simply to reroll a hit he dislikes.
 
@@ -163,7 +163,7 @@ The foundation is Physical 5, Mental 3, Magical 2, totaling 10, with Physical pr
 | --- | --- | ---: |
 | Verb I | Permit direct physical/perceptual interaction and simple force within the owned subject | 4 |
 | Stone I | Grounded stone is the eligible subject; no access to every earth material or metaphorical resolve | 4 |
-| d6 output | Permit d6 output in a suitable damage/healing expression; behavior and number of dice still need definition | 2 |
+| d6 output | Permit d6 for suitable damage or healing. An ordinary damaging hit at PB +2 deals 2d6. | 2 |
 | Near | Permit eligible located workings up to 30 ft | 4 |
 | Awareness proficiency | Apply PB to Awareness checks | 4 |
 | Influence proficiency | Apply PB to Influence checks; no automatic control of another person | 4 |
@@ -179,7 +179,7 @@ That correction is important: a neat ledger can still contain an unhelpful choic
 
 Sella's Physical practices and save are +7. Awareness, Knowledge, and Influence are +5. Reason is +3. Magical practices and save are +2. The trained Mental save is +5. Their Physical-selected DC is 12. Qualifying Quarry Footing changes an ordinary +7 Finesse check to +9. Their Medium capacity is 40 + 5 × 5 = 65 Load; equipped slots remain six.
 
-**Stone Tap, an authored expression.** Apply a direct impulse to existing located stone within 30 ft. A normal harmful use can be one projected chip or moving stone edge: attack using Physical training, +7, against the target's DC, then 1d6 Physical Stone damage on a hit. The actual path matters. This definition does not grant reshaping a wall, turning flesh to stone, or striking a creature whose location is unknown.
+**Stone Tap, an authored expression.** Apply a direct impulse to existing located stone within 30 ft. A normal harmful use can be one projected chip or moving stone edge: attack using Physical training, +7, against the target's DC, then 2d6 Physical Stone damage at PB +2 on a hit. The actual path matters. This definition does not grant reshaping a wall, turning flesh to stone, or striking a creature whose location is unknown.
 
 **Route Guard, a descriptive practice.** Sella tests a path, marks a safe foothold, watches a loose slab, and offers a hand. This is an ordinary approach, not a free automatic shield aura. Their Finesse, Awareness, and Influence training support different uncertain parts. If they want a rule that automatically protects everyone within a radius, they must author its recipients, behavior, timing, and limits rather than rely on “guard” in their title.
 
@@ -242,7 +242,7 @@ Try Eren in a scene without a damage roll: a frightened clerk denies passage bec
 
 ### Carry only the promises you can explain
 
-The three workshops begin at the same level and budget while supporting different choices. Sella spends 34, Nami 32, and Eren 34. All still have 35 progression BU for an encounter comparison, not their smaller spent totals. Their combined Party BU is 105 before any deliberate variation; their actual Item BU stays separate. No mirror credit has been used.
+The three workshops begin at the same level and budget while supporting different choices. Sella spends 34, Nami 32, and Eren 34. All still have 35 progression BU for an encounter comparison, not their smaller spent totals. Their combined Party BU is 105 before any deliberate variation; their equipment stays visible as Item BU within External BU. No mirror credit has been used.
 
 The point is not to search for the mathematically perfect mixture. It is to keep the first record readable, useful in likely scenes, and faithful to what the player wants. A concept can hold future ambitions without claiming their rules now. Keep a short “later” list beside the actual purchases. When advancement arrives, that list helps turn story into a deliberate next acquisition.
 
@@ -282,11 +282,11 @@ A farther range acquisition changes one of those facts. It cannot fix the unknow
 
 ### Lesson: output permission is not an output promise
 
-The d8 reference purchase permits that die type for a suitable damage or healing construction. It does not guarantee a particular number of dice, automatically provide healing, or make every use harmful. The chosen expression still states its behavior, source, domain, recipients, and actual pressure.
+When you buy the d8 permission, put **d8** in the ledger. An eligible working supplies the behavior, source, domain, recipients and resolution. A skilled attack check and the damage roll answer two different questions. Buying d8 alone cannot turn moving water into healing.
 
-A Water Impact can deal 1d8 on a hit. If the player wants 3d8 against several people, discuss the larger output and arrangement. That discussion does not necessarily require buying the d8 permission three times. Nor does it mean 3d8 is effortless because the character owns the die type. Access and execution appraisal answer different questions.
+Imagine the Canal Watcher hits with Water Impact. Its current PB is +2. The two d8s show 2 and 3, so the hit deals 5 before defenses. There is no extra Strain for rolling 2d8. A proposal to deal 3d8 to several recipients changes the intensity and arrangement. Check access and agree the pressure before rolling.
 
-Compare two actually rolled examples: one d8 produces 6; two d4s produce 1 and 4, totaling 5. Those numbers are damage output only if the construction says so and its resolution succeeds. They are not attack totals, Strain grades, or acquisition costs. Keeping different dice roles separate prevents an output permission from becoming an unexplained universal bonus.
+Now give another character a choice of eligible d6 and d8 outputs. Choose when declaring the attempt. At PB +3 that means 3d6 or 3d8 for an ordinary hit. Buying d8 leaves the existing d6 permission in place. If a capability specifically binds d6, use that die in the capability. Check whether you can adjust the reference or compose another working before using d8.
 
 **Question before rolling.** “Does this number decide whether I hit, or what happens after I hit?” Ask it whenever a new player reaches for a die. A d20 check and a d8 output can both occur in an attack, but they do different jobs. A secure water transfer can occur without either.
 
@@ -372,13 +372,17 @@ Agency and information changes also need clear terms. A person who appears as a 
 
 ### Lesson: a custom resource needs a real procedure
 
-SwordWeave does not require a separate mana pool. An author can create a resource when it helps a particular concept, but must explain what gains it, what spends it, its limit, and its relationship to the action rhythm. Do not use a new counter merely to conceal an unresolved consequence.
+> **Optional rule · Custom resources**
+>
+> SwordWeave does not recommend or encourage extra resource pools by default. **Do not use these counters as spell slots.** Start with what you want to do and agree the consequences of the attempt. Track a resource only when it represents something specific to your character, item or setting. Spending a point does not automatically settle the consequences of a larger attempt.
 
-For example, a character might propose a reviewed rule involving prepared wax seals: each relevant use physically consumes one named seal; preparing replacements requires specified materials and an agreed opportunity. That can be an intelligible resource requirement. It does not make every seal an automatic BU purchase, and a full pouch does not automatically grant extra reactions.
+See [what consequences are](#agree-consequences-as-part-of-the-working) and [Scaling and Strain](#push-the-limits). A restriction can be enough by itself. A courier who must return the borrowed stamp before using it again needs only that condition and its ending.
 
-Distinguish the reusable acquisition from the consumable state. Acquiring the rule permits eligible use; the sheet or notes track the actual seals present. Item mechanics, ordinary material availability, and execution consequences still need their proper accounting. An elaborate counter is optional authoring, not a hidden requirement for all supernatural characters.
+**Example.** A porter carries three prepared seals. Agree that one is consumed when pressed to a door, even if a contested attempt fails. Closing one ordinary door can cost just the seal. Nothing requires a second consequence. Sealing the entire hall changes the proposal. Check the actual access, scale and stakes together before spending anything. The porter prepares a replacement with fresh wax and a quiet hour, up to three. Going to sleep makes no seals.
 
-When a resource becomes tiresome, discuss revising it between scenes. Preserve the meaningful decisions and simplify bookkeeping that contributes nothing. The table can agree changes; do not delete a real limitation after benefiting from its accepted price without explaining the new record.
+**Optional record.** On a character or individual Bestiary play sheet, add a name and a current value. If useful, add a maximum, the source and a note on gains, spending, timing and recovery. Update it by hand when the agreed event occurs. Several primitives, capabilities, effects or owned items can share one pool. Two copies of the same item can instead have separate charges. Keep the consumable count apart from the BU paid for the reusable mechanics.
+
+A rest limit, timed use or charge can suit a specific creation. No universal rest reset applies. Revisit one restriction at a time between scenes. If it influenced the BU price, review that price before changing it. Keep unrelated limits and outstanding consequences in place.
 
 ## Test targeting and conditions at the table
 
@@ -511,6 +515,8 @@ An authored descriptive drawback can be legitimate without a simple automated fi
 ### Rewrite without losing the history of play
 
 At level 2, Mira might decide she prefers better navigation to multi-target arrangements. Her table can agree to replace the 8-BU Structure II acquisition with two 4-BU practice grants. That is an example of negotiated retraining, not a universal right to exchange any purchase at any moment. Record the accepted new acquisitions and remove obsolete references from the active build.
+
+**Check the last source.** A courier uses the same d6 permission in a pocket charm and a river signal. Removing the reference from the signal leaves the charm and the owned die in place. Removing a direct acquisition changes the ledger. Look for another applicable source, such as a retained heritage, and check its actual restrictions. If the last source goes, repair every dependent working. Review resulting BU and permissions before saving. There is no automatic refund or mid-scene exchange.
 
 Keep an earlier version or a short change note. If a shared heritage includes the former ingredient, decide whether the character still references that old version or adopts a new one. A published fork changes a definition; it does not automatically update every adopter's sheet or every pinned creature in an encounter.
 

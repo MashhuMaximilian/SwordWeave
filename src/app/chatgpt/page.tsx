@@ -27,7 +27,7 @@ const buildPaths = [
     title: "Bring the rules you’ve picked",
     icon: BookOpen,
     description: "Already know some of the pieces you want? Name them or paste their SwordWeave catalogue links. Ask for the exact versions available to you, then see how they fit and what choices are still open.",
-    prompt: "Use SwordWeave Companion to preview a level-one character with Verb Access Tier III, Domain Access Tier I, Touch Range, and Heavy Die Block (1d8). Show my Build Units spent and remaining.",
+    prompt: "Use SwordWeave Companion to preview a level-one character with Verb Access Tier III, Domain Access Tier I, Touch Range, and the Heavy Die Block that unlocks 1d8 output. Check that the rule grants d8 access. Show my Build Units spent and remaining.",
   },
   {
     title: "Continue a saved character",
@@ -124,7 +124,7 @@ export default function ChatGptGuidePage() {
           <div className="sw-public-note sw-chatgpt-guide__guidance">
             <Compass aria-hidden="true" />
             <div>
-              <p>Choose a positive verb tier and domain. Touch and 1d4 are free defaults when you leave range or die type open. Once the starting access fits, ask about optional mirrored drawbacks and how they affect your budget.</p>
+              <p>Choose a positive verb tier and domain. Touch and 1d4 are free defaults when you leave range or die type open. A damage bonus like +1d8 does not unlock a die. With d8 access and PB +2, an ordinary hit deals 2d8. Then check how any mirrored drawbacks affect your budget.</p>
               <Link className="sw-public-link" href="/rules#first-character">Read the first-character rules <ArrowRight aria-hidden="true" /></Link>
             </div>
           </div>

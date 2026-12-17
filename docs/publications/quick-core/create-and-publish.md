@@ -5,7 +5,7 @@
 ## You are welcome to create and sell
 Make your own primitives, heritages, items, creatures, adventures, settings and compatible supplements. Free distribution, paid downloads and print products can all use appropriately licensed SwordWeave material. The open-system license requires no SwordWeave royalty for that use.
 
-This guide explains the existing license and recorded product policy. It does not replace CC BY 4.0, change the repository's licenses, grant rights to unrelated assets or establish a storefront contract. Edition: **21 October 2026**, for **v0.1 alpha**.
+This guide explains the existing license and recorded product policy. It does not replace CC BY 4.0, change the repository's licenses, grant rights to unrelated assets or establish a storefront contract. Revised **16 December 2026** for **v0.1 alpha**.
 
 ## Begin with one useful promise
 Say who the product helps and what they can do with it: run one situation, use a creature, adopt an upbringing or build a particular kind of working. State the rules version and whether any table variations are required.
@@ -15,7 +15,7 @@ Make playable content complete on the page. Include the actual permissions, valu
 ## Build from the shared framework
 Use **Create** for authoring and accounting, **Play** for resolution and **Run** for monsters/encounters. Preserve the distinction between core rules, defaults, your authored examples and optional variations.
 
-Use personal stories and new arrangements freely within those rules. State a new acquisition's proposed price for table review. Your adventure can introduce situations and creative material without pretending every example is a universal system rule.
+Give each creation one ordinary use and one real limit. For a damaging attack, state the eligible die type and derive ordinary dice per hit from current PB. Keep the attack count and any fixed exceptions explicit. For vehicles and companions, say who directs them, who acts and what happens if a required function fails.
 
 **Example product:** “Lockside Paths” offers a canal encounter, a local upbringing and three tools. It reproduces the definitions needed to run them, identifies their sources, and labels its proposed prices and optional variations. The plot can have separate terms from the openly licensed rules it includes.
 
@@ -95,8 +95,8 @@ Fonts have separate licenses. Embedding a font in a PDF and redistributing its f
 
 ## A practical release checklist
 1. **Identify the edition.** Title, author/contact, SwordWeave rules version, product revision and date are present.
-2. **Check the rules.** Actual ingredients, acquisitions, recipients, conditions, costs, stacking and endings are readable. Separate player, creature and Item BU. Identify optional variations and pending alpha rules.
-3. **Run the examples.** Recalculate bonuses, DC, Vitality, prices, quantities and encounter totals. Test normal use, a counter-approach and a changed dependency.
+2. **Check the rules.** Explain ingredients, recipients, conditions, Costs, stacking and endings. Separate base BU and External BU on both sides. Show Item BU within External BU. Identify optional and pending rules.
+3. **Run the examples.** Verify bonuses, DC, hit dice, Vitality, prices, quantities and independent actor counts. Test a miss, a counter-approach and a changed dependency.
 4. **Check rights by asset.** Preserve required notices and source links. Confirm commercial distribution/embedding permissions. State changes and avoid implied endorsement.
 5. **Inspect the final PDF.** Selectable text, readable type, embedded fonts, intact tables, correct links, page order and complete edges. Read at ordinary viewing/printing size.
 6. **Keep a source checkpoint.** Preserve editable text, necessary licensed assets and a release manifest. Record filename, version, byte count, SHA-256 and source revision.

@@ -1,5 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Visibility } from "@/lib/publishing/visibility";
+import { participantTotals, type EncounterParticipant, type ExternalTotals } from "./budget";
 
 /** Entity owners are Clerk IDs; follow relationships use internal UUIDs. */
 export function directVisibilityCondition(
@@ -24,7 +25,11 @@ export function audienceIncludes(
 }
 /** Linked sheets and live state never travel with shared preparation. */
 export function sharePreparation<
-  T extends { characterIds: string[]; budgetSource: string },
->(definition: T): T {
-  return { ...definition, characterIds: [], budgetSource: "manual" };
+  T extends { characterIds: string[]; budgetSource: string; participants?: EncounterParticipant[] | undefined; externalTotals?: ExternalTotals },
+>(definition: T): Omit<T, "participants"> & { externalTotals?: ExternalTotals } {
+  const { participants, ...safe } = definition;
+  return {
+    ...safe, characterIds: [], budgetSource: "manual",
+    ...(participants?.length ? { externalTotals: participantTotals(participants) } : {}),
+  };
 }

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { subscribePlaySession, connectPlayState, getEffectivePlayState, getPlaySession, queuePlayChanges, resolvePlayConflict, retryPlaySync, setPlaySessionAccount, playFieldStorageKey, getPlaySessionComparison, getPlaySessionMaximum } from "../client-sync";
 import { applyPlayMutation, emptyPlayState } from "../model";
 import { restRecoveryChanges } from "../rest-recovery";
+import { readResources, resourceChange } from "../resources";
 function browser(values = new Map<string, string>()) {
   const online = { onLine: true };
   vi.stubGlobal("navigator", online); vi.stubGlobal("window", new EventTarget()); vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible" }));
@@ -10,6 +11,104 @@ function browser(values = new Map<string, string>()) {
 }
 afterEach(() => { setPlaySessionAccount(null); vi.unstubAllGlobals(); });
 describe("coordinated session client", () => {
+  it.each(["CHARACTER", "MONSTER_PLAY_COPY"] as const)("restores a pending %s resource edit only on the correct sheet and account", async kind => {
+    const { online } = browser();
+    const tracker = { id: crypto.randomUUID(), name: "Seals", current: 1, maximum: 3, links: ["item:kit#1", "primitive:42"] };
+    const resourceTargets = [{ key: "item:kit", name: "Seal press", quantity: 2 }];
+    const endpoint = kind === "CHARACTER" ? "/character" : "/copy?session=1";
+    const method = kind === "CHARACTER" ? "POST" : "PATCH";
+    let server = emptyPlayState(), writes = 0;
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      if (init?.body) {
+        expect(init.method).toBe(method);
+        server = applyPlayMutation(server, JSON.parse(init.body));
+        writes++;
+      }
+      return Response.json({ state: server, resourceTargets });
+    }));
+    const connect = (accountId: string) => connectPlayState(kind, "sheet", endpoint, [], { accountId, method });
+    const disconnect = connect("first");
+    await vi.waitFor(() => expect(getPlaySession(kind, "sheet").status).toBe("saved"));
+    online.onLine = false;
+    queuePlayChanges(kind, "sheet", [resourceChange(tracker)]);
+    queuePlayChanges(kind, "sheet", [resourceChange({ ...tracker, current: 0 })]);
+    disconnect();
+    const other = connect("other");
+    expect(readResources(getEffectivePlayState(kind, "sheet").overrides)).toEqual([]);
+    other();
+    const resumed = connect("first");
+    try {
+      expect(getPlaySession(kind, "sheet").resourceTargets).toEqual(resourceTargets);
+      expect(readResources(getEffectivePlayState(kind, "other-copy").overrides)).toEqual([]);
+      expect(readResources(getEffectivePlayState(kind, "sheet").overrides)).toEqual([{ ...tracker, current: 0 }]);
+      online.onLine = true;
+      retryPlaySync(kind, "sheet");
+      await vi.waitFor(() => expect(getPlaySession(kind, "sheet").status).toBe("saved"));
+      expect(readResources(server.overrides)).toEqual([{ ...tracker, current: 0 }]);
+      expect(writes).toBe(2);
+      expect(server.revision).toBe(2);
+    } finally { resumed(); }
+  });
+
+  it("does not rebase a second adjustment over another device's newer value after a lost receipt", async () => {
+    const { online } = browser();
+    const tracker = { id: crypto.randomUUID(), name: "Wax", current: 1, links: [] };
+    const field = resourceChange(tracker).field;
+    let server = emptyPlayState(), attempts = 0;
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      if (!init?.body) return Response.json({ state: server });
+      attempts++;
+      const mutation = JSON.parse(init.body);
+      if (attempts === 1) {
+        // The server already recorded this operation and another edit arrived
+        // before the retry. Its receipt includes the newer, authoritative state.
+        server = applyPlayMutation(server, mutation);
+        server = applyPlayMutation(server, { opId: crypto.randomUUID(), baseRevision: 1,
+          changes: [resourceChange({ ...tracker, current: 5 })] });
+        return Response.json({ state: server });
+      }
+      if (mutation.baseRevision < server.revision) {
+        return Response.json({ error: "Resource changed.", state: server, conflicts: [field] }, { status: 409 });
+      }
+      server = applyPlayMutation(server, mutation);
+      return Response.json({ state: server });
+    }));
+    const disconnect = connectPlayState("CHARACTER", "sheet", undefined, undefined, { accountId: "owner" });
+    try {
+      await vi.waitFor(() => expect(getPlaySession("CHARACTER", "sheet").status).toBe("saved"));
+      online.onLine = false;
+      queuePlayChanges("CHARACTER", "sheet", [resourceChange(tracker)]);
+      queuePlayChanges("CHARACTER", "sheet", [resourceChange({ ...tracker, current: 0 })]);
+      online.onLine = true;
+      retryPlaySync("CHARACTER", "sheet");
+      await vi.waitFor(() => expect(getPlaySession("CHARACTER", "sheet").status).toBe("conflict"));
+      expect(getPlaySessionComparison("CHARACTER", "sheet")).toMatchObject([{ field, local: { current: 0 }, saved: { current: 5 } }]);
+      await resolvePlayConflict("CHARACTER", "sheet", "server");
+      expect(readResources(getEffectivePlayState("CHARACTER", "sheet").overrides)[0]?.current).toBe(5);
+      expect(attempts).toBe(2);
+    } finally { disconnect(); }
+  });
+
+  it("disables cached play controls after loss of access and verifies permission before retry", async () => {
+    browser();
+    let allowed = true;
+    vi.stubGlobal("fetch", vi.fn(async () => allowed
+      ? Response.json({ state: emptyPlayState() })
+      : Response.json({ error: "Access revoked." }, { status: 403 })));
+    const disconnect = connectPlayState("CHARACTER", "private", undefined, undefined, { accountId: "editor" });
+    try {
+      await vi.waitFor(() => expect(getPlaySession("CHARACTER", "private").ready).toBe(true));
+      allowed = false;
+      retryPlaySync("CHARACTER", "private");
+      await vi.waitFor(() => expect(getPlaySession("CHARACTER", "private").ready).toBe(false));
+      expect(() => queuePlayChanges("CHARACTER", "private", [resourceChange({
+        id: crypto.randomUUID(), name: "Wax", current: 1, links: [],
+      })])).toThrow();
+      allowed = true;
+      retryPlaySync("CHARACTER", "private");
+      await vi.waitFor(() => expect(getPlaySession("CHARACTER", "private").ready).toBe(true));
+    } finally { disconnect(); }
+  });
   it("keeps authoritative monster Vitality maximum offline and isolates it by account", async () => {
     const { online } = browser();
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ state: emptyPlayState(), max: 42 })));

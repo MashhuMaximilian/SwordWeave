@@ -1,0 +1,411 @@
+{
+  "edition": "v0.1 alpha",
+  "revision": "playtest-2026-12-16",
+  "folioEdition": "2026-12-17",
+  "status": "local candidate, publication requires approval",
+  "previews": 42,
+  "worker": {
+    "bucket": "swordweave-public-art",
+    "prefix": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/"
+  },
+  "pdfs": [
+    {
+      "id": "players-handbook",
+      "path": "output/pdf/players-handbook.pdf",
+      "filename": "players-handbook.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/players-handbook.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/players-handbook.pdf",
+      "stable": "/books/v0.1-alpha/players-handbook.pdf",
+      "bytes": 27242892,
+      "sha256": "1296780fe81da1034e91287d88db07ed295bdefae4ab284b171b4a1cfa17e698",
+      "pages": 280
+    },
+    {
+      "id": "players-handbook-full",
+      "path": "output/pdf/players-handbook-full.pdf",
+      "filename": "players-handbook-full.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/players-handbook-full.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/players-handbook-full.pdf",
+      "stable": "/books/v0.1-alpha/players-handbook-full.pdf",
+      "bytes": 208923014,
+      "sha256": "39d83bf26e19649a76a7c7d7f4ed09cfd9e2d16a29b003b1d61f433310a0781b",
+      "pages": 280
+    },
+    {
+      "id": "game-masters-guide",
+      "path": "output/pdf/game-masters-guide.pdf",
+      "filename": "game-masters-guide.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/game-masters-guide.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/game-masters-guide.pdf",
+      "stable": "/books/v0.1-alpha/game-masters-guide.pdf",
+      "bytes": 76695292,
+      "sha256": "6c6cbe063220305aeaf6c47841fc77ba31deb6145e8c98cfcbb9792a29695fc7",
+      "pages": 280
+    },
+    {
+      "id": "game-masters-guide-full",
+      "path": "output/pdf/game-masters-guide-full.pdf",
+      "filename": "game-masters-guide-full.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/game-masters-guide-full.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/game-masters-guide-full.pdf",
+      "stable": "/books/v0.1-alpha/game-masters-guide-full.pdf",
+      "bytes": 315330117,
+      "sha256": "4e7f0c326cc466115afb8f5904c6e32b6a10adf969baee654a8593cb6bb3d907",
+      "pages": 280
+    },
+    {
+      "id": "srd",
+      "path": "output/pdf/srd.pdf",
+      "filename": "srd.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/srd.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/srd.pdf",
+      "stable": "/books/v0.1-alpha/srd.pdf",
+      "bytes": 15980662,
+      "sha256": "7a704ff66ad21d007842af963d0d4b529b71ddf7547cbb5660f7f07a67d1c70d",
+      "pages": 90
+    },
+    {
+      "id": "players-handbook-dark",
+      "path": "output/pdf/players-handbook-dark.pdf",
+      "filename": "players-handbook-dark.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/players-handbook-dark.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/players-handbook-dark.pdf",
+      "stable": "/books/v0.1-alpha/players-handbook-dark.pdf",
+      "bytes": 52711886,
+      "sha256": "78aa3a02c335b8937a19be4e5b31b89315b1fdbad0f5fcf4d8887f2ecc1cb52a",
+      "pages": 185
+    },
+    {
+      "id": "game-masters-guide-dark",
+      "path": "output/pdf/game-masters-guide-dark.pdf",
+      "filename": "game-masters-guide-dark.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/game-masters-guide-dark.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/game-masters-guide-dark.pdf",
+      "stable": "/books/v0.1-alpha/game-masters-guide-dark.pdf",
+      "bytes": 60297649,
+      "sha256": "ef0c7eb5c3f81d483bdb265ff86a04d2f78028af61ee2c12eb8d7538e675578f",
+      "pages": 177
+    },
+    {
+      "id": "srd-dark",
+      "path": "output/pdf/srd-dark.pdf",
+      "filename": "srd-dark.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/srd-dark.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/srd-dark.pdf",
+      "stable": "/books/v0.1-alpha/srd-dark.pdf",
+      "bytes": 3766723,
+      "sha256": "62370bc592822045a55664c8cf9faeea76dd3d6c9dfc2c5ee03a62888decf543",
+      "pages": 126
+    },
+    {
+      "id": "play",
+      "path": "output/pdf/quick-core/play.pdf",
+      "filename": "play.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/play.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/play.pdf",
+      "bytes": 70023,
+      "sha256": "6b286908673bb5ddad2d96097919e63920bac1e87f20a3a032db5fdaf3d24891",
+      "pages": 5
+    },
+    {
+      "id": "run",
+      "path": "output/pdf/quick-core/run.pdf",
+      "filename": "run.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/run.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/run.pdf",
+      "bytes": 79567,
+      "sha256": "df654f9c5f53d5acea422cf43ac6a361ad2a27c07bcee24a100c9afe45712932",
+      "pages": 5
+    },
+    {
+      "id": "create",
+      "path": "output/pdf/quick-core/create.pdf",
+      "filename": "create.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/create.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/create.pdf",
+      "bytes": 79123,
+      "sha256": "c32af31657ee64fe682d06e75e8740bb83d428366d081af220498b2de44ddeca",
+      "pages": 5
+    },
+    {
+      "id": "create-and-publish",
+      "path": "output/pdf/quick-core/create-and-publish.pdf",
+      "filename": "create-and-publish.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/create-and-publish.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/create-and-publish.pdf",
+      "bytes": 65522,
+      "sha256": "448271ea4b0a589667b35855a40fc1e69a0afbfde994efd30838f1a2d41fd978",
+      "pages": 4
+    }
+  ],
+  "static": [
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-portrait-normal.pdf",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-portrait-normal.pdf",
+      "bytes": 2219752,
+      "sha256": "95d081dc6481acd0e0b4f0fafdca50db7cc1660fc49feaaec17b5404faa4f962"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-portrait-dense.pdf",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-portrait-dense.pdf",
+      "bytes": 2221071,
+      "sha256": "dfa4584a072a8a7fea63f1ed50ab7901daef7a247ad6c1eb0049c6b9d6973abf"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-landscape-normal.pdf",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-landscape-normal.pdf",
+      "bytes": 2221103,
+      "sha256": "3ad3d202e649d33d55b7106afab9662e5cc9a37d721fc3db34eae353df59e60c"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-landscape-dense.pdf",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-landscape-dense.pdf",
+      "bytes": 2221450,
+      "sha256": "20719d89b83969001f683c9d1dbd5d0692c1c030a0201031042a081aa2341dae"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-supporting-portrait.pdf",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-supporting-portrait.pdf",
+      "bytes": 2297398,
+      "sha256": "fae337243c3c17e17262753b4c91e1de1e23402b82e9b09b701c3e72cc0a2bb3"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-supporting-landscape.pdf",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-supporting-landscape.pdf",
+      "bytes": 2293408,
+      "sha256": "b4489e7168a4a240ca46f9744068ca112efd855a55e00792f0798e3453fe4a7e"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-example-tarn.pdf",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-example-tarn.pdf",
+      "bytes": 2712497,
+      "sha256": "9476eef19d617449e34afc2f55fc2efd0460ab478af54c16f55bcf7274d42c04"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-example-orren.pdf",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-example-orren.pdf",
+      "bytes": 2966782,
+      "sha256": "1e181eae70ce9e7d307e2ab1ec5c4b0c5f0efc66003edcf8c0163c5e1926aa79"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/swordweave-aegis-character-sheets-v0.1-alpha.zip",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/swordweave-aegis-character-sheets-v0.1-alpha.zip",
+      "bytes": 15354195,
+      "sha256": "88f68dc00abea5a43be3e304e59a8c28d22807f5cee982f7e11aff4bd7ce3578"
+    },
+    {
+      "path": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
+      "bytes": 12295785,
+      "sha256": "d9f68f53dcf280fe4b931c8c30d3875794082f412e17757e0eb9891241bbb10c"
+    },
+    {
+      "path": "public/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "href": "/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "bytes": 55591,
+      "sha256": "85c33e055bbb534c2b9495949fa3a2290cd2656bf448d8b295f091c993fbf357"
+    },
+    {
+      "path": "public/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "href": "/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "bytes": 899038,
+      "sha256": "223a977c8b5094afe2e34c8c576c0d24ad0fcbd7f40cf0e79f158004ac8a0694"
+    },
+    {
+      "path": "public/press/swordweave-creator-kit-v0.1-alpha-2026-12-16.zip",
+      "href": "/press/swordweave-creator-kit-v0.1-alpha-2026-12-16.zip",
+      "bytes": 3129885,
+      "sha256": "d97c7b0e7977f73aa63351cbe608c64eb2493aba31c5902c69e864bee3646871"
+    }
+  ],
+  "itch": [
+    {
+      "slot": 1,
+      "path": "output/release/playtest-2026-12-16/itch/01-play.pdf",
+      "uploadName": "01-Play-SwordWeave-v0.1-alpha.pdf",
+      "source": "output/pdf/quick-core/play.pdf",
+      "sha256": "6b286908673bb5ddad2d96097919e63920bac1e87f20a3a032db5fdaf3d24891",
+      "bytes": 70023,
+      "pages": 5,
+      "label": "01 · Start here — Play SwordWeave (5 pages)"
+    },
+    {
+      "slot": 2,
+      "path": "output/release/playtest-2026-12-16/itch/02-create.pdf",
+      "uploadName": "02-Create-SwordWeave-v0.1-alpha.pdf",
+      "source": "output/pdf/quick-core/create.pdf",
+      "sha256": "c32af31657ee64fe682d06e75e8740bb83d428366d081af220498b2de44ddeca",
+      "bytes": 79123,
+      "pages": 5,
+      "label": "02 · Create SwordWeave (5 pages)"
+    },
+    {
+      "slot": 3,
+      "path": "output/release/playtest-2026-12-16/itch/03-run.pdf",
+      "uploadName": "03-Run-SwordWeave-v0.1-alpha.pdf",
+      "source": "output/pdf/quick-core/run.pdf",
+      "sha256": "df654f9c5f53d5acea422cf43ac6a361ad2a27c07bcee24a100c9afe45712932",
+      "bytes": 79567,
+      "pages": 5,
+      "label": "03 · Run SwordWeave (5 pages)"
+    },
+    {
+      "slot": 4,
+      "path": "output/release/playtest-2026-12-16/itch/04-players-handbook.pdf",
+      "uploadName": "04-SwordWeave-Players-Handbook-v0.1-alpha.pdf",
+      "source": "output/pdf/players-handbook.pdf",
+      "sha256": "1296780fe81da1034e91287d88db07ed295bdefae4ab284b171b4a1cfa17e698",
+      "bytes": 27242892,
+      "pages": 280,
+      "label": "04 · Player’s Handbook — illustrated v0.1 alpha (280 pages)"
+    },
+    {
+      "slot": 5,
+      "path": "output/release/playtest-2026-12-16/itch/05-game-masters-guide.pdf",
+      "uploadName": "05-SwordWeave-Game-Masters-Guide-v0.1-alpha.pdf",
+      "source": "output/pdf/game-masters-guide.pdf",
+      "sha256": "6c6cbe063220305aeaf6c47841fc77ba31deb6145e8c98cfcbb9792a29695fc7",
+      "bytes": 76695292,
+      "pages": 280,
+      "label": "05 · Game Master’s Guide — illustrated v0.1 alpha (280 pages)"
+    },
+    {
+      "slot": 6,
+      "path": "output/release/playtest-2026-12-16/itch/06-srd.pdf",
+      "uploadName": "06-SwordWeave-SRD-v0.1-alpha.pdf",
+      "source": "output/pdf/srd.pdf",
+      "sha256": "7a704ff66ad21d007842af963d0d4b529b71ddf7547cbb5660f7f07a67d1c70d",
+      "bytes": 15980662,
+      "pages": 90,
+      "label": "06 · System Reference Document — v0.1 alpha (90 pages)"
+    },
+    {
+      "slot": 7,
+      "path": "output/release/playtest-2026-12-16/itch/07-swordweave-first-session-run-sheet.pdf",
+      "uploadName": "07-SwordWeave-First-Session-Run-Sheet-fillable.pdf",
+      "source": "public/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "sha256": "85c33e055bbb534c2b9495949fa3a2290cd2656bf448d8b295f091c993fbf357",
+      "bytes": 55591,
+      "pages": 2,
+      "label": "07 · First-session run sheet — fillable (2 pages)"
+    },
+    {
+      "slot": 8,
+      "path": "output/release/playtest-2026-12-16/itch/08-swordweave-build-with-neris.pdf",
+      "uploadName": "08-SwordWeave-Build-with-Neris-fillable.pdf",
+      "source": "public/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "sha256": "223a977c8b5094afe2e34c8c576c0d24ad0fcbd7f40cf0e79f158004ac8a0694",
+      "bytes": 899038,
+      "pages": 3,
+      "label": "08 · Build with Neris — fillable (3 pages)"
+    },
+    {
+      "slot": 9,
+      "path": "output/release/playtest-2026-12-16/itch/09-create-and-publish.pdf",
+      "uploadName": "09-SwordWeave-Create-and-Publish-v0.1-alpha.pdf",
+      "source": "output/pdf/quick-core/create-and-publish.pdf",
+      "sha256": "448271ea4b0a589667b35855a40fc1e69a0afbfde994efd30838f1a2d41fd978",
+      "bytes": 65522,
+      "pages": 4,
+      "label": "09 · Create & Publish — creator guide (4 pages)"
+    },
+    {
+      "slot": 10,
+      "path": "output/release/playtest-2026-12-16/itch/10-swordweave-aegis-character-sheets-v0.1-alpha.zip",
+      "uploadName": "swordweave-aegis-character-sheets-v0.1-alpha.zip",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/swordweave-aegis-character-sheets-v0.1-alpha.zip",
+      "sha256": "88f68dc00abea5a43be3e304e59a8c28d22807f5cee982f7e11aff4bd7ce3578",
+      "bytes": 15354195,
+      "label": "10 · Aegis color print pack (ZIP)"
+    },
+    {
+      "slot": 11,
+      "path": "output/release/playtest-2026-12-16/itch/11-aegis-blank-portrait-normal.pdf",
+      "uploadName": "aegis-blank-portrait-normal.pdf",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-portrait-normal.pdf",
+      "sha256": "95d081dc6481acd0e0b4f0fafdca50db7cc1660fc49feaaec17b5404faa4f962",
+      "bytes": 2219752,
+      "pages": 1,
+      "label": "11 · Blank portrait / normal"
+    },
+    {
+      "slot": 12,
+      "path": "output/release/playtest-2026-12-16/itch/12-aegis-blank-portrait-dense.pdf",
+      "uploadName": "aegis-blank-portrait-dense.pdf",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-portrait-dense.pdf",
+      "sha256": "dfa4584a072a8a7fea63f1ed50ab7901daef7a247ad6c1eb0049c6b9d6973abf",
+      "bytes": 2221071,
+      "pages": 1,
+      "label": "12 · Blank portrait / dense"
+    },
+    {
+      "slot": 13,
+      "path": "output/release/playtest-2026-12-16/itch/13-aegis-blank-landscape-normal.pdf",
+      "uploadName": "aegis-blank-landscape-normal.pdf",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-landscape-normal.pdf",
+      "sha256": "3ad3d202e649d33d55b7106afab9662e5cc9a37d721fc3db34eae353df59e60c",
+      "bytes": 2221103,
+      "pages": 1,
+      "label": "13 · Blank landscape / normal"
+    },
+    {
+      "slot": 14,
+      "path": "output/release/playtest-2026-12-16/itch/14-aegis-blank-landscape-dense.pdf",
+      "uploadName": "aegis-blank-landscape-dense.pdf",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-landscape-dense.pdf",
+      "sha256": "20719d89b83969001f683c9d1dbd5d0692c1c030a0201031042a081aa2341dae",
+      "bytes": 2221450,
+      "pages": 1,
+      "label": "14 · Blank landscape / dense"
+    },
+    {
+      "slot": 15,
+      "path": "output/release/playtest-2026-12-16/itch/15-aegis-blank-supporting-portrait.pdf",
+      "uploadName": "aegis-blank-supporting-portrait.pdf",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-supporting-portrait.pdf",
+      "sha256": "fae337243c3c17e17262753b4c91e1de1e23402b82e9b09b701c3e72cc0a2bb3",
+      "bytes": 2297398,
+      "pages": 13,
+      "label": "15 · Blank supports / portrait"
+    },
+    {
+      "slot": 16,
+      "path": "output/release/playtest-2026-12-16/itch/16-aegis-blank-supporting-landscape.pdf",
+      "uploadName": "aegis-blank-supporting-landscape.pdf",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-supporting-landscape.pdf",
+      "sha256": "b4489e7168a4a240ca46f9744068ca112efd855a55e00792f0798e3453fe4a7e",
+      "bytes": 2293408,
+      "pages": 13,
+      "label": "16 · Blank supports / landscape"
+    },
+    {
+      "slot": 17,
+      "path": "output/release/playtest-2026-12-16/itch/17-aegis-example-tarn.pdf",
+      "uploadName": "aegis-example-tarn.pdf",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-example-tarn.pdf",
+      "sha256": "9476eef19d617449e34afc2f55fc2efd0460ab478af54c16f55bcf7274d42c04",
+      "bytes": 2712497,
+      "pages": 7,
+      "label": "17 · Tarn / level 1 filled example"
+    },
+    {
+      "slot": 18,
+      "path": "output/release/playtest-2026-12-16/itch/18-aegis-example-orren.pdf",
+      "uploadName": "aegis-example-orren.pdf",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-example-orren.pdf",
+      "sha256": "1e181eae70ce9e7d307e2ab1ec5c4b0c5f0efc66003edcf8c0163c5e1926aa79",
+      "bytes": 2966782,
+      "pages": 9,
+      "label": "18 · Orren / level 16 filled example"
+    },
+    {
+      "slot": 19,
+      "path": "output/release/playtest-2026-12-16/itch/19-swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
+      "uploadName": "swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
+      "source": "public/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
+      "sha256": "d9f68f53dcf280fe4b931c8c30d3875794082f412e17757e0eb9891241bbb10c",
+      "bytes": 12295785,
+      "label": "19 · Aegis monochrome print pack (ZIP)"
+    }
+  ]
+}

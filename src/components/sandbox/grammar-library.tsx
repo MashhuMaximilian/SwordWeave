@@ -30,6 +30,7 @@ import {
 import type { LibraryItem, LibraryTargetType } from "@/lib/publishing/library-query";
 import type { AtelierEntry } from "@/lib/sandbox/atelier-entry";
 import { useAtelierPicker } from "./use-atelier-picker";
+import { PrimitiveCategoryNote } from "@/components/library/primitive-category-note";
 import { matchesLibraryFilters } from "@/lib/publishing/filter-library-items";
 
 import { useFilterSlot } from "@/components/layout/right-filter-panel";
@@ -709,6 +710,7 @@ export function GrammarLibrary({
         <section className="v12-source-entries min-h-0">
           <header className="v12-source-pane-head"><p className="v12-kicker">Entries</p><button type="button" aria-label={entriesCollapsed ? "Show exact entries" : "Hide exact entries"} aria-expanded={!entriesCollapsed} onClick={()=>setEntriesCollapsed(value=>!value)}>{entriesCollapsed ? "⌃" : "⌄"}</button></header>
           {phone || !entriesCollapsed ? <div className="v12-source-pane-scroll">
+          {toolbarState.typeFilter === "PRIMITIVE" && <PrimitiveCategoryNote family={toolbarState.category} />}
           {(toolbarState.typeFilter === "PRIMITIVE" || toolbarState.category) ? <div className="v12-tier-tabs" aria-label="Source tiers">{["", "1", "2", "3", "4", "5"].map(tier => <button type="button" key={tier} aria-pressed={(toolbarState.tier ?? "") === tier} onClick={() => setToolbarState(prev => ({ ...prev, tier }))}>{tier ? `Tier ${["", "I", "II", "III", "IV", "V"][Number(tier)]}` : "All"}</button>)}</div> : null}
           <div className="v12-origin-tabs" aria-label="Source origin">{(["all", "system", "community"] as const).map(origin => <button type="button" key={origin} aria-pressed={(toolbarState.origin ?? "all") === origin} onClick={() => setToolbarState(prev => ({ ...prev, origin }))}>{origin === "all" ? "All origins" : origin === "system" ? "System" : "Community"}</button>)}</div>
           {picker.controls}

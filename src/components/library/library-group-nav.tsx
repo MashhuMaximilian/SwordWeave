@@ -39,7 +39,7 @@ export function LibraryGroupNav({ active }: { active: string }) {
         ["PRIMITIVE", "Market primitives"],
         ["CAPABILITY", "Creations"],
         ["CHARACTER", "Characters"],
-        ["MONSTER", "Monsters & NPCs"],
+        ["MONSTER", "Bestiary"],
         ["ENCOUNTER", "Encounters"],
       ].map(([type, label]) => (
         <Link

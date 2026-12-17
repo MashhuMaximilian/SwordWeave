@@ -11,6 +11,8 @@ import { portraitFrameStyle } from "@/lib/character/portrait-frame";
 import { IconDisplay } from "@/components/icons/icon-display";
 import type { PinnedDefinition } from "@/lib/monsters/service";
 import type { MonsterSlot, resolveMonster } from "@/lib/monsters/resolve";
+import { BestiaryOperatingDetails } from "./bestiary-operating-details";
+import { bestiaryLabel } from "@/lib/monsters/profile";
 import { MonsterCompositionView } from "./monster-composition-view";
 import { MonsterSheetStats, MonsterPracticeGrid } from "./monster-sheet-stats";
 import { displayMonsterArtwork } from "@/lib/monsters/art";
@@ -90,7 +92,8 @@ function AccountPreview({ id, version, compact, ready, actions, actionPlacement,
   const slots = data.slots ?? definition.resolvedSlots ?? [];
   const artwork = displayMonsterArtwork({ ...definition, id, name: monster.name });
   const heading = displayName ?? monster.name;
-  const record = displayName && displayName !== monster.name ? monster.name : "Creature record";
+  const record = displayName && displayName !== monster.name ? monster.name
+    : definition.profile?.nature === "OTHER" ? "Bestiary record" : bestiaryLabel(definition.profile?.nature ?? "CREATURE") + " record";
   return <section className={`sw-creature-preview ${compact ? "is-compact" : ""}`} aria-label={`${heading} mini sheet`}>
     {!hideActions && actions && actionPlacement === "top" && <PreviewActions {...actions}/>}
     {showIdentity && <header className="sw-creature-identity">
@@ -117,6 +120,7 @@ export function MonsterSheetPreview({definition,sheet,slots,compact=false,initia
  const artwork=displayMonsterArtwork(definition);
  const monster={name:definition.name};
  return <section className={`sw-creature-preview ${compact?"is-compact":""}`} aria-label="Creature review sheet">
+    <BestiaryOperatingDetails profile={definition.profile}/>
     {collapseNumbers ? <details className="sw-creature-numbers"><summary>Full creature numbers</summary><MonsterSheetStats showPractices={false} sheet={sheet} definition={definition} proficientAttribute={definition.proficientAttribute} baselineVitality={definition.baselineVitality ?? sheet.vitality}/></details> : <MonsterSheetStats showPractices={false} sheet={sheet} definition={definition} proficientAttribute={definition.proficientAttribute} baselineVitality={definition.baselineVitality ?? sheet.vitality}/>}
     <div className="sw-creature-tabs" role="tablist" aria-label="Creature sheet sections">
       {([{ key: "practices", label: "Practices", icon: Swords }, { key: "abilities", label: "Abilities & items", icon: Layers }, { key: "story", label: "Story", icon: BookOpen }] as const).map(item => <button type="button" role="tab" aria-selected={tab === item.key} aria-controls={`creature-${previewId}-${item.key}`} id={`creature-${previewId}-tab-${item.key}`} key={item.key} onClick={() => setTab(item.key)}><item.icon size={17}/>{item.label}</button>)}

@@ -1,9 +1,12 @@
 "use client";
+import { PrimitivePlayNote } from "@/components/play/primitive-play-note";
+import type { RuleInput } from "@/lib/engine/attack-output";
 
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { Markdown } from "@/components/ui/markdown";
 import { cn } from "@/lib/utils";
+import { LinkedResources } from "./linked-resources";
 
 const phoneQuery = "(max-width: 767px)";
 const subscribePhone = (callback: () => void) => { const query = window.matchMedia(phoneQuery); query.addEventListener("change", callback); return () => query.removeEventListener("change", callback); };
@@ -27,6 +30,8 @@ function PhoneCompositeRow(props: PhoneComposition & { cost?: number | null | un
  * Item, heritage, and capability compositions all use these same pieces.
  */
 export function CompactPrimitiveCard({
+  rule,
+  resourceKey,
   name,
   version = 1,
   mechanicalText,
@@ -34,8 +39,10 @@ export function CompactPrimitiveCard({
   mirrored = false,
   onOpen,
 }: {
+  resourceKey?: string;
   name: string;
   version?: number | null;
+  rule?: RuleInput;
   mechanicalText?: string | null | undefined;
   narrativeText?: string | null | undefined;
   mirrored?: boolean;
@@ -64,6 +71,8 @@ export function CompactPrimitiveCard({
           {narrativeText}
         </Markdown>
       )}
+      {rule && <PrimitivePlayNote rule={rule} mirrored={mirrored} />}
+      {resourceKey && <LinkedResources targetKey={resourceKey} />}
     </article>
   );
 }
@@ -102,6 +111,7 @@ export function CompactHierarchyBranch({
 }
 
 export function CompactCompositeCard({
+  resourceKey,
   kind,
   name,
   version = 1,
@@ -114,6 +124,7 @@ export function CompactCompositeCard({
   defaultExpanded = true,
   children,
 }: {
+  resourceKey?: string;
   kind: "capability" | "effect";
   name: string;
   version?: number | null;
@@ -130,7 +141,7 @@ export function CompactCompositeCard({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const generatedId = useId();
   const contentId = `compact-composite-${kind}-${generatedId.replaceAll(":", "")}`;
-  if (phone) return <PhoneCompositeRow name={name} kind={kind} description={description} cost={cost} state={state} actions={actions} onOpen={onOpen}>{children}</PhoneCompositeRow>;
+  if (phone) return <PhoneCompositeRow name={name} kind={kind} description={description} cost={cost} state={state} actions={<>{actions}{resourceKey && <LinkedResources targetKey={resourceKey} />}</>} onOpen={onOpen}>{children}</PhoneCompositeRow>;
   return (
     <article
       className={cn("v12-expression-piece v12-canonical-composite", collapsible && "is-collapsible", expanded && "is-expanded")}
@@ -157,6 +168,7 @@ export function CompactCompositeCard({
           {actions}
         </div>
       </header>
+      {resourceKey && <LinkedResources targetKey={resourceKey} />}
       {(cost != null || state) && kind !== "effect" && (!collapsible || expanded) ? (
         <div className="v12-canonical-composite-facts">
           {state && <em>{state}</em>}

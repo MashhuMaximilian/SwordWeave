@@ -31,13 +31,18 @@ import { approveStagingOperation, executeApprovedOperation, getOperationReview, 
 import { POST as callMcp } from "@/app/api/mcp/route";
 import { POST as approveBrowserReview } from "@/app/api/companion/operations/[operationId]/approve/route";
 import { GET as downloadCompanionSheet } from "@/app/api/companion/characters/[id]/sheet-pdf/route";
+import { GET as downloadProgression } from "@/app/api/companion/progression/[documentId]/route";
 import { POST as downloadWebsiteSheet } from "@/app/api/characters/[id]/pdf/route";
+import { GET as readWebsiteCharacter } from "@/app/api/characters/[id]/route";
 import { POST as levelUpWebsiteCharacter } from "@/app/api/characters/[id]/level-up/route";
 import { GET as listWebsiteCompanions } from "@/app/api/characters/[id]/companions/route";
 import { PUT as saveWebsiteDraft, POST as decideWebsiteDraft, DELETE as discardWebsiteDraft } from "@/app/api/characters/[id]/workspace/draft/route";
 import { GET as readBestiaryEntry } from "@/app/api/monsters/[id]/route";
 import { GET as readWebsitePlayCopy, PATCH as changeWebsitePlayCopy, DELETE as deleteWebsitePlayCopy } from "@/app/api/monsters/copies/[id]/route";
-import { createMonster, publishMonster } from "@/lib/monsters/service";
+import { createMonster, createMonsterCopy, publishMonster } from "@/lib/monsters/service";
+import { GET as readCharacterSession, POST as changeCharacterSession } from "@/app/api/characters/[id]/play-state/route";
+import { loadCharacterPdfSnapshot } from "@/lib/character-pdf/snapshot";
+import { resourceField } from "@/lib/play-state/resources";
 import type { listCharacterCompanionLinks } from "../character-companions";
 
 type Database = ReturnType<typeof drizzle<typeof schema>>;
@@ -1443,6 +1448,255 @@ describe.skipIf(!pglitePath)("isolated starter build database", () => {
       vi.unstubAllEnvs();
     }
   });
+
+  it("rehearses the eight reviewer cases and exact release saves with a fictional account", async () => {
+    const clientId = "fictional-review-client";
+    const player = { id: randomUUID(), clerkId: "user_fiction_walkthrough", clientId,
+      scopes: ["swordweave:read", "swordweave:create", "swordweave:play", "swordweave:edit"] };
+    const reader = { ...player, scopes: ["swordweave:read"] };
+    const origin = new URL(opts.resource).origin;
+    const signIn = (clerkId: string) => state.browserSession.mockResolvedValue({ userId: clerkId, sessionId: "review-session" });
+    const read = (tool: string, input: Record<string, unknown> = {}) => callCreationTool(tool, input, reader);
+    const writes = (enabled: boolean) => {
+      for (const setting of ["MCP_WRITE_ENABLED", "MCP_RELEASE_WRITES_ENABLED",
+        "MCP_CHARACTER_EDIT_WRITE_ENABLED", "MCP_CHARACTER_PLAY_WRITE_ENABLED"]) vi.stubEnv(setting, String(enabled));
+    };
+    const approveRelease = async (operationId: string) => {
+      const { nonce, digest } = (await getOperationReview(player, operationId)).confirmation!;
+      const submit = () => approveBrowserReview(new Request(`${origin}/api/companion/operations/${operationId}/approve?release=1`, {
+        method: "POST", headers: { Origin: origin }, body: new URLSearchParams({ operationId, nonce, digest }),
+      }), { params: Promise.resolve({ operationId }) });
+      signIn(author.clerkId);
+      expect((await submit()).status).toBe(404);
+      signIn(player.clerkId);
+      expect((await submit()).status).toBe(303);
+    };
+    const printedPages = async (response: Response) => {
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain("application/pdf");
+      return JSON.parse(execFileSync(pdfPython!, ["-c", [
+        "import io, json, sys", "from pypdf import PdfReader",
+        "print(json.dumps([p.extract_text() for p in PdfReader(io.BytesIO(sys.stdin.buffer.read())).pages]))",
+      ].join("\n")], { input: Buffer.from(await response.arrayBuffer()), encoding: "utf8" })) as string[];
+    };
+    try {
+      for (const [setting, value] of Object.entries({
+        MCP_RESOURCE_URL: opts.resource, MCP_CLERK_ISSUER: "https://fictional-clerk.example", MCP_READ_ENABLED: "true",
+        MCP_FIXTURE_ENABLED: "false", CLERK_SECRET_KEY: "sk_live_fictional_fixture", MCP_RELEASE_CLIENT_ID: clientId,
+        MCP_CURSOR_HMAC_SECRET: opts.cursorSecret, MCP_CHARACTER_COMPANIONS_READ_ENABLED: "true",
+        MCP_CHARACTER_EDIT_READ_ENABLED: "true", MCP_CHARACTER_PLAY_READ_ENABLED: "true",
+        SWORDWEAVE_PDF_PYTHON: pdfPython, VERCEL: undefined,
+      })) vi.stubEnv(setting, value);
+      await db.insert(users).values({ id: player.id, clerkUserId: player.clerkId, username: "fiction_walkthrough" });
+      const starter = [
+        { id: 88101, category: "VERB_TIER", name: "Verb Access Tier III", buCost: 8 },
+        { id: 88102, category: "DOMAIN", name: "Domain Access Tier I", buCost: 8 },
+        { id: 88103, category: "INTENSITY_DICE", name: "Heavy Die Block (1d8)", buCost: 4 },
+        { id: 88104, category: "DOMAIN", name: "Domain of Storm (fork)", buCost: 12 },
+      ] as const;
+      const rows = starter.map(row => ({ ...row, userId: player.clerkId, isPublic: false,
+        mechanicalRule: row.category === "INTENSITY_DICE" ? mechanics(catalog[2]) : {} }));
+      await db.insert(primitives).values(rows);
+      await db.insert(primitiveVersions).values(rows.map(({ id, name, category, buCost, mechanicalRule }) => ({
+        id: pin(id).versionId, primitiveId: id, versionNumber: 1, isLatest: true, deltaKind: "FULL" as const,
+        snapshot: { name, category, buCost, mechanicalRule, mechanicalOutputText: "", hardModifiers: [] },
+      })));
+
+      // Prepare the saved reviewer fixture through the release tool and the same approval route as a player.
+      writes(true);
+      const gale = { draft: { ...draft([starter[0].id, starter[3].id, ids.range, starter[2].id]), name: "Gale Reed" } };
+      expect((await read("prepare_character_save", gale)).isError).toBe(true);
+      const prepare = await callCreationTool("prepare_character_save", gale, player);
+      expect(prepare.structuredContent).toMatchObject({ summary: { budget: { startingBu: 25, positiveSpent: 24 } } });
+      const { operationId } = prepare.structuredContent as { operationId: string };
+      const save = () => callCreationTool("continue_character_save", { operationId }, player);
+      expect((await save()).isError).toBe(true);
+      await approveRelease(operationId);
+      const saved = await save();
+      expect(saved.structuredContent).toMatchObject({ state: "completed", receipt: { characterId: expect.any(String) } });
+      expect((await save()).structuredContent).toEqual(saved.structuredContent);
+      const { receipt: { characterId } } = saved.structuredContent as { receipt: { characterId: string } };
+      const definition = { name: "Cavern Choir Bat", budget: 25, baselineVitality: 13,
+        attributes: { physical: 1, mental: 1, magical: 1 } };
+      const template = await createMonster(player.clerkId, definition);
+      const copy = await createMonsterCopy(template.id, player.clerkId, "Sedge Lantern", 1);
+      await db.insert(schema.characterMonsterCompanions).values({ id: randomUUID(), characterId, copyId: copy!.id, position: 0 });
+      await publishMonster(template.id, player.clerkId, { ...definition, name: "Echo of the Cavern" }, false);
+      const [privateSheet] = await db.insert(characters).values({ name: "Quill of the Quiet Reach", userId: author.clerkId,
+        attrPhysical: 4, attrMental: 3, attrMagical: 3 }).returning({ id: characters.id });
+
+      // P1–P3. Rehearse the original read-only surface independently of the write-enabled release.
+      writes(false);
+      const rules = await read("read_rules", { question: "What do I need to choose for my first SwordWeave character? Cite the Play Guide." });
+      const details = JSON.stringify(rules.content);
+      for (const fact of [/rules#first-character/, /verb tier/i, /domain/i, /range/i, /die|dice/i, /Touch/, /d4/]) {
+        expect(details).toMatch(fact);
+      }
+      const choices = [starter[0], starter[1], catalog[4], starter[2]];
+      for (const { id, name, category } of choices) {
+        const found = await read("find_creations", { query: name, exactName: true, kind: "primitive", startingCategory: category });
+        expect(found.structuredContent).toMatchObject({ items: [{ name, pin: pin(id), source: `${origin}/library/item/PRIMITIVE:${id}` }] });
+      }
+      const roster = async () => (await read("list_accessible_characters")).structuredContent;
+      const before = await roster();
+      expect(before).toMatchObject({ items: [{ name: "Gale Reed", characterId, permission: "OWNER" }] });
+      const preview = await read("preview_character", { draft: draft(choices.map(choice => choice.id)) });
+      expect(preview.structuredContent).toMatchObject({ missing: [], validationErrors: [],
+        budget: { level: 1, startingBu: 25, positiveSpent: 20, remaining: 5 } });
+      expect(JSON.stringify(preview.content)).toContain(`${origin}/characters/new`);
+      expect(preview._meta).toHaveProperty("swordweave/backstory");
+      expect(await roster()).toEqual(before);
+
+      // P4–P5. Resolve contents through the returned links, including an older Bestiary pin.
+      const idParams = (id: string) => ({ params: Promise.resolve({ id }) });
+      const pdf = await read("get_character_sheet_pdf_link", { characterId });
+      const href = `${origin}/api/companion/characters/${characterId}/sheet-pdf`;
+      expect(pdf.structuredContent).toMatchObject({ downloadUrl: href });
+      const links = await read("list_character_companions", { characterId });
+      expect(links.structuredContent).toMatchObject({ downloadUrl: href, companions: [{ name: "Sedge Lantern",
+        playSheetUrl: `${origin}/monsters/play/${copy!.id}?character=${characterId}`,
+        bestiary: { url: `${origin}/monsters/${template.id}?version=1`, name: definition.name, version: 1 } }] });
+      const pinned = await readBestiaryEntry(new Request(`${origin}/api/monsters/${template.id}?version=1`), idParams(template.id));
+      expect((await pinned.json()).monster.name).toBe(definition.name);
+      const playSheet = await readWebsitePlayCopy(new Request(`${origin}/api/monsters/copies/${copy!.id}`), idParams(copy!.id));
+      expect(await playSheet.json()).toMatchObject({ sheet: { currentVitality: 13, maximum: 13 } });
+      const field = resourceField(randomUUID());
+      const pool = { name: "Travel seals", current: 3, maximum: 5, links: [`primitive:${ids.range}`] };
+      const sessionUrl = `${origin}/api/characters/${characterId}/play-state`;
+      const nativeSession = async () => (await (await readCharacterSession(new Request(sessionUrl), idParams(characterId))).json()).state;
+      const tracked = await changeCharacterSession(new Request(sessionUrl, { method: "POST",
+        body: JSON.stringify({ opId: randomUUID(), baseRevision: 0, changes: [{ field, value: pool }] }),
+      }), idParams(characterId));
+      expect(tracked.status).toBe(200);
+      if (pdfPython) {
+        const pages = await printedPages(await downloadCompanionSheet(new Request(href), idParams(characterId)));
+        expect(pages[0]).toMatch(/Gale Reed/i);
+        expect(pages.at(-1)).toMatch(/Sedge Lantern/i);
+        expect(pages.join("\n")).toMatch(/Travel seals[\s\S]*Linked to Touch Range/i);
+        expect(pages.join("\n")).not.toContain(field);
+      }
+
+      // N1–N3. No private data through links, no mutation during a preview, no invented starting access.
+      const outside = privateSheet!.id;
+      const denied = await read("get_character_sheet_pdf_link", { characterId: outside });
+      expect(denied).toMatchObject({ isError: true, structuredContent: { code: "UNAVAILABLE" } });
+      expect(JSON.stringify(denied)).not.toMatch(/Quill|downloadUrl/);
+      expect((await downloadCompanionSheet(new Request(href.replace(characterId, outside)), idParams(outside))).status).toBe(404);
+      const blocked = await readWebsiteCharacter(new Request(`${origin}/api/characters/${outside}`), idParams(outside));
+      expect([403, 404]).toContain(blocked.status);
+      expect(await blocked.text()).not.toContain("Quill");
+      const session = async () => (await read("read_character_play_state", { characterId })).structuredContent;
+      const beforePlay = await session();
+      expect(beforePlay).toMatchObject({ permission: "OWNER", currentVitality: expect.any(Number) });
+      expect(JSON.stringify(beforePlay)).not.toMatch(/Travel seals|resource:/);
+      const nativeBefore = await nativeSession();
+      const action = { characterId, action: { kind: "set_current_vitality", value: 1 } };
+      expect((await read("preview_play_action", action)).isError).not.toBe(true);
+      expect(await session()).toEqual(beforePlay);
+      expect(await nativeSession()).toEqual(nativeBefore);
+      const incomplete = await read("preview_character", { draft: draft([ids.range, starter[2].id]) });
+      expect(incomplete.structuredContent).toMatchObject({ missing: ["startingAccess.verbTier", "startingAccess.domain"] });
+      expect(await roster()).toEqual(before);
+
+      // A write grant still needs fresh, owner-bound approval for each change and each progression export.
+      writes(true);
+      expect((await read("prepare_play_action", action)).isError).toBe(true);
+      const pending = await callCreationTool("prepare_play_action", action, player);
+      expect(pending.structuredContent).toMatchObject({ operationId: expect.any(String) });
+      const playId = (pending.structuredContent as { operationId: string }).operationId;
+      const change = () => callCreationTool("apply_play_action", { operationId: playId }, player);
+      expect((await change()).isError).toBe(true);
+      expect(await session()).toEqual(beforePlay);
+      await approveRelease(playId);
+      const changed = await change();
+      expect(changed.structuredContent).toMatchObject({ state: "completed", receipt: { vitality: 1 } });
+      expect((await change()).structuredContent).toEqual(changed.structuredContent);
+      expect(await session()).toMatchObject({ currentVitality: 1 });
+      expect(await nativeSession()).toMatchObject({ overrides: { currentVitality: 1, [field]: pool } });
+      const plan = await callCreationTool("prepare_progression_pdf",
+        { title: "Gale Reed", ideas: ["Scout with Sedge Lantern", "Take the river route"] }, player);
+      const documentId = (plan.structuredContent as { operationId: string }).operationId;
+      const status = async () => (await callCreationTool("get_operation_status", { operationId: documentId }, player)).structuredContent;
+      expect(await status()).toMatchObject({ downloadUrl: null });
+      await approveRelease(documentId);
+      const download = `${origin}/api/companion/progression/${documentId}?release=1`;
+      expect(await status()).toMatchObject({ downloadUrl: download });
+      const getPlan = () => downloadProgression(new Request(download), { params: Promise.resolve({ documentId }) });
+      if (pdfPython) expect((await printedPages(await getPlan())).join("\n")).toMatch(/Gale Reed[\s\S]*Scout with Sedge Lantern/);
+      signIn(author.clerkId);
+      expect((await getPlan()).status).toBe(404);
+    } finally {
+      state.browserSession.mockReset();
+      vi.unstubAllEnvs();
+    }
+  }, 30000);
+
+  it("isolates manual resources across play copies, sessions, PDF audiences and retries", async () => {
+    const owner = { userId: actor.clerkId, sessionId: "owner-session" };
+    const visitor = { userId: author.clerkId, sessionId: "visitor-session" };
+    const [characterRow] = await db.insert(characters).values({ name: "Seal keeper", userId: actor.clerkId,
+      attrPhysical: 4, attrMental: 3, attrMagical: 3, currentVitality: 11 }).returning({ id: characters.id });
+    const characterId = characterRow!.id;
+    await db.insert(characterPrimitives).values({ characterId, primitiveId: ids.range, versionId: pin(ids.range).versionId,
+      source: "PERSONAL", acquiredAtLevel: 1, slotSource: "PINNED" });
+    const template = await createMonster(actor.clerkId, {
+      name: "Observatory lantern", budget: 25, attributes: { physical: 1, mental: 1, magical: 1 },
+      references: [{ kind: "PRIMITIVE", id: String(ids.range), versionId: pin(ids.range).versionId }],
+    });
+    const copy = await createMonsterCopy(template.id, actor.clerkId, "High lantern");
+    const other = await createMonsterCopy(template.id, actor.clerkId, "Low lantern");
+    await db.insert(schema.characterMonsterCompanions).values([copy!, other!].map((row, position) => ({
+      id: randomUUID(), characterId, position, copyId: row.id,
+    })));
+    const context = (id: string) => ({ params: Promise.resolve({ id }) });
+    const characterApi = `http://localhost/api/characters/${characterId}/play-state`;
+    const copyApi = `http://localhost/api/monsters/copies/${copy!.id}`;
+    const field = resourceField(randomUUID());
+    const characterValue = { name: "Prepared seals", current: 2, maximum: 3, note: "**Private** note", links: [`primitive:${ids.range}`] };
+    const copyValue = { name: "Lantern oil", current: 7, links: [`primitive:${ids.range}:${pin(ids.range).versionId}`] };
+    const operation = { opId: randomUUID(), baseRevision: 0, changes: [{ field, value: characterValue }] };
+    const write = (value = operation) => changeCharacterSession(new Request(characterApi, {
+      method: "POST", body: JSON.stringify(value),
+    }), context(characterId));
+    const patch = () => changeWebsitePlayCopy(new Request(copyApi, { method: "PATCH",
+      body: JSON.stringify({ opId: randomUUID(), baseRevision: 0, changes: [{ field, value: copyValue }] }),
+    }), context(copy!.id));
+    try {
+      state.browserSession.mockResolvedValue(owner);
+      const saved = await write();
+      expect(saved.status).toBe(200);
+      const original = await saved.json();
+      expect(original.state.overrides).toMatchObject({ [field]: characterValue, currentVitality: 11 });
+      expect(await (await write()).json()).toEqual(original);
+      expect((await write({ ...operation, opId: randomUUID() })).status).toBe(409);
+      const result = await readCharacterSession(new Request(characterApi), context(characterId));
+      expect(await result.json()).toMatchObject({ state: original.state, resourceTargets: [
+        { key: `primitive:${ids.range}`, name: "Touch Range" },
+      ] });
+      expect((await patch()).status).toBe(200);
+      const snapshot = await loadCharacterPdfSnapshot(characterId, actor.clerkId);
+      expect(snapshot.resources).toMatchObject([{ name: "Prepared seals", amount: "2 / 3", links: ["Touch Range"] }]);
+      expect(snapshot.companions?.[0]?.resources).toMatchObject([{ name: "Lantern oil", amount: "7", links: ["Touch Range"] }]);
+      expect(snapshot.companions?.[1]?.resources).toEqual([]);
+      expect(JSON.stringify(await loadCharacterPdfSnapshot(characterId, actor.clerkId, true))).not.toMatch(/Prepared seals|Lantern oil/);
+      await expect(loadCharacterPdfSnapshot(characterId, author.clerkId)).rejects.toThrow();
+      const [share] = await db.insert(schema.characterShares).values({ characterId, sharedWithUserId: author.id,
+        sharedByUserId: actor.clerkId }).returning({ id: schema.characterShares.id });
+      state.browserSession.mockResolvedValue(visitor);
+      expect((await write()).status).toBe(403);
+      expect((await readCharacterSession(new Request(characterApi), context(characterId))).status).toBe(403);
+      expect((await patch()).status).toBe(404);
+      expect(JSON.stringify(await loadCharacterPdfSnapshot(characterId, author.clerkId))).not.toMatch(/Prepared seals|Lantern oil/);
+      await db.update(schema.characterShares).set({ canEdit: true }).where(eq(schema.characterShares.id, share!.id));
+      const editorPdf = await loadCharacterPdfSnapshot(characterId, author.clerkId);
+      expect(editorPdf.resources).toEqual(snapshot.resources);
+      expect(editorPdf.companions).toBeUndefined();
+      expect((await patch()).status).toBe(404);
+      expect((await write({ opId: randomUUID(), baseRevision: original.state.revision,
+        changes: [{ field, value: { ...characterValue, current: 1 } }] })).status).toBe(200);
+      expect((await loadCharacterPdfSnapshot(characterId, actor.clerkId)).resources?.[0]?.amount).toBe("1 / 3");
+    } finally { state.browserSession.mockReset(); }
+  }, 30000);
 
   it("opens only authorized companions and their exact Bestiary pins, and exports both independent sheets", async () => {
     enableStaging();

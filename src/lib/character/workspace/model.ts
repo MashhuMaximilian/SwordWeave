@@ -104,6 +104,7 @@ export function effectiveAvailability(
   restrictions: readonly AccessRestriction[],
   offCapabilities: ReadonlySet<string> = new Set(),
   offEffects: ReadonlySet<string> = new Set(),
+  activeItemCapabilities?: ReadonlySet<string>,
 ): { available: boolean; reasons: string[]; availablePaths: SupplyPath[] } {
   const global = restrictions.filter(
     (r) => r.kind === "primitive" && `primitive:${r.entityId}` === key,
@@ -132,7 +133,9 @@ export function effectiveAvailability(
             )
             .map((r) => r.reason || "Capability disabled");
           if (
-            (kind === "capability" && offCapabilities.has(id!)) ||
+            (kind === "capability" && (path.item && activeItemCapabilities
+              ? !activeItemCapabilities.has(`itemcap:${path.nodes[0]!.slice(5)}:${id}`)
+              : offCapabilities.has(id!))) ||
             (kind === "effect" && offEffects.has(id!))
           )
             explicit.push(`${kind} switched off`);
@@ -162,6 +165,7 @@ export function instanceSupplyPaths(
     originCapabilityId?: string | null;
     originEffectId?: string | null;
     originItemId?: string | null;
+    versionId?: string | null;
   },
 ): SupplyPath[] {
   const inherited = !!(
@@ -170,7 +174,12 @@ export function instanceSupplyPaths(
     slot.originEffectId ||
     slot.originItemId
   );
-  return supplyPaths(graph, `primitive:${slot.primitiveId}`).filter((path) => {
+  const key = `primitive:${slot.primitiveId}` as const;
+  const node = graph.nodes.find(n => n.key === key);
+  return supplyPaths(graph, key).filter((path) => {
+    const version = path.edges.at(-1)?.versionId ?? node?.versionId;
+    if (slot.versionId && version && slot.versionId !== version) return false;
+    if (slot.versionId && !version && node?.data["workspaceVersionIssue"]) return false;
     if (path.nodes.length > 1)
       return (
         inherited &&

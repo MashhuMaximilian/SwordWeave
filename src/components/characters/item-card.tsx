@@ -17,7 +17,8 @@ import { EditableNumberInput } from "@/components/ui/editable-number-input";
  * defensive DCs, and any other derived numbers update.
  */
 
-import { useState, useEffect, useCallback, useTransition } from "react";
+import { useMemo, useState, useEffect, useCallback, useTransition } from "react";
+import { LinkedResources } from "./linked-resources";
 import { useRouter } from "next/navigation";
 import {
   Shield,
@@ -37,7 +38,8 @@ import {
 } from "@/lib/engine/encumbrance";
 import type { SlotSource } from "@/db/schema/characters";
 import { ItemCapabilityToggle } from "@/components/characters/item-capability-toggle";
-import { useEntityPreview } from "@/components/characters/preview-modal";
+import { compositionRow } from "@/lib/character/workspace/composition-row";
+import { useBoundSheetPreview } from "@/components/characters/preview-modal";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/ui/markdown";
 import {
@@ -95,6 +97,7 @@ export interface ItemCardProps {
         type: string;
         sourceType: string;
         verboseDescription: string;
+        primitiveLinks?: ItemNestedPrimitive[];
         effectLinks: Array<{
           effectId: string;
           effect: { id: string; name: string; description: string };
@@ -132,6 +135,9 @@ export interface ItemCardProps {
 }
 
 type ItemNestedPrimitive = {
+  isMirrored?: boolean;
+  versionId?: string | null;
+  versionNumber?: number | null;
   primitiveId: number;
   quantity?: number | null;
   primitive: {
@@ -141,6 +147,7 @@ type ItemNestedPrimitive = {
     buCost?: number | null;
     narrativeRule?: string | null;
     mechanicalOutputText?: string | null;
+    mechanicalRule?: unknown;
   };
 };
 
@@ -171,16 +178,20 @@ function ItemPrimitiveCompositionRow({
   onOpen,
 }: {
   link: ItemNestedPrimitive;
-  onOpen: (primitiveId: number) => void;
+  onOpen: (link: ItemNestedPrimitive) => void;
 }) {
   const mechanicalRule = link.primitive.mechanicalOutputText;
   const narrativeRule = link.primitive.narrativeRule;
   return (
     <CompactPrimitiveCard
+      resourceKey={`primitive:${link.primitiveId}`}
       name={link.primitive.name}
+      rule={link.primitive}
       mechanicalText={mechanicalRule}
       narrativeText={narrativeRule}
-      onOpen={() => onOpen(link.primitiveId)}
+      mirrored={Boolean(link.isMirrored)}
+      version={link.versionNumber ?? null}
+      onOpen={() => onOpen(link)}
     />
   );
 }
@@ -189,38 +200,19 @@ function ItemEffectComposition({
   link,
   onOpenEffect,
   onOpenPrimitive,
-  hydrate = false,
 }: {
   link: ItemNestedEffect;
   onOpenEffect: (effectId: string) => void;
-  onOpenPrimitive: (primitiveId: number) => void;
-  hydrate?: boolean;
+  onOpenPrimitive: (link: ItemNestedPrimitive) => void;
 }) {
-  const [hydrated, setHydrated] = useState<ItemNestedEffect["effect"] | null>(null);
-
-  useEffect(() => {
-    const suppliedPrimitives = link.effect.primitiveLinks ?? [];
-    const hasCompletePrimitiveRows = suppliedPrimitives.length > 0 && suppliedPrimitives.every(
-      (primitiveLink) => primitiveLink.primitive.category !== undefined,
-    );
-    if (!hydrate || hasCompletePrimitiveRows) return;
-    let cancelled = false;
-    void fetch(`/api/effects/${encodeURIComponent(link.effectId)}`)
-      .then((response) => response.ok ? response.json() : null)
-      .then((payload: { effect?: ItemNestedEffect["effect"] } | null) => {
-        if (!cancelled && payload?.effect) setHydrated(payload.effect);
-      })
-      .catch(() => undefined);
-    return () => { cancelled = true; };
-  }, [hydrate, link.effect.primitiveLinks, link.effectId]);
-
-  const effect = hydrated ?? link.effect;
+  const effect = link.effect;
   const description = effect.narrativeDescription ?? effect.description;
   const primitiveLinks = effect.primitiveLinks ?? [];
   const effectBu = effectCompositionBu(effect);
   return (
     <CompactCompositeCard
       kind="effect"
+      resourceKey={`effect:${link.effectId}`}
       name={effect.name}
       cost={effectBu}
       state="Active"
@@ -255,26 +247,10 @@ function ItemCapabilityComposition({
   itemId: string;
   onOpenCapability: (capabilityId: string) => void;
   onOpenEffect: (effectId: string) => void;
-  onOpenPrimitive: (primitiveId: number) => void;
+  onOpenPrimitive: (link: ItemNestedPrimitive) => void;
 }) {
-  const [composition, setComposition] = useState<{
-    effectLinks?: ItemNestedEffect[];
-    primitiveLinks?: ItemNestedPrimitive[];
-  } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetch(`/api/capabilities/${encodeURIComponent(link.capabilityId)}`)
-      .then((response) => response.ok ? response.json() : null)
-      .then((payload: { capability?: { effectLinks?: ItemNestedEffect[]; primitiveLinks?: ItemNestedPrimitive[] } } | null) => {
-        if (!cancelled && payload?.capability) setComposition(payload.capability);
-      })
-      .catch(() => undefined);
-    return () => { cancelled = true; };
-  }, [link.capabilityId]);
-
-  const effects: ItemNestedEffect[] = composition?.effectLinks ?? link.capability.effectLinks;
-  const directPrimitives = composition?.primitiveLinks ?? [];
+  const effects: ItemNestedEffect[] = link.capability.effectLinks;
+  const directPrimitives = link.capability.primitiveLinks ?? [];
   const capabilityBu = directPrimitives.reduce(
     (total, primitiveLink) => total + primitiveLinkBu(primitiveLink),
     effects.reduce((total, effectLink) => total + effectCompositionBu(effectLink.effect), 0),
@@ -282,6 +258,7 @@ function ItemCapabilityComposition({
   return (
     <CompactCompositeCard
       kind="capability"
+      resourceKey={`capability:${link.capabilityId}`}
       name={link.capability.name}
       cost={capabilityBu}
       state={link.capability.type}
@@ -312,7 +289,6 @@ function ItemCapabilityComposition({
                     link={effectLink}
                     onOpenEffect={onOpenEffect}
                     onOpenPrimitive={onOpenPrimitive}
-                    hydrate
                   />
                 ))}
             </CompactHierarchyBranch>
@@ -328,177 +304,31 @@ export function ItemCard({
   displayRole = "gear",
   item,
   atCapacity = false,
-  nested,
+  nested: initialBundle,
 }: ItemCardProps) {
   const readOnly = useCharacterReadOnly();
   const router = useRouter();
   const [, startTransition] = useTransition();
   const { showToast } = useToasts();
-  const { openPreview } = useEntityPreview();
-  const [previewPending, setPreviewPending] = useState(false);
+  const { graph, openBound } = useBoundSheetPreview(characterId);
+  const nested = useMemo(() => {
+    const saved = graph?.nodes.find(n => n.key === `item:${item.id}`);
+    if (graph && saved) return compositionRow(graph, saved) as ItemCardProps["nested"];
+    // Do not temporarily show a newer definition on a historical purchase.
+    return item.versionId ? undefined : initialBundle;
+  }, [graph, item.id, item.versionId, initialBundle]);
 
-  // Phase 8.4 v23 (Mashu 2026-07-29): T3c — open the
-  // item in the EntityPreview modal stack instead of a
-  // new tab. Per Mashu: "Preview button — replace with
-  // click-to-preview modal (no new tab)".
-  //
-  // Phase 8.4 v24.5 (Mashu 2026-07-29): T5 — same preview
-  // pattern for nested item capabilities, effects, and
-  // primitives. Mashu: "I still cannot click on the item
-  // primitives or capabilities to see their preview modals."
-  const openItemPreview = useCallback(async () => {
-    setPreviewPending(true);
-    try {
-      const res = await fetch(`/api/items/${encodeURIComponent(item.id)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as { item: Record<string, unknown> };
-      // Project to SandboxItemRow shape that EntityPreview expects.
-      // The /api/items/[id] endpoint already returns a complete
-      // payload (name, description, buCost, itemType, rarity, etc.)
-      // — we just feed it through with kind:"item".
-      openPreview({
-        item: { kind: "item", row: data.item as never },
-        category: "ITEM",
-        // Phase 8.5 / Session H6 (Mashu 2026-08-03):
-        // pass the source + version-history links into
-        // the preview's action bar so they render as
-        // buttons at the bottom of the modal (matching
-        // the source / versions buttons the My Creations
-        // and Library previews already show). The user
-        // wanted these in the PREVIEW MODAL, not inline
-        // on the card — this is the central wiring.
-        actionBar: {
-          // Phase 8.5 / Session H6 round 8 (Mashu
-          // 2026-08-03): round 7 used
-          // `/atelier/item/${id}` which 404s. Switched
-          // to the canonical `/library/item/ITEM:<id>`
-          // URL that the library page accepts.
-          openSourceHref: `/library/item/ITEM:${item.id}`,
-          versionHistoryHref: `/library/item/ITEM:${item.id}/versions`,
-        },
-        callbacks: {
-          engagement: {
-            likes: 0,
-            dislikes: 0,
-            forks: 0,
-            userReaction: null,
-            authorId: null,
-            authorUsername: null,
-            authorIsAdmin: null,
-            currentUserInternalId: null,
-          },
-        },
-      });
-    } catch (err) {
-      showToast(
-        `Could not open preview: ${err instanceof Error ? err.message : String(err)}`,
-        "error",
-      );
-    } finally {
-      setPreviewPending(false);
-    }
-  }, [item.id, openPreview, showToast]);
+  function unavailable() {
+    showToast("The saved composition is unavailable. Refresh the character to check this rule.", "error");
+  }
+  const openItemPreview = () => openBound("item", item.id) || unavailable();
+  const openCapabilityPreview = (id: string) => openBound("capability", id) || unavailable();
+  const openEffectPreview = (id: string) => openBound("effect", id) || unavailable();
+  const openPrimitivePreview = (link: ItemNestedPrimitive) =>
+    openBound("primitive", link.primitiveId, {
+      isMirrored: link.isMirrored ?? false, versionId: link.versionId ?? null,
+    }) || unavailable();
 
-  // v24.5: click on a nested capability → preview modal.
-  const openCapabilityPreview = useCallback(
-    async (capabilityId: string) => {
-      try {
-        const res = await fetch(
-          `/api/capabilities/${encodeURIComponent(capabilityId)}`,
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as {
-          capability: Record<string, unknown>;
-        };
-        openPreview({
-          item: { kind: "capability", row: data.capability as never },
-          category: "CAPABILITY",
-          // Phase 8.5 / Session H6 round 11 (Mashu
-          // 2026-08-03): the preview modal must include
-          // the source + version-history buttons so the
-          // nested item-cap preview matches the slot
-          // preview on the regular character sheet.
-          actionBar: {
-            openSourceHref: `/library/item/CAPABILITY:${capabilityId}`,
-            versionHistoryHref: `/library/item/CAPABILITY:${capabilityId}/versions`,
-          },
-        });
-      } catch (err) {
-        showToast(
-          `Could not open preview: ${err instanceof Error ? err.message : String(err)}`,
-          "error",
-        );
-      }
-    },
-    [openPreview, showToast],
-  );
-
-  // v24.5: click on a nested primitive → preview modal.
-  const openPrimitivePreview = useCallback(
-    async (primitiveId: number) => {
-      try {
-        const res = await fetch(
-          `/api/primitives/${encodeURIComponent(String(primitiveId))}`,
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as {
-          primitive: Record<string, unknown>;
-        };
-        openPreview({
-          item: { kind: "primitive", row: data.primitive as never },
-          category: "PRIMITIVE",
-          // Phase 8.5 / Session H6 round 11 (Mashu
-          // 2026-08-03): same source/version-history
-          // wiring as the cap preview handler above.
-          actionBar: {
-            openSourceHref: `/library/item/PRIMITIVE:${primitiveId}`,
-            versionHistoryHref: `/library/item/PRIMITIVE:${primitiveId}/versions`,
-          },
-        });
-      } catch (err) {
-        showToast(
-          `Could not open preview: ${err instanceof Error ? err.message : String(err)}`,
-          "error",
-        );
-      }
-    },
-    [openPreview, showToast],
-  );
-
-  // v24.5: click on a nested effect → preview modal.
-  const openEffectPreview = useCallback(
-    async (effectId: string) => {
-      try {
-        const res = await fetch(
-          `/api/effects/${encodeURIComponent(effectId)}`,
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as {
-          effect: Record<string, unknown>;
-        };
-        openPreview({
-          item: { kind: "effect", row: data.effect as never },
-          category: "EFFECT",
-          // Phase 8.5 / Session H6 round 11 (Mashu
-          // 2026-08-03): same source/version-history
-          // wiring as the cap / primitive handlers
-          // above.
-          actionBar: {
-            openSourceHref: `/library/item/EFFECT:${effectId}`,
-            versionHistoryHref: `/library/item/EFFECT:${effectId}/versions`,
-          },
-        });
-      } catch (err) {
-        showToast(
-          `Could not open preview: ${err instanceof Error ? err.message : String(err)}`,
-          "error",
-        );
-      }
-    },
-    [openPreview, showToast],
-  );
-
-  // Optimistic local state.
   const [optimisticEquipped, setOptimisticEquipped] = useState(item.equipped);
   // Phase 8.5 / Session H6 (Mashu 2026-08-03 round 4):
   // the quantity field uses a CHECKBOX-CONFIRM pattern,
@@ -622,6 +452,10 @@ export function ItemCard({
 
       const data = (await res.json()) as EquipResponse;
       setOptimisticEquipped(data.equipped);
+      // A server refresh can retain the same mounted sheet and supply store.
+      window.dispatchEvent(new CustomEvent("sw:workspace-changed", {
+        detail: { characterId, itemId: item.id, equipped: data.equipped },
+      }));
 
       // Refresh the SC so encumbrance, slot counts, and any other
       // server-derived numbers update.
@@ -710,7 +544,7 @@ export function ItemCard({
           <div className="v12-item-heading-copy">
             <p className="v12-item-classification">{optimisticEquipped ? "Readied equipment" : item.isNotEquippable || item.isConsumable ? "Pack inventory" : "Carried equipment"}</p>
             <h4 className="v12-item-title">
-              <button type="button" onClick={() => void openItemPreview()} disabled={previewPending} aria-label={`Open preview for ${item.name}`} title="Open preview">
+              <button type="button" onClick={() => void openItemPreview()} aria-label={`Open preview for ${item.name}`} title="Open preview">
                 {item.name}
               </button>
               {quantityControl}
@@ -765,6 +599,7 @@ export function ItemCard({
         </div>
       </div>
 
+      <LinkedResources targetKey={`item:${item.id}`} />
       {/* Phase 8.4 v22 (Mashu 2026-07-29): T2 — nested
           bundle (capabilities + effects + primitives).
           Per Mashu: item's nested content is item-scoped,
@@ -814,8 +649,7 @@ export function ItemCard({
                         link={el}
                         onOpenEffect={openEffectPreview}
                         onOpenPrimitive={openPrimitivePreview}
-                        hydrate
-                      />
+                          />
                     ))}
                   </div>
                 </section>

@@ -1,7 +1,7 @@
 import { privateJson } from "@/lib/http/private-json";
 import { visibilityCondition } from "@/lib/publishing/library-query";
 import { creationSize } from "@/lib/heritage/lineage-size";
-import { adoptCreationPurchases, FREE_CREATION_PRIMITIVES, missingCreationAccess } from "@/lib/character/creation-primitives";
+import { adoptCreationPurchases, creationDie, FREE_CREATION_PRIMITIVES, missingCreationAccess, selectedCreationFoundations } from "@/lib/character/creation-primitives";
 import { parseBackstory } from "@/lib/character/character-backstory";
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
@@ -688,20 +688,26 @@ export async function POST(request: Request) {
     // Run the expander.
     let expansion = adoptCreationPurchases(expandBundles(expansionInput));
     const selectedIds = [...new Set(expansion.primitives.map(p => p.primitiveId))];
-    const selectedDefinitions = selectedIds.length ? await db.select({ id: primitives.id, name: primitives.name, category: primitives.category, buCost: primitives.buCost, mirrorBuCredit: primitives.mirrorBuCredit, isPublic: primitives.isPublic, userId: primitives.userId }).from(primitives).where(inArray(primitives.id, selectedIds)) : [];
+    const startingFields = {
+      id: primitives.id, name: primitives.name, category: primitives.category, buCost: primitives.buCost,
+      mirrorBuCredit: primitives.mirrorBuCredit, isPublic: primitives.isPublic, userId: primitives.userId,
+      mechanicalRule: sql<unknown>`CASE WHEN ${primitives.category} = 'INTENSITY_DICE' THEN ${primitives.mechanicalRule} END`,
+      mechanicalOutputText: sql<string | null>`CASE WHEN ${primitives.category} = 'INTENSITY_DICE' THEN ${primitives.mechanicalOutputText} END`,
+    };
+    const selectedDefinitions = selectedIds.length ? await db.select(startingFields).from(primitives).where(inArray(primitives.id, selectedIds)) : [];
     const missingAccess = missingCreationAccess(expansion, selectedDefinitions);
     if (missingAccess.length) return NextResponse.json({ error: `Choose a ${missingAccess.join(" and a ")} in starting access or a heritage before creating your character.` }, { status: 400 });
 
     // Touch and the minor output die are free foundations, not a compulsory
     // paid package. A selected higher tier already covers that category.
-    const positiveIds = new Set(expansion.primitives.filter(p => !p.isMirrored).map(p => p.primitiveId));
-    const positiveCategories = new Set(selectedDefinitions.filter(p => positiveIds.has(p.id)).map(p => p.category));
+    const positiveCategories = selectedCreationFoundations(expansion, selectedDefinitions);
     const missingFree = FREE_CREATION_PRIMITIVES.filter(name => !positiveCategories.has(name === "Touch Range" ? "RANGE" : "INTENSITY_DICE"));
-    const freeCandidates = missingFree.length ? await db.select({ id: primitives.id, name: primitives.name, category: primitives.category, buCost: primitives.buCost, mirrorBuCredit: primitives.mirrorBuCredit, isPublic: primitives.isPublic, userId: primitives.userId, sourceOrigin: primitives.sourceOrigin }).from(primitives).where(and(inArray(primitives.name, [...missingFree]), eq(primitives.buCost, 0), eq(primitives.isPublic, true))) : [];
+    const freeCandidates = missingFree.length ? await db.select({ ...startingFields, sourceOrigin: primitives.sourceOrigin }).from(primitives).where(and(inArray(primitives.name, [...missingFree]), eq(primitives.buCost, 0), eq(primitives.isPublic, true))) : [];
     const freeRows = missingFree.flatMap(name => {
       const canonicalId = name === "Touch Range" ? 32 : 19;
       const category = name === "Touch Range" ? "RANGE" : "INTENSITY_DICE";
-      const candidates = freeCandidates.filter(p => p.name === name && p.category === category && p.buCost === 0 && p.isPublic);
+      const candidates = freeCandidates.filter(p => p.name === name && p.category === category && p.buCost === 0 && p.isPublic &&
+        (category !== "INTENSITY_DICE" || creationDie(p) === "d4"));
       // Public forks may share names; prefer the stable SRD definition instead
       // of granting arbitrary community content or failing on a duplicate.
       const canonical = candidates.find(p => p.id === canonicalId) ?? candidates.find(p => p.sourceOrigin === "SRD" || p.userId === null);

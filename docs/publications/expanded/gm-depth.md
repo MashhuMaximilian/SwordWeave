@@ -8,7 +8,7 @@ This chapter slows one encounter down so you can see the decisions behind the sp
 
 ### Carry only the records this scene will use
 
-Mira, Torren and Ilex are the three starting characters in the player workshops. Each has a progression budget of 25 BU and 24 positive BU acquired, with no mirror credit. Party BU is therefore 75, not 72. For this example, their ordinary equipment has no extraordinary acquisition costs: Party Item BU is 0. An item with an added rule would change that column, even if nobody used it during the encounter.
+Mira, Torren and Ilex are the three starting characters in the player workshops. Each has a progression budget of 25 BU and 24 positive BU acquired, with no mirror credit. Party BU is therefore 75, not 72. For this example, their ordinary equipment has no extraordinary acquisition costs: Party Item BU and total External BU are both 0. An item with an added rule would change that column, even if nobody used it during the encounter.
 
 | Participant | Current / maximum Vitality | DC | Relevant combined checks | Movement and response |
 | --- | --- | ---: | --- | --- |
@@ -18,9 +18,9 @@ Mira, Torren and Ilex are the three starting characters in the player workshops.
 | Watcher A | 13/13 | 8 | Physical practices +2; Mental practices +0; Magical practices +3 | Small walking 25 ft; ordinary swim/climb 13 ft; one ordinary independent Reaction Slot |
 | Watcher B | 13/13 | 8 | Same definition as A; separate state | Same definition as A; separate state |
 
-The Watchers each use a chosen base budget of 25, with 20 acquired and 5 remaining. Their ingredients are Verb II, Water I, Near and d8. Water Impact is a single-target projected attack +3 against DC, dealing 1d8 Magical Water on a hit under the example's normal expression. Turn the Current redirects existing located water within 30 ft. Their unused budget adds no invisible sense, new action, healing or water creation.
+The Watchers each use a chosen base budget of 25, with 20 acquired and 5 remaining. Their ingredients are Verb II, Water I, Near and d8. Water Impact is a single-target projected attack +3 against DC, dealing 2d8 Magical Water on a hit at PB +2. Turn the Current redirects existing located water within 30 ft. Their unused budget adds no invisible sense, new action, healing or water creation.
 
-The enemy appraisal is 50 creature BU plus 0 Item BU. Enemy minus party is −25 and the ratio is 50/75, approximately 0.67. There are two enemies and three party members. Each enemy holds half the enemy creature budget. These are facts about the roster. They do not say the crossing is safe, that the Watchers must lose, or that a flooded route cannot cause a severe consequence.
+The enemy appraisal is 50 base BU plus 0 External BU. Enemy minus party is −25 and the ratio is 50/75, approximately 0.67. There are two enemies and three party members. Each enemy holds half the enemy creature budget. These are facts about the roster. They do not say the crossing is safe, that the Watchers must lose, or that a flooded route cannot cause a severe consequence.
 
 ### Establish space before introducing timing
 
@@ -66,7 +66,7 @@ These complexity choices belong to the described dependencies. A different appro
 
 Mira rolls 13 and adds her combined Magical bonus +6 for 19. Watcher B rolls 11 and adds its combined Magical bonus +3 for 14. Mira wins the actual control contest. Describe a narrow lane turning toward the safe bank while the guardian's contrary flow curls around it. Her success establishes that lane under the agreed maintenance restriction. It does not damage the guardian or acquire another Water primitive.
 
-Watcher A attacks Torren through the clear path. Its d20 result is 14; 14 + 3 = 17 against Torren's DC 12. The attack hits. Its d8 result is 5. Torren has no applicable Water resistance in the example record, so he loses 5 Vitality, going from 12 to 7. His ordinary coat does not secretly supply armor. He has not also failed a saving throw: this expression uses an attack, not both procedures by default.
+Watcher A attacks Torren through the clear path. Its d20 result is 14; 14 + 3 = 17 against Torren's DC 12. The attack hits. At PB +2 the Watcher rolls 2d8. The dice show 2 and 3, for 5 damage. Torren has no applicable Water resistance in the example record, so he loses 5 Vitality, going from 12 to 7. His ordinary coat does not secretly supply armor. He has not also failed a saving throw: this expression uses an attack, not both procedures by default.
 
 Torren could propose a valid response if his actual position and permissions support one. Spending a slot alone would not make the attack miss, halve its damage or provide a distant counterattack. His player chooses to continue the repair and preserve the slot. A reaction is an opportunity for an eligible action, not a mandatory defense calculation on every hit.
 
@@ -194,13 +194,25 @@ If two support creatures maintain two separately accepted capabilities, their re
 
 ### Review burst before the first damaging expression
 
-Burst matters when an actor concentrates an unusually strong expression in one moment. Identify who can be affected, actual dice type and count, defense scope, timing and Cost. A d10 output permission does not automatically supply ten d10 or a second Main Intent. A high chosen creature budget does not decide how many dice the normal expression contains.
+Check who can be affected, the actual die type, current PB, number of attacks, extra effects, defenses, timing and Cost. Multiplying attacks concentrates a lot of damage into one intent. The default hit uses full PB dice even in a sequence. Agree the sequence as a whole before the count roll or the first check.
 
-The Bellhouse Custodian's normal Hammer Sweep is one target, attack +7, 1d10 Magical Metal on a hit. Structure II can support a reviewed multiple-recipient arrangement, but that is a different declared expression. Locate the recipients, describe the line and path, review the output and consequences, and choose the actual resolution before committing. Do not announce the normal single-target line, then apply it to everyone after a favorable roll.
+The Bellhouse Custodian's normal Hammer Sweep is one target, attack +7, 4d10 Magical Metal at PB +4 on a hit. Structure II can support a reviewed multiple-recipient arrangement, but that is a different declared expression. Locate the recipients, describe the line and path, review the output and consequences, and choose the actual resolution before committing. Do not announce the normal single-target line, then apply it to everyone after a favorable roll.
 
 Warn the party through observable preparation: hammer arms rising together, marked metal turning toward a route, the Custodian leaving its lift task. These tells do not necessarily reveal an exact damage number. They reveal that a choice is arriving. Players can take cover, move, interfere, secure the objective or accept the danger for a reason.
 
 Avoid adding burst merely to compensate for a solo being outnumbered. A powerful opening that removes a new player before they understand the scene can reduce decisions sharply. Review with the actual party record. An objective threat, an explicit extra response or a position that can change may produce more useful play than an unexplained damage increase.
+
+### Rehearse a sequence before it hits the table
+
+:::figure sequence
+
+An independent river guardian has PB +4, d6 and d8 count options and a designated d8 attack. First give it Multiattack. Resolve two checks. If only one hits, roll 4d8 for that hit. A proposal to increase damage to 6d8 can be appraised. Two remains the attack count.
+
+Now try Scaling Multiattack instead. Declare the d8 count die and a visible target within reach. Agree the stakes for as many as eight checks. The count die shows 6. Four checks hit, dealing 4d8 each for 16d8 across those hits. All six hitting would give 24d8. Resolve defenses and triggered effects at their actual scope. An effect limited to the first hit happens at most once.
+
+**Offer a choice before the roll.** A six-hit sequence directed at one isolated rescuer could decide the whole scene. The guardian might instead use the d6 count die, divide attacks among legal targets or accept an exposed position until the next Council. The choice to roll 2d8 for count, or deal 6d8 per hit, needs a fresh appraisal. Neither a large number nor an exciting roll dictates a fixed consequence. Keep outcome-dependent terms explicit.
+
+**After the scene.** Look for repeated attacks against one person, overlapping action grants, many independent actors and time spent resolving an already settled objective. Five rounds can help you discuss pacing. Never require five rounds of cleanup once the question has been answered.
 
 ### Keep area effects connected to target information
 
@@ -403,7 +415,7 @@ Ask what the drawback means when it is inconvenient. If a rule revokes flight fr
 
 ### Keep an item proposal in its actual ledger
 
-A fixed-hook brace can have Item BU 4 for its conditional +2 Prowess contribution. A creature carrying it still uses its chosen base creature budget for encounter appraisal. Equipping it makes its qualified contribution available and consumes its stated slots. Carrying it while unequipped still contributes its Load but not the equipped conditional bonus.
+A fixed-hook brace can have Item BU 4 for its conditional +2 Prowess contribution. A creature carrying it still uses its chosen base creature budget for encounter appraisal. Include the brace once in Item BU within External BU. Equipping it makes its qualified contribution available and consumes its stated slots. Carrying it while unequipped still contributes its Load but not the equipped conditional bonus.
 
 For two Sluice Wardens, the chosen creature total is 2 × 100 = 200. The two braces add 2 × 4 = 8 Item BU. Combined enemy is 208. Their acquired creature total is 2 × 52 = 104, which describes their builds rather than replacing the appraisal's chosen 200. Do not put the equipment into 208 creature BU and then add it again for a fabricated 216 total.
 

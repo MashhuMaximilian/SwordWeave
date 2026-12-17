@@ -1,0 +1,49 @@
+.sw-bestiary-editor, .sw-bestiary-operation, .sw-bestiary-identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.sw-bestiary-identity, .sw-bestiary-operation > summary, .sw-bestiary-editor summary {
+  margin: 0;
+  color: var(--monster-accent, var(--sw-text-gold, currentColor));
+  font-weight: 600;
+}
+.sw-bestiary-editor summary, .sw-bestiary-operation > summary {
+  cursor: pointer;
+  padding: .65rem 0;
+}
+.sw-bestiary-editor details, .sw-bestiary-operation {
+  border-top: 1px solid var(--border);
+}
+.sw-creature-preview > .sw-bestiary-operation,
+.sw-creature-preview > .sw-bestiary-identity { padding-inline: 1rem; }
+.sw-creature-preview > .sw-bestiary-identity { padding-top: .75rem; }
+.sw-bestiary-editor a { text-decoration: underline; }
+.sw-bestiary-fields {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.sw-bestiary-notes { display: grid; gap: .8rem; min-width: 0; padding-block: .25rem .75rem; }
+.sw-bestiary-notes > *, .sw-bestiary-fields > * { min-width: 0; margin: 0; }
+.sw-bestiary-roles { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+.sw-bestiary-roles legend { font-weight: 600; }
+.sw-bestiary-roles label { display: flex; align-items: center; gap: .45rem; min-height: 44px; cursor: pointer; white-space: nowrap; }
+body[data-ui="v12"] .monster-authoring .sw-bestiary-roles input[type="checkbox"] {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  min-width: 1.2rem;
+  min-height: 1.2rem;
+  padding: 0;
+  accent-color: var(--sw-text-gold);
+}
+body[data-ui="v12"] .monster-authoring .sw-bestiary-editor .monster-field { margin-top: 0; }
+.sw-bestiary-filter { display: grid; min-width: 0; gap: .35rem; font-size: .85rem; }
+.sw-bestiary-filter select { min-width: 0; width: 100%; }
+.sw-bestiary-filters { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); margin-block: .6rem; }
+.v12-browse-controls > .sw-bestiary-filters { flex: 1 1 28rem; max-width: 46rem; margin-block: 0; }
+.v12-browse-controls > .sw-bestiary-filters + .v12-origin-tabs { align-self: end; min-height: 2.6rem; }
+.v12-browse-controls .sw-bestiary-filter select { min-height: 2.6rem; }
+.v12-browse-controls .sw-bestiary-filter select,
+.sw-companion-picker-filters label select { padding: .5rem .75rem; }

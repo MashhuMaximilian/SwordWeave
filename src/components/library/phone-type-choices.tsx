@@ -2,7 +2,7 @@
 import { EntityTypeIcon } from "@/components/icons/entity-type-icon";
 
 export const PHONE_RECORD_TYPES = [
-  {value:"MONSTER",label:"Monsters & NPCs"},{value:"CHARACTER",label:"Characters"},{value:"ENCOUNTER",label:"Encounters"},
+  {value:"MONSTER",label:"Bestiary"},{value:"CHARACTER",label:"Characters"},{value:"ENCOUNTER",label:"Encounters"},
   {value:"ALL",label:"All"},{value:"PRIMITIVE",label:"Primitives"},{value:"EFFECT",label:"Effects"},
   {value:"CAPABILITY",label:"Capabilities"},{value:"LINEAGE_TEMPLATE",label:"Lineages"},
   {value:"UPBRINGING_TEMPLATE",label:"Upbringings"},{value:"MANIFEST_TEMPLATE",label:"Manifests"},{value:"ITEM",label:"Items"},{value:"BUILD_TEMPLATE",label:"Builds"},

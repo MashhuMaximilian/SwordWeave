@@ -28,6 +28,9 @@ import { canResolveCharacter } from "@/lib/character/can-resolve-character";
 import { readDraftSheet } from "@/lib/character/workspace/draft-sheet";
 import { readWorkspace } from "@/lib/character/workspace/read";
 import { partyMechanics } from "./party-mechanics";
+import { attachedParticipants } from "./attached";
+import { pinKey, uniqueParticipants, type BudgetRole } from "./budget";
+import { bestiarySummary, isIndependentActor } from "@/lib/monsters/profile";
 import { validateRunReferences, validateRunLimits } from "./run-state";
 import { monsterArtwork } from "@/lib/monsters/art";
 import { directVisibilityCondition, audienceIncludes, sharePreparation } from "./access";
@@ -45,6 +48,13 @@ export class EncounterError extends Error {
   }
 }
 export const listEncounters = (owner: string) => listEncounterDirectory(owner, {ownOnly:true, limit:100});
+// Modern templates pin components rather than resolved slots. Keep their verified
+// per-copy equipment subtotal private to the directory query. Never accept it
+// from an editor or carry it into a run, which resolves its own pinned copies.
+type StoredPreparation = Omit<EncounterDefinition, "entries"> & { pinnedItemBu?: Record<string, number> };
+function authoredPreparation({ pinnedItemBu: _, ...authored }: StoredPreparation) {
+  return authored;
+}
 async function owned(owner: string, id: string, lock = false) {
   const q = db
     .select()
@@ -86,6 +96,9 @@ export async function pinSummary(owner: string | null, templateId: string, versi
       imageUrl: monsterArtwork(definition),
       budget: definition.budget,
       itemBu: sheet.itemBu,
+      classification: bestiarySummary(definition.profile),
+      budgetRole: definition.profile?.nature === "VEHICLE" ? "vehicle" : "primary",
+      independent: isIndependentActor(definition.profile),
       maximum: sheet.maximum,
       ...definition.catalogue,
     } satisfies CreatureSummary,
@@ -116,8 +129,9 @@ export async function getEncounter(owner: string | null, id: string) {
       });
     }
   }
+  const preparation = authoredPreparation(row.definition);
   const definition: EncounterDefinition = {
-    ...(isOwner ? row.definition : sharePreparation(row.definition)),
+    ...(isOwner ? preparation : sharePreparation(preparation)),
     visibility: row.visibility,
     entries: entries.map((e) => ({
       templateId: e.templateId,
@@ -154,6 +168,7 @@ export async function saveEncounter(
   revision?: number,
 ) {
   const definition = encounterDefinitionSchema.parse(raw);
+  if (definition.participants) definition.participants = uniqueParticipants(definition.participants);
   return withDatabaseTransaction(async () => {
     const prior = id ? await owned(owner, id, true) : null;
     if (prior && prior.revision !== revision)
@@ -188,8 +203,25 @@ export async function saveEncounter(
         throw new EncounterError(
           "Party character is no longer shared with you.",
         );
+      const links = definition.participants?.filter(row => row.characterId === cid);
+      if (links?.length) {
+        if (access.permission !== "OWNER")
+          throw new EncounterError("Only a character’s owner can use linked play copies.");
+        const { participants } = await attachedParticipants(owner, cid, access.character, links.map(row => row.id));
+        for (const row of links) {
+          const actual = participants.find(copy => copy.id === row.id);
+          if (!actual || actual.budget !== row.budget || actual.itemBu !== row.itemBu ||
+            actual.independent !== row.independent)
+            throw new EncounterError("A linked participant changed or is unavailable. Refresh the party and review its participants.");
+          row.name = actual.name;
+        }
+      }
     }
-    const { entries: _, ...compact } = definition;
+    const { entries: _, ...authored } = definition;
+    const compact: StoredPreparation = authored;
+    const composed = pins.filter(p => (p.pin.definition as PinnedDefinition).componentPins?.length);
+    if (composed.length)
+      compact.pinnedItemBu = Object.fromEntries(composed.map(p => [p.pin.id, p.summary.itemBu]));
     const [row] = prior
       ? await db
           .update(encounters)
@@ -281,7 +313,12 @@ export async function startEncounter(
         encounterId: id,
         name: row.name,
         startOpId: opId,
-        party: row.ownerId === owner ? row.definition : sharePreparation(row.definition),
+        party: {
+          ...sharePreparation(authoredPreparation(row.definition)),
+          ...(row.ownerId === owner ? {
+            characterIds: row.definition.characterIds, budgetSource: row.definition.budgetSource,
+          } : {}),
+        },
       })
       .returning();
     if (!run) throw new EncounterError("Could not start encounter.");
@@ -397,12 +434,19 @@ export async function getRun(owner: string, id: string, sessionOnly = false, rev
         copy.currentVitality,
       );
       const { sheet, occurrences, context } = resolved;
+      const assignment = copy.templateId ? run.party.oppositionRoles?.[pinKey({
+        templateId: copy.templateId, version: copy.templateVersion,
+      })] : undefined;
+      const budgetRole: BudgetRole = assignment ?? (bundle.definition.profile?.nature === "VEHICLE" ? "vehicle" : "primary");
       summaries.push({
         ...member,
         currentVitality: sheet.currentVitality,
         maximum: sheet.maximum,
         budget: bundle.definition.budget,
         itemBu: sheet.itemBu,
+        classification: bestiarySummary(bundle.definition.profile),
+        independent: isIndependentActor(bundle.definition.profile),
+        budgetRole,
         tactics: bundle.definition.catalogue?.tactics,
         role: bundle.definition.catalogue?.role,
         artwork: monsterArtwork(bundle.definition),
@@ -502,20 +546,22 @@ async function characterIsShared(owner: string, id: string) {
   );
   return result.rows.length > 0;
 }
-async function partyCharacterSummary(owner: string, id: string) {
+async function partyCharacterSummary(owner: string, id: string, withCopies = false) {
   try {
     const access = await canResolveCharacter(owner, id);
     if (access.permission !== "OWNER" && !(await characterIsShared(owner, id))) return { id, unavailable: true as const };
     const graph = await readWorkspace(id);
     const sheet = await readDraftSheet(id, graph);
-    return { id, name: access.character.name, partyBu: sheet.buBalance.progressionPool,
-      partyItemBu: sheet.buBalance.itemBuSpent, ...partyMechanics(graph) };
+    const attached = withCopies && access.permission === "OWNER"
+      ? await attachedParticipants(owner, id, access.character) : undefined;
+    return { id, name: access.character.name, partyBu: sheet.buBalance.progressionPool, attached,
+      partyItemBu: sheet.buBalance.itemBuSpent, ...partyMechanics(graph, sheet.proficiencyBonus) };
   } catch { return { id, unavailable: true as const }; }
 }
 export async function partyCharacters(owner: string, ids?: string[], offset = 0, search = "") {
   if (ids) {
     const result = [];
-    for (const id of ids) result.push(await partyCharacterSummary(owner, id));
+    for (const id of ids) result.push(await partyCharacterSummary(owner, id, true));
     return result;
   }
   const rows = await db

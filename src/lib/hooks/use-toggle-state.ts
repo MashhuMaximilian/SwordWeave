@@ -1,5 +1,6 @@
 "use client";
-import { playFieldStorageKey, playFieldStoragePrefix } from "@/lib/play-state/client-sync";
+import { attackToggles } from "@/lib/character/attack-source";
+import { getEffectivePlayState, playFieldStorageKey, playFieldStoragePrefix } from "@/lib/play-state/client-sync";
 
 /**
  * use-toggle-state.ts — Phase 8.L round 38 (Mashu 2026-08-13)
@@ -112,6 +113,7 @@ export interface ToggleState {
 }
 
 export interface UseToggleStateResult extends ToggleState {
+  activeItemCapabilities: ReadonlySet<string> | undefined;
   /** Manual refresh — also called automatically on storage events. */
   refresh: () => void;
 }
@@ -155,7 +157,10 @@ export function useToggleState(characterId: string | null): UseToggleStateResult
   const snapshot = useCallback(() => toggleStore.getSnapshot(id), [id]);
   const refresh = useCallback(() => toggleStore.refresh(id), [id]);
   const state = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
-  return { ...(session.ready && session.status !== "legacy" ? state : emptyToggleSnapshot), refresh };
+  const usable = session.ready && session.status !== "legacy";
+  const activeItemCapabilities = readOnly ? undefined :
+    attackToggles(usable && id ? getEffectivePlayState("CHARACTER", id).overrides : {}).activeItems;
+  return { ...(usable ? state : emptyToggleSnapshot), activeItemCapabilities, refresh };
 }
 
 /**

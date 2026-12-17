@@ -8,10 +8,57 @@ vi.mock("../visibility",()=>({readableMonsterComponents:async(keys:EntityKey[])=
 vi.mock("@/db/client",()=>({db:{select:()=>({from:()=>({where:async()=>[]})})}}));
 import { resolveMonsterComposition,type MonsterComponentPin } from "../composition";
 import { monsterDefinitionSchema } from "../model";
+import { resolveMonster } from "../resolve";
 const definition=(references:unknown[])=>monsterDefinitionSchema.parse({name:"Sentinel",budget:100,attributes:{physical:6,mental:0,magical:0},references});
 const primitive=(id:number,value:number):LoadedNode=>({row:{id,name:`P${id}`,category:"METRIC",buCost:4,isPublic:true,hardModifiers:[{kind:"modify",target:"max_vitality",operation:"add",value}]},links:[],versions:[]});
 beforeEach(()=>{fixtures.nodes.clear();fixtures.denied.clear();load.mockClear();});
 describe("monster version-aware composition",()=>{
+ it("preserves unpublished attack permissions across a saved copy without leaking private row metadata", async () => {
+  const die = { id: 1, name: "Standard Die Block", category: "INTENSITY_DICE", buCost: 2,
+   mechanicalRule: { family: "DICE", bindings: { dice: "1d6" } },
+   mechanicalOutputText: "Unlock [1d6] damage or healing output." };
+  const sequence = { id: 2, name: "Multiattack", category: "ACTION_ECONOMY", buCost: 12,
+   mechanicalOutputText: "Make two attacks with the designated attack as one Main Intent. Roll each attack separately. You can scale their damage." };
+  for (const row of [die, sequence]) fixtures.nodes.set(`primitive:${row.id}`, {
+   row: { ...row, userId: "private-author", unrelated: "do not copy" }, versions: [], links: [],
+  });
+  const d = definition([{kind:"PRIMITIVE",id:"1"}, {kind:"PRIMITIVE",id:"2"}]);
+  let pins: MonsterComponentPin[] = [];
+  const slots = await resolveMonsterComposition(d, "owner", value => {pins = value;});
+  const expected = resolveMonster(d, slots).attacks;
+  expect(expected.dice.map(die => die.die)).toEqual(["d6"]);
+  expect(expected.fixed).toHaveLength(1);
+  const saved = JSON.stringify(pins);
+  expect(saved).not.toMatch(/private-author|do not copy/);
+  // Both sources changed and were unshared after the copy was created.
+  for (const id of [1,2]) {
+   fixtures.nodes.set(`primitive:${id}`, primitive(id, 999));
+   fixtures.denied.add(`primitive:${id}`);
+  }
+  const copy = {...d, componentPins: JSON.parse(saved) as MonsterComponentPin[]};
+  await expect(resolveMonsterComposition(copy, null)).rejects.toThrow("unavailable");
+  const restored = await resolveMonsterComposition(copy, "owner", undefined, {trustedPinnedComposition:true});
+  expect(resolveMonster(d, restored).attacks).toEqual(expected);
+ });
+ it("uses the historical die, never the latest die or a grant quoted only in prose", async () => {
+  const die = { id: 1, name: "Output", category: "INTENSITY_DICE", buCost: 2 };
+  const old = { ...die, mechanicalOutputText: "Unlock [1d6] damage or healing output." };
+  const current = { ...die, mechanicalOutputText: "Unlock [1d8] damage or healing output." };
+  fixtures.nodes.set("primitive:1", {row: current, links: [], versions: [
+    {id:"old",number:1,latest:false,deltaKind:"FULL",snapshot:old},
+    {id:"new",number:2,latest:true,deltaKind:"FULL",snapshot:current},
+  ]});
+  const d = definition([{kind:"PRIMITIVE",id:"1",versionId:"old"}]);
+  const historical = resolveMonster(d, await resolveMonsterComposition(d)).attacks;
+  expect(historical.dice.map(die => die.die)).toEqual(["d6"]);
+  const legacy = {...definition([{kind:"PRIMITIVE",id:"1"}]), componentPins: [
+   {kind:"primitive" as const, id:"1", key:"primitive:1:unpublished", name:"Output", versionId:null, links:[],
+    fallback:{...die, narrativeRule:old.mechanicalOutputText}},
+  ]};
+  const slots = await resolveMonsterComposition(legacy, "owner", undefined, {trustedPinnedComposition:true});
+  expect(slots[0]?.mechanicalDescription).toBe(old.mechanicalOutputText);
+  expect(resolveMonster(legacy, slots).attacks).toMatchObject({dice:[],review:["Output · Direct"]});
+ });
  it("reads canonical slots from historical containers and exact child pins",async()=>{
   fixtures.nodes.set("primitive:1",{...primitive(1,999),versions:[{id:"new",number:2,latest:true,deltaKind:"FULL",snapshot:{name:"Latest",buCost:4,hardModifiers:[]}},{id:"old",number:1,latest:false,deltaKind:"FULL",snapshot:{name:"Historical",category:"METRIC",buCost:3,hardModifiers:[{kind:"modify",target:"max_vitality",operation:"add",value:2}]}}]});
   fixtures.nodes.set("capability:c",{row:{id:"c",name:"C",isPublic:true},links:[],versions:[{id:"c2",number:2,latest:true,deltaKind:"FULL",snapshot:{name:"new"}},{id:"c1",number:1,latest:false,deltaKind:"FULL",snapshot:{name:"old",primitiveSlots:[{primitiveId:1}],dependencyPins:[{kind:"primitive",id:1,versionId:"old",data:{primitiveId:1,versionId:"old",quantity:2}}]}}]});

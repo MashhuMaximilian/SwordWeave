@@ -1,126 +1,128 @@
 {
   "current": {
     "version": "v0.1-alpha",
-    "updated": "2026-10-27",
-    "revision": 3,
+    "updated": "2026-12-16",
+    "revision": 4,
+    "folioEdition": "2026-12-17",
     "defaultEdition": "gold_teal",
-    "sourceGeneratorCommit": "c89b051e4bf765ea658f7a5ea9cb31c7b238d402",
     "printable": true,
     "fillable": false,
     "physicalProof": "pending",
+    "sourceGeneratorCommit": "uncommitted",
     "files": [
       {
         "id": "aegis-blank-portrait-normal",
         "label": "Portrait - Normal",
         "group": "blank-front",
         "pages": 1,
-        "bytes": 2211144,
-        "sha256": "ed895758ef542422a2de16e39e174c23d7642cfdd6462cdbf51eec4f53ba8458",
-        "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-blank-portrait-normal.pdf",
+        "bytes": 2219752,
+        "sha256": "95d081dc6481acd0e0b4f0fafdca50db7cc1660fc49feaaec17b5404faa4f962",
+        "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-portrait-normal.pdf",
         "edition": "aegis_portrait_normal",
-        "description": "One A4 front with a spacious ingredient record."
+        "description": "Five spacious rule cards beside your owned access, with space for conditions and resources."
       },
       {
         "id": "aegis-blank-portrait-dense",
         "label": "Portrait - Dense",
         "group": "blank-front",
         "pages": 1,
-        "bytes": 2210800,
-        "sha256": "040020287b9fd8609450adc927f27ab7ebd36055dad1ed6ed29fe93a00e260de",
-        "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-blank-portrait-dense.pdf",
+        "bytes": 2221071,
+        "sha256": "dfa4584a072a8a7fea63f1ed50ab7901daef7a247ad6c1eb0049c6b9d6973abf",
+        "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-portrait-dense.pdf",
         "edition": "aegis_portrait_dense",
-        "description": "One A4 front with two columns for owned ingredients."
+        "description": "Fourteen quick rules in two columns, plus owned access and session trackers."
       },
       {
         "id": "aegis-blank-landscape-normal",
         "label": "Landscape - Normal",
         "group": "blank-front",
         "pages": 1,
-        "bytes": 2210872,
-        "sha256": "4fc770118b9a1719d89bfc470875dc27019f1695d52dfc19b42a620ef8e936d6",
-        "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-blank-landscape-normal.pdf",
+        "bytes": 2221103,
+        "sha256": "3ad3d202e649d33d55b7106afab9662e5cc9a37d721fc3db34eae353df59e60c",
+        "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-landscape-normal.pdf",
         "edition": "aegis_landscape_normal",
-        "description": "One A4 sheet with a core panel and two primitive columns; fold through the protected 16 pt centre clearance."
+        "description": "Fold between the character panel and twelve rule cards in two columns."
       },
       {
         "id": "aegis-blank-landscape-dense",
         "label": "Landscape - Dense",
         "group": "blank-front",
         "pages": 1,
-        "bytes": 2210862,
-        "sha256": "cce922983c8ce40108b5fd1571923f75efe02c2ed781da2f3b9e62760b7fb8ac",
-        "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-blank-landscape-dense.pdf",
+        "bytes": 2221450,
+        "sha256": "20719d89b83969001f683c9d1dbd5d0692c1c030a0201031042a081aa2341dae",
+        "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-landscape-dense.pdf",
         "edition": "aegis_landscape_dense",
-        "description": "One A4 sheet with a core panel and two denser primitive columns; fold through the protected 16 pt centre clearance."
+        "description": "Fold between the character panel and sixteen quick rules in two compact columns."
       },
       {
         "id": "aegis-blank-supporting-portrait",
         "label": "Blank supporting pages - portrait",
         "group": "blank-support",
-        "pages": 6,
-        "bytes": 2232711,
-        "sha256": "4c24da55410ca9205df9350428c88841e8268828b9137b60b6c36e7b6656a0a2",
-        "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-blank-supporting-portrait.pdf",
+        "pages": 13,
+        "bytes": 2297398,
+        "sha256": "fae337243c3c17e17262753b4c91e1de1e23402b82e9b09b701c3e72cc0a2bb3",
+        "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-supporting-portrait.pdf",
         "edition": "aegis_supporting_portrait",
-        "description": "Six repeatable A4 leaves: primitives, compositions/effects, equipment, identity, full rules and a workbench."
+        "description": "Print single pages for a binder. Page 6 tracks one companion or vehicle. Page 8 separates character and External BU."
       },
       {
         "id": "aegis-blank-supporting-landscape",
         "label": "Blank supporting pages - landscape",
         "group": "blank-support",
-        "pages": 3,
-        "bytes": 2218247,
-        "sha256": "dd56cb44cb47959d3c84444ab9c025fa3e5e4e9342e30d7c9ef74607a8da035f",
-        "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-blank-supporting-landscape.pdf",
+        "pages": 13,
+        "bytes": 2293408,
+        "sha256": "b4489e7168a4a240ca46f9744068ca112efd855a55e00792f0798e3453fe4a7e",
+        "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-blank-supporting-landscape.pdf",
         "edition": "aegis_supporting_landscape",
-        "description": "Three foldable A4 sheets containing six matching supporting panels. Print only the pages you need."
+        "description": "Two facing panels per sheet. Print page 7 for resources, or page 11 for consequences and recovery."
       },
       {
         "id": "aegis-example-tarn",
         "label": "Tarn Emberpost - level 1 example",
         "group": "example",
-        "pages": 5,
-        "bytes": 2648506,
-        "sha256": "4e23b7789ce19937e7be91bb1668d7786a6e24ed078abdd2954825eb228c80ad",
-        "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-example-tarn.pdf",
+        "pages": 7,
+        "bytes": 2712497,
+        "sha256": "9476eef19d617449e34afc2f55fc2efd0460ab478af54c16f55bcf7274d42c04",
+        "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-example-tarn.pdf",
         "edition": "aegis_example_tarn",
-        "description": "A level-one public example in the normal portrait format, including full rules, equipment and identity."
+        "description": "Level 1 in portrait. Follow Tarn’s Tier I action from the guide to its full rule and the blade that supplies the die."
       },
       {
         "id": "aegis-example-orren",
         "label": "Orren Vaultwright - level 16 example",
         "group": "example",
         "pages": 9,
-        "bytes": 2895890,
-        "sha256": "3c02e208ee1ae976833223903b4ed841d1d1495af80952d3cde8329562e091d9",
-        "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-example-orren.pdf",
+        "bytes": 2966782,
+        "sha256": "1e181eae70ce9e7d307e2ab1ec5c4b0c5f0efc66003edcf8c0163c5e1926aa79",
+        "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-example-orren.pdf",
         "edition": "aegis_example_orren",
-        "description": "A level-sixteen public example in the dense landscape format, including its full continuation records."
+        "description": "Level 16 in dense landscape. Trace Orren’s purchased tiers, item rules, conditional bonuses and totals."
       }
     ],
     "pack": {
       "filename": "swordweave-aegis-character-sheets-v0.1-alpha.zip",
-      "bytes": 15138516,
-      "sha256": "a900e5c26cf3d3cbf444f56fc41ad44becc23a9c38575c0085ff092ab17fe3bb",
-      "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/swordweave-aegis-character-sheets-v0.1-alpha.zip",
+      "bytes": 15354195,
+      "sha256": "88f68dc00abea5a43be3e304e59a8c28d22807f5cee982f7e11aff4bd7ce3578",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/swordweave-aegis-character-sheets-v0.1-alpha.zip",
       "color": true,
-      "pages": 27
+      "pages": 46
     },
     "monochromePack": {
       "filename": "swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
-      "bytes": 12083349,
-      "sha256": "4a8422e3cfe8ed519475c54a13904e1ae619051e44a45afb4e6adaf5368a9b0d",
-      "href": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
+      "bytes": 12295785,
+      "sha256": "d9f68f53dcf280fe4b931c8c30d3875794082f412e17757e0eb9891241bbb10c",
+      "href": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
       "color": false,
-      "pages": 27
+      "pages": 46
     },
-    "preview": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/aegis-four-formats.webp",
-    "readme": "/character-sheets/aegis-v0.1-alpha-2026-10-27-r3/READ-ME.txt"
+    "preview": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/aegis-four-formats.webp",
+    "readme": "/character-sheets/aegis-v0.1-alpha-2026-12-16-r4/READ-ME.txt"
   },
   "color": {
     "release": "v0.1-alpha",
-    "updated": "2026-10-27",
-    "sourceGeneratorCommit": "c89b051e4bf765ea658f7a5ea9cb31c7b238d402",
+    "updated": "2026-12-16",
+    "folioEdition": "2026-12-17",
+    "sourceGeneratorCommit": "uncommitted",
     "style": "Aegis",
     "color": true,
     "edition": "Gold / teal color",
@@ -134,9 +136,17 @@
         "group": "blank-front",
         "filename": "aegis-blank-portrait-normal.pdf",
         "pages": 1,
-        "bytes": 2211144,
-        "sha256": "ed895758ef542422a2de16e39e174c23d7642cfdd6462cdbf51eec4f53ba8458",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/color/aegis-blank-portrait-normal.json"
+        "bytes": 2219752,
+        "sha256": "95d081dc6481acd0e0b4f0fafdca50db7cc1660fc49feaaec17b5404faa4f962",
+        "modules": [
+          "front"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front"
+          }
+        ]
       },
       {
         "id": "aegis-blank-portrait-dense",
@@ -144,19 +154,17 @@
         "group": "blank-front",
         "filename": "aegis-blank-portrait-dense.pdf",
         "pages": 1,
-        "bytes": 2210800,
-        "sha256": "040020287b9fd8609450adc927f27ab7ebd36055dad1ed6ed29fe93a00e260de",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/color/aegis-blank-portrait-dense.json"
-      },
-      {
-        "id": "aegis-blank-supporting-portrait",
-        "label": "Blank supporting pages - portrait",
-        "group": "blank-support",
-        "filename": "aegis-blank-supporting-portrait.pdf",
-        "pages": 6,
-        "bytes": 2232711,
-        "sha256": "4c24da55410ca9205df9350428c88841e8268828b9137b60b6c36e7b6656a0a2",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/color/aegis-blank-supporting-portrait.json"
+        "bytes": 2221071,
+        "sha256": "dfa4584a072a8a7fea63f1ed50ab7901daef7a247ad6c1eb0049c6b9d6973abf",
+        "modules": [
+          "front"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front"
+          }
+        ]
       },
       {
         "id": "aegis-blank-landscape-normal",
@@ -164,9 +172,21 @@
         "group": "blank-front",
         "filename": "aegis-blank-landscape-normal.pdf",
         "pages": 1,
-        "bytes": 2210872,
-        "sha256": "4fc770118b9a1719d89bfc470875dc27019f1695d52dfc19b42a620ef8e936d6",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/color/aegis-blank-landscape-normal.json"
+        "bytes": 2221103,
+        "sha256": "3ad3d202e649d33d55b7106afab9662e5cc9a37d721fc3db34eae353df59e60c",
+        "modules": [
+          "front"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front / core"
+          },
+          {
+            "page": 1,
+            "section": "front / primitives"
+          }
+        ]
       },
       {
         "id": "aegis-blank-landscape-dense",
@@ -174,29 +194,225 @@
         "group": "blank-front",
         "filename": "aegis-blank-landscape-dense.pdf",
         "pages": 1,
-        "bytes": 2210862,
-        "sha256": "cce922983c8ce40108b5fd1571923f75efe02c2ed781da2f3b9e62760b7fb8ac",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/color/aegis-blank-landscape-dense.json"
+        "bytes": 2221450,
+        "sha256": "20719d89b83969001f683c9d1dbd5d0692c1c030a0201031042a081aa2341dae",
+        "modules": [
+          "front"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front / core"
+          },
+          {
+            "page": 1,
+            "section": "front / primitives"
+          }
+        ]
+      },
+      {
+        "id": "aegis-blank-supporting-portrait",
+        "label": "Blank supporting pages - portrait",
+        "group": "blank-support",
+        "filename": "aegis-blank-supporting-portrait.pdf",
+        "pages": 13,
+        "bytes": 2297398,
+        "sha256": "fae337243c3c17e17262753b4c91e1de1e23402b82e9b09b701c3e72cc0a2bb3",
+        "modules": [
+          "primitives",
+          "compositions",
+          "inventory",
+          "identity",
+          "totals",
+          "companions",
+          "vehicles",
+          "advancement",
+          "workbench",
+          "recovery",
+          "journal",
+          "cards"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "Primitive rules"
+          },
+          {
+            "page": 2,
+            "section": "Capabilities and effects"
+          },
+          {
+            "page": 3,
+            "section": "Inventory and item rules"
+          },
+          {
+            "page": 4,
+            "section": "Story and heritage"
+          },
+          {
+            "page": 5,
+            "section": "Totals and sources"
+          },
+          {
+            "page": 6,
+            "section": "Companion or vehicle"
+          },
+          {
+            "page": 7,
+            "section": "Resources and rulings"
+          },
+          {
+            "page": 8,
+            "section": "Advancement and gear"
+          },
+          {
+            "page": 9,
+            "section": "Build a new action"
+          },
+          {
+            "page": 10,
+            "section": "Working surface and acquisitions"
+          },
+          {
+            "page": 11,
+            "section": "What carries forward"
+          },
+          {
+            "page": 12,
+            "section": "Between scenes"
+          },
+          {
+            "page": 13,
+            "section": "Field cards"
+          }
+        ]
       },
       {
         "id": "aegis-blank-supporting-landscape",
         "label": "Blank supporting pages - landscape",
         "group": "blank-support",
         "filename": "aegis-blank-supporting-landscape.pdf",
-        "pages": 3,
-        "bytes": 2218247,
-        "sha256": "dd56cb44cb47959d3c84444ab9c025fa3e5e4e9342e30d7c9ef74607a8da035f",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/color/aegis-blank-supporting-landscape.json"
+        "pages": 13,
+        "bytes": 2293408,
+        "sha256": "b4489e7168a4a240ca46f9744068ca112efd855a55e00792f0798e3453fe4a7e",
+        "modules": [
+          "primitives",
+          "compositions",
+          "inventory",
+          "identity",
+          "totals",
+          "companions",
+          "vehicles",
+          "advancement",
+          "workbench",
+          "recovery",
+          "journal",
+          "cards"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "Primitive rules"
+          },
+          {
+            "page": 2,
+            "section": "Capabilities and effects"
+          },
+          {
+            "page": 3,
+            "section": "Inventory and item rules"
+          },
+          {
+            "page": 4,
+            "section": "Story and heritage"
+          },
+          {
+            "page": 5,
+            "section": "Totals and sources"
+          },
+          {
+            "page": 6,
+            "section": "Companion or vehicle"
+          },
+          {
+            "page": 7,
+            "section": "Resources and rulings"
+          },
+          {
+            "page": 8,
+            "section": "Advancement and gear"
+          },
+          {
+            "page": 9,
+            "section": "Build a new action"
+          },
+          {
+            "page": 10,
+            "section": "Working surface and acquisitions"
+          },
+          {
+            "page": 11,
+            "section": "What carries forward"
+          },
+          {
+            "page": 12,
+            "section": "Between scenes"
+          },
+          {
+            "page": 13,
+            "section": "Field cards"
+          }
+        ]
       },
       {
         "id": "aegis-example-tarn",
         "label": "Tarn Emberpost - level 1 example",
         "group": "example",
         "filename": "aegis-example-tarn.pdf",
-        "pages": 5,
-        "bytes": 2648506,
-        "sha256": "4e23b7789ce19937e7be91bb1668d7786a6e24ed078abdd2954825eb228c80ad",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/color/aegis-example-tarn.json"
+        "pages": 7,
+        "bytes": 2712497,
+        "sha256": "9476eef19d617449e34afc2f55fc2efd0460ab478af54c16f55bcf7274d42c04",
+        "modules": [
+          "front",
+          "guide",
+          "primitives",
+          "compositions",
+          "inventory",
+          "identity",
+          "totals",
+          "companions",
+          "vehicles"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front"
+          },
+          {
+            "page": 2,
+            "section": "guide"
+          },
+          {
+            "page": 3,
+            "section": "capabilities and effects"
+          },
+          {
+            "page": 4,
+            "section": "equipment"
+          },
+          {
+            "page": 5,
+            "section": "item rules"
+          },
+          {
+            "page": 6,
+            "section": "identity and notes"
+          },
+          {
+            "page": 7,
+            "section": "Totals and sources"
+          }
+        ]
       },
       {
         "id": "aegis-example-orren",
@@ -204,21 +420,122 @@
         "group": "example",
         "filename": "aegis-example-orren.pdf",
         "pages": 9,
-        "bytes": 2895890,
-        "sha256": "3c02e208ee1ae976833223903b4ed841d1d1495af80952d3cde8329562e091d9",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/color/aegis-example-orren.json"
+        "bytes": 2966782,
+        "sha256": "1e181eae70ce9e7d307e2ab1ec5c4b0c5f0efc66003edcf8c0163c5e1926aa79",
+        "modules": [
+          "front",
+          "guide",
+          "primitives",
+          "compositions",
+          "inventory",
+          "identity",
+          "totals",
+          "companions",
+          "vehicles"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front / core"
+          },
+          {
+            "page": 1,
+            "section": "front / primitives"
+          },
+          {
+            "page": 2,
+            "section": "guide"
+          },
+          {
+            "page": 3,
+            "section": "primitive continuation"
+          },
+          {
+            "page": 3,
+            "section": "capabilities and effects"
+          },
+          {
+            "page": 4,
+            "section": "capabilities and effects"
+          },
+          {
+            "page": 4,
+            "section": "equipment"
+          },
+          {
+            "page": 5,
+            "section": "item rules"
+          },
+          {
+            "page": 5,
+            "section": "item capabilities"
+          },
+          {
+            "page": 6,
+            "section": "full authored rules"
+          },
+          {
+            "page": 7,
+            "section": "full authored rules"
+          },
+          {
+            "page": 7,
+            "section": "identity and notes"
+          },
+          {
+            "page": 8,
+            "section": "identity and notes"
+          },
+          {
+            "page": 9,
+            "section": "Totals and sources"
+          }
+        ]
       }
     ],
     "zip": {
       "filename": "swordweave-aegis-character-sheets-v0.1-alpha.zip",
-      "bytes": 15138516,
-      "sha256": "a900e5c26cf3d3cbf444f56fc41ad44becc23a9c38575c0085ff092ab17fe3bb"
+      "bytes": 15354195,
+      "sha256": "88f68dc00abea5a43be3e304e59a8c28d22807f5cee982f7e11aff4bd7ce3578"
     },
     "renderer": {
-      "scripts/character_pdf/renderer.py": "f691b4c21912120b6e7cddb5d5c967036af619c8e3dfe03aacb8f8abf8e3fa5d",
-      "scripts/character_pdf/design.py": "f30df78a9aef103f3f3c6d010be2fddc516570d5c8f53ea07179024f9113779a",
+      "scripts/build-aegis-print-pack.py": "67612917880083f06087d55b1582a2701ec774f248fcff72364dfc173427967b",
+      "scripts/aegis_blank.py": "f26512a6c1ef4ce572e164c7c900c230298d0df57273cf1dd53f4a8e87ffafff",
+      "scripts/build-character-sheet-v6.py": "1e8843683fdf8104a71d3cf893a1533b7a5d9f95f3ddcb62b349899f65098ec3",
+      "scripts/build-character-sheet-v7.py": "e8ab224db4969021a1c8202deaf38afeeaaeac3255a064d79aeb4ae4bc78a891",
+      "scripts/build-character-sheet-v8.py": "aa7e6a49596563c59c0f4d3298f6da7442ba9581ad6a1af56be0a562c24bbd93",
+      "scripts/build-character-sheet-v9.py": "13debbfdcef856a29b859b021837f8a791eb6a05a479d25281b74d4981c9fe5d",
+      "scripts/build-character-sheet-v10.py": "d3857b22c3377320a96041cebe1832827f6d9acaaac8f3a5d553f23985448641",
+      "scripts/build-character-sheet-v11.py": "a02f5245f14c1e8847ffc19e27cbceea59f498b22113c0afffe7fcbec1516c2a",
+      "scripts/character_pdf/__init__.py": "51074e26309d9368e1acbf1cfc31c52dcced617354d0d82d60a391a0305f8fed",
+      "scripts/character_pdf/adaptive_columns.py": "55b1d7e6fc341d3417d6be7c8d5f236ab7fb876c7343598b705a818021096d43",
+      "scripts/character_pdf/column_fit.py": "f4f411eee51e6cc3b9cbf2ee653b1694b70a58dbc1212336e9486afaee6b9593",
+      "scripts/character_pdf/design.py": "7bba5d44d01883bc3a61cd4b42aca696c2758bbd39c5720acec491ccecb7a494",
+      "scripts/character_pdf/folio.py": "2189e8ebd034b76ed861f6c73fc2b34453bd95f6b37ee20f08794fd3ca97621c",
+      "scripts/character_pdf/folio_leaves.py": "a7ef25a5813eef41cb10334c345778fe3df2c255e0a931d8c6b6a1265eb5b6fb",
+      "scripts/character_pdf/markdown.py": "265c01cf7643b72970ed8cbc7edf28af77f2d7bebafd7f881db35a922524e53d",
+      "scripts/character_pdf/permissions.py": "2efb2718f8679941e9fff38cc74e887ff7d962719b59042abf62abda9ec9fc3e",
+      "scripts/character_pdf/reference_pages.py": "bcbdb2d040866ac8cab5b4f304e2289dd04f031e8dce70939564625207230b40",
+      "scripts/character_pdf/render_progression.py": "a6ae00a4761a8270d84f3c345cc7cb6717aab89b981a84421ff5555354dd6d61",
+      "scripts/character_pdf/renderer.py": "2ab1c827cb729b090f17a0e9c3ec044be5fdc226cb701d6d5dea2eeef79138eb",
       "scripts/character_pdf/theme.py": "13d3e5d03d05ccaca0fb7e11cf00e4de39b60d838d5c88063df1d13e8e51e31c",
-      "scripts/character_pdf/markdown.py": "f8b885147f53605c3a9407e8516aa8ab2bf03d2afd9ed6a4f54ae98f15197bbe"
+      "scripts/character_pdf/transport_http.py": "6da1722330e4d92ac56ccffdad53a1123c8cdc8b8ce3ab064d2d1b9681de849c",
+      "assets/character-pdf/fonts/Aubrey-OFL.txt": "071a0917e2aca3f11ebb24ec0a01b85315d3d07787b1e273033708f5faa67fd2",
+      "assets/character-pdf/fonts/Aubrey.ttf": "9aa7667677b433cc92effa5b3b1ce5d669023a9af24ea45401cf7ccf0a95fe17",
+      "assets/character-pdf/fonts/BodyBold.ttf": "b8cf86ce2def7305b937e11738d3985e6518610c9a2289336bd7acb780cb5cea",
+      "assets/character-pdf/fonts/BodyBoldItalic.ttf": "52b934913d69cbc555527dbeb687763c3c338102e4edfec46da9a41c915207d7",
+      "assets/character-pdf/fonts/BodyItalic.ttf": "780f1ee57ce6c658a1a7b5a9e5b3d1c34d6ea67025bb998f64b647edcff41a65",
+      "assets/character-pdf/fonts/Oxanium-OFL.txt": "fe17c0f2581d71b4e1ea7e636e7f4877c29223e11bb1dd1a871e8c3f2a86336b",
+      "assets/character-pdf/fonts/Oxanium.ttf": "85ca6a91b02a52bf35292c2f9606bb03db1eb219fab7f6a4e05d1f3b0d409033",
+      "assets/character-pdf/fonts/Syne-OFL.txt": "475a383b65a38721caaac085b476328e7430d80b55dd89ad3370af7576aca051",
+      "assets/character-pdf/fonts/Syne.ttf": "298fcd1f4fe4b8746e8c6d4b963356c7929dcd69d35a471debc910a174bc12ab",
+      "assets/character-pdf/fonts/Tinos-Italic.ttf": "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91",
+      "assets/character-pdf/fonts/Tinos-OFL.txt": "cb3382d4643e8b02c12e322c220a3c76a5020d667e4fd4e7c75e744cca6caa6b",
+      "assets/character-pdf/fonts/Tinos-Regular.ttf": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61",
+      "assets/character-pdf/fonts/UnicaOne-OFL.txt": "05f4462985eece49ebd278c13ac1011b546e0a9a4675c542b7239edc90df55d4",
+      "assets/character-pdf/fonts/UnicaOne.ttf": "040273fc53a38b889c6e7b87942f712c06b5af0dbe1c9e9a1259b0f3a29ec955",
+      "assets/character-pdf/styles/aegis/bridge.png": "1c652dea037c2c0a5a84426c903101dcf3c7a326102a8261ec31dc9dd4655cde",
+      "assets/character-pdf/styles/aegis/frame.png": "ed5a0d87c9cbfe3b57cd7df9e65de1469f96070c63b226ad346bcb9f9efeba58"
     },
     "source_snapshots": {
       "tarn": "daea217a0dc9eebdf9a31fe94b427026a1c59654979232f4ede98954200bc952",
@@ -227,8 +544,9 @@
   },
   "monochrome": {
     "release": "v0.1-alpha",
-    "updated": "2026-10-27",
-    "sourceGeneratorCommit": "c89b051e4bf765ea658f7a5ea9cb31c7b238d402",
+    "updated": "2026-12-16",
+    "folioEdition": "2026-12-17",
+    "sourceGeneratorCommit": "uncommitted",
     "style": "Aegis",
     "color": false,
     "edition": "Monochrome",
@@ -242,9 +560,17 @@
         "group": "blank-front",
         "filename": "aegis-blank-portrait-normal.pdf",
         "pages": 1,
-        "bytes": 1765916,
-        "sha256": "39ea8a6582312a2897d1fbdd3a7dc1b2a5b960a7d5e0ac2da9fc47b307189bb1",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/monochrome/aegis-blank-portrait-normal.json"
+        "bytes": 1775482,
+        "sha256": "47181c075dd735e3f710e4072e9e9e1ee05c2daa623cd2046369460aefc7be69",
+        "modules": [
+          "front"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front"
+          }
+        ]
       },
       {
         "id": "aegis-blank-portrait-dense",
@@ -252,19 +578,17 @@
         "group": "blank-front",
         "filename": "aegis-blank-portrait-dense.pdf",
         "pages": 1,
-        "bytes": 1765552,
-        "sha256": "091125d9b8c8d131652f53d94193ff6bb524d211bd7a9056d00ad6551497d2ca",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/monochrome/aegis-blank-portrait-dense.json"
-      },
-      {
-        "id": "aegis-blank-supporting-portrait",
-        "label": "Blank supporting pages - portrait",
-        "group": "blank-support",
-        "filename": "aegis-blank-supporting-portrait.pdf",
-        "pages": 6,
-        "bytes": 1781755,
-        "sha256": "ffc0bfff40b19b999f98b5587f3d80ad151de1d6d1960ce015b589ff1ee6ea15",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/monochrome/aegis-blank-supporting-portrait.json"
+        "bytes": 1776776,
+        "sha256": "0288c09a5570375c5d41735461d65eef8a6f9685c82903be757aaf904274e90b",
+        "modules": [
+          "front"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front"
+          }
+        ]
       },
       {
         "id": "aegis-blank-landscape-normal",
@@ -272,9 +596,21 @@
         "group": "blank-front",
         "filename": "aegis-blank-landscape-normal.pdf",
         "pages": 1,
-        "bytes": 1765618,
-        "sha256": "ee8d7617faf17ad96e29d22598f366d9fd937050ac753cf6c54852f26acb9550",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/monochrome/aegis-blank-landscape-normal.json"
+        "bytes": 1776268,
+        "sha256": "13733f8c0a14e8032aa770cbcfd464c2b5003c3631e72faecdf299cd479ab0f8",
+        "modules": [
+          "front"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front / core"
+          },
+          {
+            "page": 1,
+            "section": "front / primitives"
+          }
+        ]
       },
       {
         "id": "aegis-blank-landscape-dense",
@@ -282,29 +618,225 @@
         "group": "blank-front",
         "filename": "aegis-blank-landscape-dense.pdf",
         "pages": 1,
-        "bytes": 1765610,
-        "sha256": "e28aec5d9f9aacd8da5c7b68d2b2685d8a0fb6239071b313bbd670c4d29700f5",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/monochrome/aegis-blank-landscape-dense.json"
+        "bytes": 1776623,
+        "sha256": "ae2fba0692d0c07e5c1c6ddda84af995a742415951142052c71cddbd7b51cb72",
+        "modules": [
+          "front"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front / core"
+          },
+          {
+            "page": 1,
+            "section": "front / primitives"
+          }
+        ]
+      },
+      {
+        "id": "aegis-blank-supporting-portrait",
+        "label": "Blank supporting pages - portrait",
+        "group": "blank-support",
+        "filename": "aegis-blank-supporting-portrait.pdf",
+        "pages": 13,
+        "bytes": 1849596,
+        "sha256": "5bfe44692b6d9f51c66577955aa7149e62aead25aa341b98320cb0e41715004b",
+        "modules": [
+          "primitives",
+          "compositions",
+          "inventory",
+          "identity",
+          "totals",
+          "companions",
+          "vehicles",
+          "advancement",
+          "workbench",
+          "recovery",
+          "journal",
+          "cards"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "Primitive rules"
+          },
+          {
+            "page": 2,
+            "section": "Capabilities and effects"
+          },
+          {
+            "page": 3,
+            "section": "Inventory and item rules"
+          },
+          {
+            "page": 4,
+            "section": "Story and heritage"
+          },
+          {
+            "page": 5,
+            "section": "Totals and sources"
+          },
+          {
+            "page": 6,
+            "section": "Companion or vehicle"
+          },
+          {
+            "page": 7,
+            "section": "Resources and rulings"
+          },
+          {
+            "page": 8,
+            "section": "Advancement and gear"
+          },
+          {
+            "page": 9,
+            "section": "Build a new action"
+          },
+          {
+            "page": 10,
+            "section": "Working surface and acquisitions"
+          },
+          {
+            "page": 11,
+            "section": "What carries forward"
+          },
+          {
+            "page": 12,
+            "section": "Between scenes"
+          },
+          {
+            "page": 13,
+            "section": "Field cards"
+          }
+        ]
       },
       {
         "id": "aegis-blank-supporting-landscape",
         "label": "Blank supporting pages - landscape",
         "group": "blank-support",
         "filename": "aegis-blank-supporting-landscape.pdf",
-        "pages": 3,
-        "bytes": 1768106,
-        "sha256": "2aa2aa0ae868e2bac0a8cb8780d3d64f6b20f88baa40f32c4c77d7d418f8c583",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/monochrome/aegis-blank-supporting-landscape.json"
+        "pages": 13,
+        "bytes": 1844816,
+        "sha256": "4cbb1de1ee4abe5d2e082dc1c3fa70286cf0caca9a370d5f7395d3fed37bede2",
+        "modules": [
+          "primitives",
+          "compositions",
+          "inventory",
+          "identity",
+          "totals",
+          "companions",
+          "vehicles",
+          "advancement",
+          "workbench",
+          "recovery",
+          "journal",
+          "cards"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "Primitive rules"
+          },
+          {
+            "page": 2,
+            "section": "Capabilities and effects"
+          },
+          {
+            "page": 3,
+            "section": "Inventory and item rules"
+          },
+          {
+            "page": 4,
+            "section": "Story and heritage"
+          },
+          {
+            "page": 5,
+            "section": "Totals and sources"
+          },
+          {
+            "page": 6,
+            "section": "Companion or vehicle"
+          },
+          {
+            "page": 7,
+            "section": "Resources and rulings"
+          },
+          {
+            "page": 8,
+            "section": "Advancement and gear"
+          },
+          {
+            "page": 9,
+            "section": "Build a new action"
+          },
+          {
+            "page": 10,
+            "section": "Working surface and acquisitions"
+          },
+          {
+            "page": 11,
+            "section": "What carries forward"
+          },
+          {
+            "page": 12,
+            "section": "Between scenes"
+          },
+          {
+            "page": 13,
+            "section": "Field cards"
+          }
+        ]
       },
       {
         "id": "aegis-example-tarn",
         "label": "Tarn Emberpost - level 1 example",
         "group": "example",
         "filename": "aegis-example-tarn.pdf",
-        "pages": 5,
-        "bytes": 2101037,
-        "sha256": "503291dd92c649078dd9435905c98a93b97243e60bade0b9a572952cb14b0bea",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/monochrome/aegis-example-tarn.json"
+        "pages": 7,
+        "bytes": 2164452,
+        "sha256": "d0f5373c44bce9f21f4f4c89f058b492d1d3edf757283a8bef9caa5e53a9a554",
+        "modules": [
+          "front",
+          "guide",
+          "primitives",
+          "compositions",
+          "inventory",
+          "identity",
+          "totals",
+          "companions",
+          "vehicles"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front"
+          },
+          {
+            "page": 2,
+            "section": "guide"
+          },
+          {
+            "page": 3,
+            "section": "capabilities and effects"
+          },
+          {
+            "page": 4,
+            "section": "equipment"
+          },
+          {
+            "page": 5,
+            "section": "item rules"
+          },
+          {
+            "page": 6,
+            "section": "identity and notes"
+          },
+          {
+            "page": 7,
+            "section": "Totals and sources"
+          }
+        ]
       },
       {
         "id": "aegis-example-orren",
@@ -312,21 +844,122 @@
         "group": "example",
         "filename": "aegis-example-orren.pdf",
         "pages": 9,
-        "bytes": 2289495,
-        "sha256": "1e17ce932f8ac2eb758e4311327d9930ebfbf511e6486a0dc18794ed4cef1c7b",
-        "manifest": "/Users/max/dev/SwordWeave/output/publications/aegis-print-pack-2026-10-27/monochrome/aegis-example-orren.json"
+        "bytes": 2359462,
+        "sha256": "f4b78ce9cba16521ef18673786c0b9b791232f036d009d3370cd1cbc712f5e73",
+        "modules": [
+          "front",
+          "guide",
+          "primitives",
+          "compositions",
+          "inventory",
+          "identity",
+          "totals",
+          "companions",
+          "vehicles"
+        ],
+        "contents": [
+          {
+            "page": 1,
+            "section": "front / core"
+          },
+          {
+            "page": 1,
+            "section": "front / primitives"
+          },
+          {
+            "page": 2,
+            "section": "guide"
+          },
+          {
+            "page": 3,
+            "section": "primitive continuation"
+          },
+          {
+            "page": 3,
+            "section": "capabilities and effects"
+          },
+          {
+            "page": 4,
+            "section": "capabilities and effects"
+          },
+          {
+            "page": 4,
+            "section": "equipment"
+          },
+          {
+            "page": 5,
+            "section": "item rules"
+          },
+          {
+            "page": 5,
+            "section": "item capabilities"
+          },
+          {
+            "page": 6,
+            "section": "full authored rules"
+          },
+          {
+            "page": 7,
+            "section": "full authored rules"
+          },
+          {
+            "page": 7,
+            "section": "identity and notes"
+          },
+          {
+            "page": 8,
+            "section": "identity and notes"
+          },
+          {
+            "page": 9,
+            "section": "Totals and sources"
+          }
+        ]
       }
     ],
     "zip": {
       "filename": "swordweave-aegis-character-sheets-v0.1-alpha-monochrome.zip",
-      "bytes": 12083349,
-      "sha256": "4a8422e3cfe8ed519475c54a13904e1ae619051e44a45afb4e6adaf5368a9b0d"
+      "bytes": 12295785,
+      "sha256": "d9f68f53dcf280fe4b931c8c30d3875794082f412e17757e0eb9891241bbb10c"
     },
     "renderer": {
-      "scripts/character_pdf/renderer.py": "f691b4c21912120b6e7cddb5d5c967036af619c8e3dfe03aacb8f8abf8e3fa5d",
-      "scripts/character_pdf/design.py": "f30df78a9aef103f3f3c6d010be2fddc516570d5c8f53ea07179024f9113779a",
+      "scripts/build-aegis-print-pack.py": "67612917880083f06087d55b1582a2701ec774f248fcff72364dfc173427967b",
+      "scripts/aegis_blank.py": "f26512a6c1ef4ce572e164c7c900c230298d0df57273cf1dd53f4a8e87ffafff",
+      "scripts/build-character-sheet-v6.py": "1e8843683fdf8104a71d3cf893a1533b7a5d9f95f3ddcb62b349899f65098ec3",
+      "scripts/build-character-sheet-v7.py": "e8ab224db4969021a1c8202deaf38afeeaaeac3255a064d79aeb4ae4bc78a891",
+      "scripts/build-character-sheet-v8.py": "aa7e6a49596563c59c0f4d3298f6da7442ba9581ad6a1af56be0a562c24bbd93",
+      "scripts/build-character-sheet-v9.py": "13debbfdcef856a29b859b021837f8a791eb6a05a479d25281b74d4981c9fe5d",
+      "scripts/build-character-sheet-v10.py": "d3857b22c3377320a96041cebe1832827f6d9acaaac8f3a5d553f23985448641",
+      "scripts/build-character-sheet-v11.py": "a02f5245f14c1e8847ffc19e27cbceea59f498b22113c0afffe7fcbec1516c2a",
+      "scripts/character_pdf/__init__.py": "51074e26309d9368e1acbf1cfc31c52dcced617354d0d82d60a391a0305f8fed",
+      "scripts/character_pdf/adaptive_columns.py": "55b1d7e6fc341d3417d6be7c8d5f236ab7fb876c7343598b705a818021096d43",
+      "scripts/character_pdf/column_fit.py": "f4f411eee51e6cc3b9cbf2ee653b1694b70a58dbc1212336e9486afaee6b9593",
+      "scripts/character_pdf/design.py": "7bba5d44d01883bc3a61cd4b42aca696c2758bbd39c5720acec491ccecb7a494",
+      "scripts/character_pdf/folio.py": "2189e8ebd034b76ed861f6c73fc2b34453bd95f6b37ee20f08794fd3ca97621c",
+      "scripts/character_pdf/folio_leaves.py": "a7ef25a5813eef41cb10334c345778fe3df2c255e0a931d8c6b6a1265eb5b6fb",
+      "scripts/character_pdf/markdown.py": "265c01cf7643b72970ed8cbc7edf28af77f2d7bebafd7f881db35a922524e53d",
+      "scripts/character_pdf/permissions.py": "2efb2718f8679941e9fff38cc74e887ff7d962719b59042abf62abda9ec9fc3e",
+      "scripts/character_pdf/reference_pages.py": "bcbdb2d040866ac8cab5b4f304e2289dd04f031e8dce70939564625207230b40",
+      "scripts/character_pdf/render_progression.py": "a6ae00a4761a8270d84f3c345cc7cb6717aab89b981a84421ff5555354dd6d61",
+      "scripts/character_pdf/renderer.py": "2ab1c827cb729b090f17a0e9c3ec044be5fdc226cb701d6d5dea2eeef79138eb",
       "scripts/character_pdf/theme.py": "13d3e5d03d05ccaca0fb7e11cf00e4de39b60d838d5c88063df1d13e8e51e31c",
-      "scripts/character_pdf/markdown.py": "f8b885147f53605c3a9407e8516aa8ab2bf03d2afd9ed6a4f54ae98f15197bbe"
+      "scripts/character_pdf/transport_http.py": "6da1722330e4d92ac56ccffdad53a1123c8cdc8b8ce3ab064d2d1b9681de849c",
+      "assets/character-pdf/fonts/Aubrey-OFL.txt": "071a0917e2aca3f11ebb24ec0a01b85315d3d07787b1e273033708f5faa67fd2",
+      "assets/character-pdf/fonts/Aubrey.ttf": "9aa7667677b433cc92effa5b3b1ce5d669023a9af24ea45401cf7ccf0a95fe17",
+      "assets/character-pdf/fonts/BodyBold.ttf": "b8cf86ce2def7305b937e11738d3985e6518610c9a2289336bd7acb780cb5cea",
+      "assets/character-pdf/fonts/BodyBoldItalic.ttf": "52b934913d69cbc555527dbeb687763c3c338102e4edfec46da9a41c915207d7",
+      "assets/character-pdf/fonts/BodyItalic.ttf": "780f1ee57ce6c658a1a7b5a9e5b3d1c34d6ea67025bb998f64b647edcff41a65",
+      "assets/character-pdf/fonts/Oxanium-OFL.txt": "fe17c0f2581d71b4e1ea7e636e7f4877c29223e11bb1dd1a871e8c3f2a86336b",
+      "assets/character-pdf/fonts/Oxanium.ttf": "85ca6a91b02a52bf35292c2f9606bb03db1eb219fab7f6a4e05d1f3b0d409033",
+      "assets/character-pdf/fonts/Syne-OFL.txt": "475a383b65a38721caaac085b476328e7430d80b55dd89ad3370af7576aca051",
+      "assets/character-pdf/fonts/Syne.ttf": "298fcd1f4fe4b8746e8c6d4b963356c7929dcd69d35a471debc910a174bc12ab",
+      "assets/character-pdf/fonts/Tinos-Italic.ttf": "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91",
+      "assets/character-pdf/fonts/Tinos-OFL.txt": "cb3382d4643e8b02c12e322c220a3c76a5020d667e4fd4e7c75e744cca6caa6b",
+      "assets/character-pdf/fonts/Tinos-Regular.ttf": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61",
+      "assets/character-pdf/fonts/UnicaOne-OFL.txt": "05f4462985eece49ebd278c13ac1011b546e0a9a4675c542b7239edc90df55d4",
+      "assets/character-pdf/fonts/UnicaOne.ttf": "040273fc53a38b889c6e7b87942f712c06b5af0dbe1c9e9a1259b0f3a29ec955",
+      "assets/character-pdf/styles/aegis/bridge.png": "1c652dea037c2c0a5a84426c903101dcf3c7a326102a8261ec31dc9dd4655cde",
+      "assets/character-pdf/styles/aegis/frame.png": "ed5a0d87c9cbfe3b57cd7df9e65de1469f96070c63b226ad346bcb9f9efeba58"
     },
     "source_snapshots": {
       "tarn": "daea217a0dc9eebdf9a31fe94b427026a1c59654979232f4ede98954200bc952",

@@ -1,12 +1,10 @@
 // =============================================================================
 // Seed file for the Phase 5c BU Market library.
 //
-// Phase 3 update: every seed carries a source_origin of
-// "system:phase5-commit-c-library-seed" matching the existing
-// convention on effects/capabilities/items/heritage. The unique
-// constraint on primitives is now (name, source_origin) so the
-// onConflictDoUpdate target must use that pair — the previous
-// (name, category, user_id) target would fail post-migration.
+// Historical bootstrap only. Strike and Fire set a source origin, while
+// the other five omit it. A nullable origin can bypass the (name,
+// source_origin) conflict check. Never use this to repair a catalogue.
+// See docs/implementation/playtest-catalogue-audit.md.
 // =============================================================================
 import { config } from "dotenv";
 import { primitives } from "@/db/schema";
@@ -50,9 +48,9 @@ const seeds: PrimitiveSeed[] = [
     costTier: "Tier 1: Minor (4 BU anchor)",
     buCost: 2,
     mechanicalOutputText:
-      "Allows capability projection into close 5-10 ft same-zone proximity.",
+      "Sets maximum range to Close, about 10 ft.",
     narrativeRule:
-      "The effect reaches beyond touch without leaving immediate melee pressure.",
+      "Reach a nearby target. Use the table’s scale for movement, reach and areas.",
     hardModifiers: [
       {
         kind: "modify",

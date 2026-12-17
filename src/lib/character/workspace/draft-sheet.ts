@@ -17,6 +17,7 @@ export async function readDraftSheet(
   proposedConsequences?: readonly ConsequenceOccurrence[],
   proposedProgression?: Pick<CharacterSheetInput, "level" | "dmBonusBu">,
   definitions?: WorkspaceDefinitionCache,
+  includeAttackBonuses = false,
 ) {
   const row = await db.query.characters.findFirst({
     where: eq(characters.id, characterId),
@@ -56,7 +57,7 @@ export async function readDraftSheet(
     })),
   };
   const base = aggregateCharacterSheet(input);
-  return aggregateCharacterSheet({ ...input, conditionContext: { character: {
+  return aggregateCharacterSheet({ ...input, includeAttackBonuses, conditionContext: { character: {
     vitality: input.currentVitality ?? base.vitality.max,
     vitalityMax: base.vitality.max,
     saveDc: base.dc,

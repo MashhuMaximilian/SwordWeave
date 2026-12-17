@@ -15,8 +15,8 @@ export const QUICK_RULE_FAMILIES = [
   { key: "DEFENSES", label: "Defenses", explanation: "Resistance and mitigation rules from the Library, with their exact costs." },
   { key: "DOMAIN_ACCESS", label: "A subject", explanation: "What your abilities can affect: fire, metal, memory, and more." },
   { key: "VERB_ACCESS", label: "Actions", explanation: "The kinds of changes you can make to a subject." },
-  { key: "RANGE_SCALING", label: "Reach", explanation: "How far an ability can reach." },
-  { key: "INTENSITY_DICE", label: "Effect dice", explanation: "Which die an ability can use for damage or healing." },
+  { key: "RANGE_SCALING", label: "Reach", explanation: "Close reaches about 10 ft. Extreme extends beyond Very Far to roughly three miles. Use your setting’s ruler." },
+  { key: "INTENSITY_DICE", label: "Effect dice", explanation: "Choose the die type. Each ordinary hit rolls PB dice. Keep healing and separate modifiers as written." },
   { key: "PRACTICE_PROGRESSION", label: "Core attributes", explanation: "A +1 increase to one attribute, using its own Market price and score limits." },
   { key: "SHEET_AUGMENT", label: "Carry & equipment", explanation: "Small, priced improvements to carrying capacity or equipment slots." },
 ] as const;

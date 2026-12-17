@@ -19,6 +19,13 @@ import { useAccount } from "@/components/account/account-provider";
 import { MonsterPortrait } from "@/components/monsters/monster-portrait";
 import { monsterArtwork } from "@/lib/monsters/art";
 import { MonsterTemplatePreview } from "@/components/monsters/monster-template-preview";
+import { BestiaryFilterFields } from "@/components/monsters/bestiary-filter-fields";
+import {
+  bestiaryFilterParams, bestiarySummary, isIndependentActor,
+  type BestiaryFilterValues, type BestiaryIdentity, type BestiaryProfile,
+} from "@/lib/monsters/profile";
+import { pinKey, type EncounterParticipant } from "@/lib/encounters/budget";
+import { BudgetAssignment, EncounterParticipants } from "./encounter-participants";
 import {
   encounterDefinitionSchema,
   appraiseEncounter,
@@ -52,6 +59,7 @@ type Saved = {
   runs: { id: string; name: string; createdAt: string }[];
 };
 type Pick = {
+  profile?: BestiaryIdentity | null;
   imageUrl?: string | null;
   id: string;
   name: string;
@@ -144,6 +152,7 @@ function AccountWorkspace({
     [hasMore, setHasMore] = useState(false),
     [q, setQ] = useState("");
   const [partySearch, setPartySearch] = useState("");
+  const [bestiaryFilters, setBestiaryFilters] = useState<BestiaryFilterValues>({});
   const catalogueEnd = useRef<HTMLDivElement>(null);
   const [catalogueError, setCatalogueError] = useState("");
   const [catalogueRetry, setCatalogueRetry] = useState(0);
@@ -159,6 +168,7 @@ function AccountWorkspace({
           name?: string;
           partyBu?: number;
           partyItemBu?: number;
+          attached?: { participants: EncounterParticipant[]; unavailableCount: number };
           unavailable?: boolean;
         }[]
       | null
@@ -231,6 +241,7 @@ function AccountWorkspace({
       setCatalogueLoading(true);
       setCatalogueError("");
       const p = new URLSearchParams({
+        ...bestiaryFilterParams(bestiaryFilters),
         q,
         offset: String(offset),
       });
@@ -271,7 +282,7 @@ function AccountWorkspace({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [userId, picker, oppositionMode, q, offset, catalogueRetry]);
+  }, [userId, picker, oppositionMode, q, offset, catalogueRetry, bestiaryFilters]);
   useEffect(() => {
     if (
       !picker ||
@@ -305,7 +316,23 @@ function AccountWorkspace({
   const dirty =
     !saved || JSON.stringify(draft) !== JSON.stringify(saved.definition);
   function patch(value: Partial<EncounterDefinition>) {
-    setDraft((d) => ({ ...d, ...value }));
+    setDraft((d) => {
+      const next = { ...d, ...value };
+      if (value.entries && next.oppositionRoles) {
+        const keys = new Set(value.entries.map(pinKey));
+        next.oppositionRoles = Object.fromEntries(
+          Object.entries(next.oppositionRoles).filter(([key]) => keys.has(key)),
+        );
+      }
+      if (value.characterIds) {
+        next.participants = next.participants?.filter(row => !row.characterId || next.characterIds.includes(row.characterId));
+        if (d.budgetSource === "characters") {
+          next.partyBu = next.partyItemBu = next.partySize = null;
+          next.budgetSource = "manual";
+        }
+      }
+      return next;
+    });
     startOp.current = null;
   }
   async function save() {
@@ -383,6 +410,7 @@ function AccountWorkspace({
       const data = await api<{
         monster: {
           definition: {
+            profile?: BestiaryProfile;
             name: string;
             budget: number;
             imageUrl?: string | null;
@@ -422,6 +450,9 @@ function AccountWorkspace({
           budget: data.monster.definition.budget,
           itemBu: data.sheet.itemBu,
           maximum: data.sheet.maximum,
+          classification: bestiarySummary(data.monster.definition.profile),
+          independent: isIndependentActor(data.monster.definition.profile),
+          budgetRole: data.monster.definition.profile?.nature === "VEHICLE" ? "vehicle" : "primary",
           ...data.monster.definition.catalogue,
         },
       ]);
@@ -472,6 +503,7 @@ function AccountWorkspace({
       setBusy(false);
     }
   }
+  const attached = partySummary?.flatMap(character => character.attached?.participants ?? []) ?? [];
   const chapters = [
     {
       title: "The scene",
@@ -482,13 +514,13 @@ function AccountWorkspace({
     {
       title: "The party",
       short: "Party",
-      hint: "Creature & item budgets",
+      hint: "Base & External BU",
       icon: Users,
     },
     {
       title: "The opposition",
       short: "Opposition",
-      hint: "Choose your creatures",
+      hint: "Choose your roster",
       icon: Plus,
     },
     {
@@ -503,7 +535,7 @@ function AccountWorkspace({
     return (
       <main className="sw-encounters">
         <h1>Encounter Builder</h1>
-        <p>Prepare creatures for your table.</p>
+        <p>Build a roster for your table.</p>
         <Link className="sw-metal-button" href="/sign-in">
           Sign in
         </Link>
@@ -531,8 +563,7 @@ function AccountWorkspace({
           <p className="v12-kicker">Game Master · prepare & play</p>
           <h1>{editing ? "Prepare an encounter" : "Encounter Builder"}</h1>
           <p>
-            Choose the opposition. Keep your party and equipment budgets
-            separate.
+            Choose the participants, compare base and External BU, then start a private run.
           </p>
         </div>
         {editing ? (
@@ -564,7 +595,7 @@ function AccountWorkspace({
       </header>
       {!isGameMaster && (
         <div className="sw-encounter-notice">
-          Show encounters and creature tools in navigation.{" "}
+          Show encounters and Bestiary tools in navigation.{" "}
           <button
             className="sw-metal-button"
             onClick={() => void setGameMaster(true)}
@@ -629,8 +660,7 @@ function AccountWorkspace({
           </div>
           {!list.length && (
             <p className="sw-encounter-help">
-              No encounters yet. Start with a name, a party budget and a few
-              creatures.
+              No encounters yet. Start with a name, a party budget and a few Bestiary entries.
             </p>
           )}
         </section>
@@ -677,9 +707,9 @@ function AccountWorkspace({
               <div className="sw-encounter-rail-count">
                 <strong>{appraisal.count}</strong>
                 <span>
-                  creatures
+                  {appraisal.count === 1 ? "opposition copy" : "opposition copies"}
                   <br />
-                  {draft.characterIds.length} linked characters
+                  {draft.characterIds.length} linked {draft.characterIds.length === 1 ? "character" : "characters"}
                 </span>
               </div>
               <div className="sw-encounter-rail-totals">
@@ -690,16 +720,16 @@ function AccountWorkspace({
                     <small> BU</small>
                   </b>
                   <small>
-                    + {appraisal.missing ? "…" : appraisal.enemyItemBu} Item BU
+                    + {appraisal.missing ? "…" : appraisal.opposition.externalBu} External BU
                   </small>
                 </div>
                 <div>
                   <span>Party</span>
                   <b>
-                    {draft.partyBu ?? "—"}
+                    {appraisal.party.baseBu ?? "—"}
                     <small> BU</small>
                   </b>
-                  <small>+ {draft.partyItemBu ?? "—"} Item BU</small>
+                  <small>+ {appraisal.party.externalBu ?? "—"} External BU</small>
                 </div>
               </div>
               <p className="sw-encounter-rail-status">
@@ -810,9 +840,9 @@ function AccountWorkspace({
                 <div className="sw-encounter-fields">
                   {(
                     [
-                      ["partyBu", "Party BU"],
-                      ["partyItemBu", "Party Item BU"],
-                      ["partySize", "Party size (optional)"],
+                      ["partyBu", "Primary characters’ BU"],
+                      ["partyItemBu", "Their Item BU"],
+                      ["partySize", "Primary party size (optional)"],
                     ] as const
                   ).map(([key, label]) => (
                     <label key={key}>
@@ -844,8 +874,8 @@ function AccountWorkspace({
                   ))}
                 </div>
                 <p className="sw-encounter-help">
-                  Enter the party&apos;s totals. Leave unknown budgets blank;
-                  enter 0 for no equipment.
+                  Enter the primary characters only. Add their companions, vehicles and other support below.
+                  Leave unknown budgets blank and enter 0 for no equipment.
                 </p>
                 <details
                   onToggle={(event) => {
@@ -939,14 +969,24 @@ function AccountWorkspace({
                             ),
                             partySize: partySummary.length,
                             budgetSource: "characters",
+                            participants: draft.participants?.map(row => {
+                              const linked = row.characterId && attached.find(copy => copy.id === row.id);
+                              return linked ? { ...linked, role: row.role } : row;
+                            }),
                           })
                         }
                       >
                         Use these totals
                       </button>
+                      <p className="sw-encounter-help">Select participating copies separately in Party support. Only owners can see linked copies. For a shared character, enter agreed amounts manually.</p>
+                      {partySummary.some(c => c.attached?.unavailableCount) &&
+                        <p role="status">Some attached builds could not be resolved. Check their play sheets before entering amounts.</p>}
                     </div>
                   )}
                 </details>
+                <EncounterParticipants side="party" attached={attached} participants={draft.participants}
+                  onChange={participants => patch({ participants })}/>
+                <EncounterBudgetReadout draft={draft} appraisal={appraisal}/>
               </div>
             </section>
             <section
@@ -980,7 +1020,7 @@ function AccountWorkspace({
                     setSelectionOpen(false);
                   }}
                 >
-                  Choose creatures
+                  Choose Bestiary entries
                 </button>
               </div>
               <div className="sw-encounter-catalogue-pane">
@@ -989,12 +1029,12 @@ function AccountWorkspace({
                   className="sw-metal-button sw-encounter-mobile-selection"
                   onClick={() => setSelectionOpen(true)}
                 >
-                  Selected creatures <b>{appraisal.count}</b>
+                  Selected roster <b>{appraisal.count}</b>
                 </button>
                 <div hidden={oppositionMode !== "groups"}>
                   <EncounterGroupPicker
                     selected={draft.entries}
-                    partyBu={draft.partyBu}
+                    partyBu={appraisal.party.baseBu}
                     partySize={draft.partySize}
                     disabled={busy}
                     onChoose={(group) => {
@@ -1030,10 +1070,16 @@ function AccountWorkspace({
                       }}
                       view={catalogueView}
                       onViewChange={setCatalogueView}
-                      placeholder="Search creatures…"
+                      placeholder="Search the Bestiary…"
+                      label="Search the Bestiary"
                     />
+                    <div className="sw-bestiary-filters"><BestiaryFilterFields values={bestiaryFilters}
+                      onChange={(field, value) => {
+                        setBestiaryFilters(current => ({ ...current, [field]: value }));
+                        setOffset(0); setCatalogue([]); setHasMore(false); setCatalogueLoading(true);
+                      }}/></div>
                     <div className="sw-encounter-catalogue-heading">
-                      <p className="v12-kicker">Creature catalogue</p>
+                      <p className="v12-kicker">Bestiary catalogue</p>
                       <small>Click to preview · + to add</small>
                     </div>
                     <div
@@ -1077,8 +1123,9 @@ function AccountWorkspace({
                                   </span>
                                 )}
                                 <small>
-                                  {monster.catalogue?.environment ?? "Creature"}{" "}
-                                  · {monster.catalogue?.role ?? "Versatile"}
+                                  {bestiarySummary(monster.profile)}
+                                  {monster.catalogue?.environment && " · " + monster.catalogue.environment}
+                                  {monster.catalogue?.role && " · " + monster.catalogue.role}
                                   {quantity ? ` · ${quantity} selected` : ""}
                                 </small>
                               </span>
@@ -1110,9 +1157,9 @@ function AccountWorkspace({
                         );
                       })}
                       {catalogueLoading ? (
-                        <p role="status">Loading creatures…</p>
+                        <p role="status">Loading entries…</p>
                       ) : (
-                        !catalogue.length && <p>No matching creatures.</p>
+                        !catalogue.length && <p>No matching entries.</p>
                       )}
                       <div
                         ref={catalogueEnd}
@@ -1133,11 +1180,11 @@ function AccountWorkspace({
                             </button>
                           </p>
                         ) : catalogueLoading ? (
-                          "Finding creatures…"
+                          "Finding entries…"
                         ) : hasMore ? (
-                          "Scroll for more creatures"
+                          "Scroll for more entries"
                         ) : catalogue.length ? (
-                          "All matching creatures shown"
+                          "All matching entries shown"
                         ) : (
                           ""
                         )}
@@ -1148,7 +1195,7 @@ function AccountWorkspace({
               </div>
               <aside
                 className="sw-encounter-selection-pane"
-                aria-label={preview ? "Creature preview" : "Selected creatures"}
+                aria-label={preview ? "Bestiary preview" : "Selected roster"}
               >
                 <button
                   type="button"
@@ -1159,7 +1206,7 @@ function AccountWorkspace({
                   }}
                 >
                   <ArrowLeft size={16} />
-                  Browse creatures
+                  Browse the Bestiary
                 </button>
                 <div className="sw-encounter-selection-tabs">
                   <button
@@ -1175,8 +1222,8 @@ function AccountWorkspace({
                   </button>
                   <span>
                     {preview
-                      ? "Creature preview"
-                      : `${appraisal.enemyBu} BU + ${appraisal.enemyItemBu} Item`}
+                      ? "Bestiary preview"
+                      : `${appraisal.enemyBu} BU + ${appraisal.opposition.externalBu} External BU`}
                   </span>
                 </div>
                 {preview ? (
@@ -1282,7 +1329,7 @@ function AccountWorkspace({
                           <button
                             className="sw-metal-button sw-encounter-icon-action"
                             aria-label={`Remove ${c?.name ?? "creature"}`}
-                            title="Remove creature"
+                            title="Remove entry"
                             onClick={() =>
                               patch({
                                 entries: draft.entries.filter(
@@ -1297,7 +1344,7 @@ function AccountWorkspace({
                             <button
                               className="sw-metal-button sw-encounter-icon-action"
                               aria-label={`Preview ${c?.name ?? "creature"}`}
-                              title="Preview creature"
+                              title="Preview entry"
                               onClick={() => {
                                 setPreview({
                                   id: entry.templateId,
@@ -1317,6 +1364,9 @@ function AccountWorkspace({
                               />
                             </CatalogueQuickLook>
                           )}
+                          {!c?.unavailable && <BudgetAssignment name={c?.name ?? "entry"}
+                            value={draft.oppositionRoles?.[pinKey(entry)] ?? c?.budgetRole ?? "primary"}
+                            onChange={role => patch({ oppositionRoles: { ...draft.oppositionRoles, [pinKey(entry)]: role } })}/>}
                         </div>
                       );
                     })}
@@ -1333,6 +1383,8 @@ function AccountWorkspace({
                         Clear roster
                       </button>
                     )}
+                    <EncounterParticipants side="opposition" participants={draft.participants}
+                      onChange={participants => patch({ participants })}/>
                     <EncounterBudgetReadout
                       draft={draft}
                       appraisal={appraisal}
@@ -1344,8 +1396,7 @@ function AccountWorkspace({
                     />
                     {!draft.entries.length && (
                       <p className="sw-encounter-help">
-                        Add a template, then choose how many creatures will
-                        appear.
+                        Add a template, then choose how many copies will take part.
                       </p>
                     )}
                   </div>
@@ -1400,7 +1451,7 @@ function AccountWorkspace({
                   ))}
                   <details>
                     <summary>Delete preparation</summary>
-                    <p>Runs and playable creatures are preserved.</p>
+                    <p>Runs and play copies are preserved.</p>
                     <button
                       disabled={busy}
                       className="sw-metal-button"

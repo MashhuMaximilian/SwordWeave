@@ -1,0 +1,95 @@
+SwordWeave - Aegis character-sheet print pack
+v0.1 alpha / 2026-12-16 / playtest revision / 17 December 2026 folio
+Gold / teal color edition
+
+The standard individual downloads and complete pack use the gold/teal color
+edition. The separate monochrome ZIP provides the same sheets for economical
+printing. Other styles and personalized sheets are in the website generator.
+
+START HERE
+Choose one blank front from portrait normal, portrait dense, landscape normal,
+or landscape dense. Then print only the matching supporting leaves you need.
+Each supporting PDF contains one copy of each sheet below. Print the pages
+you need in the matching orientation. Use portrait for a binder or fold the
+landscape pages into facing panels.
+
+ 1   Primitive rules
+ 2   Capabilities and effects
+ 3   Inventory and item rules
+ 4   Story and heritage
+ 5   Totals and sources
+ 6   Companion or vehicle
+ 7   Resources and rulings
+ 8   Advancement and gear
+ 9   Build a new action
+10   Working surface and acquisitions
+11   What carries forward
+12   Between scenes
+13   Field cards
+
+Choose a filled example for another way to learn. Page 2 links to the
+character's sections. In the verb reminders, highlighted tiers have a
+purchase reference. The other tiers are reminders only. A condition can be
+explicitly unrestricted or left unrecorded. Ask the table when uncertain.
+Repeat a supporting leaf when needed. Continue numbering new entries from
+the last P/C/E/I reference. Reuse that number for the same source. Record
+BU, quantity and source or version alongside the actual rule.
+
+RULER AND ROLLS
+* Touch covers self, contact or ordinary melee reach as applicable. Close
+costs 2 BU and reaches about 10 ft. Near 30 ft, Far 60 ft, Very Far 120 ft.
+Extreme continues beyond 120 ft to roughly three miles. Use your setting's
+units consistently for movement and areas.
+An ordinary damaging hit rolls current PB in dice of the eligible size
+without extra Strain. Agree attack count, per-hit output and Cost before
+rolling. Check each attack separately. Numeric CV comparison is optional.
+When order matters, declare in Council and use Fast (0-1), Measured (2-3),
+then Heavy (4+). Check what must happen first. Record ongoing effects,
+their actual restrictions and how they end.
+
+PRINTING
+A4 portrait fronts are one page. A4 landscape fronts have two separately
+composed halves, with two primitive columns in BOTH normal and dense formats.
+Dense fits more rules into the same spread. Choose by legibility and content.
+Print landscape at 100% / actual size and fold through the protected 16 pt
+centre clearance. Matching landscape supporting pages also fold centrally.
+Review your printer preview before printing: scaling to Fit changes the size.
+These are printable pencil-and-paper sheets, NOT interactive fillable PDFs.
+All numerical values and ownership choices on the blank sheets are empty.
+
+EXAMPLES
+Tarn Emberpost is a level-one public demonstration character: portrait normal,
+24 of 25 Character BU, separate Item BU. Orren Vaultwright is a level-sixteen
+public demonstration in landscape dense, 191 of 200 Character BU. Their full
+owned rules and continuation references are included, rather than only a
+front-page summary. Current tracking fields remain available for pencil.
+Teaching notes clarify the pinned public examples. The underlying sheets stay unchanged.
+
+The supplied sheets passed digital layout, font, content and fold-gutter checks.
+A physical print, pencil and fold proof remains pending. This alpha may change.
+
+WEBSITE AND RULES
+https://www.swordweave.quest/books#character-sheets
+https://www.swordweave.quest/rules
+https://www.swordweave.quest/character
+https://www.swordweave.quest/characters/aae2fea8-e17b-4887-afbe-a59bea94ad97?view=public
+https://www.swordweave.quest/characters/1da4e351-da76-4822-bf1f-632d2e657145?view=public
+
+Created by Marius Ion (Mashu). Keep a copy, print it for your table and share
+these complete, free sheets with friends. Support is optional:
+https://buymeacoffee.com/mashhul
+
+Designated original game text uses CC BY 4.0; software uses MIT. Artwork,
+branding, fonts and icons retain their separate notices. These print files
+do not grant a standalone artwork or trademark license. See CREDITS.txt,
+the font notices and any image/icon notices attached to the example PDFs.
+
+CONTENTS / Gold / teal color
+aegis-blank-portrait-normal.pdf - 1 page(s), 2,219,752 bytes
+aegis-blank-portrait-dense.pdf - 1 page(s), 2,221,071 bytes
+aegis-blank-landscape-normal.pdf - 1 page(s), 2,221,103 bytes
+aegis-blank-landscape-dense.pdf - 1 page(s), 2,221,450 bytes
+aegis-blank-supporting-portrait.pdf - 13 page(s), 2,297,398 bytes
+aegis-blank-supporting-landscape.pdf - 13 page(s), 2,293,408 bytes
+aegis-example-tarn.pdf - 7 page(s), 2,712,497 bytes
+aegis-example-orren.pdf - 9 page(s), 2,966,782 bytes

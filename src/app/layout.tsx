@@ -1,7 +1,6 @@
 import { LibraryRefresh } from "@/components/library-refresh";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Magra, Teko } from "next/font/google";
 import Script from "next/script";
 import { AppAuthProvider } from "@/components/auth/app-auth-provider";
 import { deploymentPolicy } from "@/lib/runtime/deployment";
@@ -11,22 +10,6 @@ import { AppShell } from "@/components/layout/app-shell";
 import { MobileViewport } from "@/components/layout/mobile-viewport";
 import { RootHtml } from "@/components/layout/root-html";
 import "./globals.css";
-
-// Retain the previous typefaces behind the data-ui switch so setting
-// NEXT_PUBLIC_SW_UI_VERSION=legacy is a complete visual rollback.
-const legacyDisplay = Teko({
-  subsets: ["latin"],
-  variable: "--font-sword-display-legacy",
-  weight: ["400", "700"],
-  preload: false,
-});
-
-const legacyBody = Magra({
-  subsets: ["latin"],
-  variable: "--font-sword-body-legacy",
-  weight: ["400", "700"],
-  preload: false,
-});
 
 // The public hero uses Syne and Aubrey. Other faces load when their text is
 // used, rather than competing with those two first-viewport fonts.
@@ -139,7 +122,7 @@ export default async function RootLayout({
       </head>
       <body
         data-ui={process.env["NEXT_PUBLIC_SW_UI_VERSION"] ?? "v12"}
-        className={`${legacyDisplay.variable} ${legacyBody.variable} ${unicaOne.variable} ${oxanium.variable} ${aubrey.variable} ${syne.variable} ${ibmPlexMono.variable}`}
+        className={`${unicaOne.variable} ${oxanium.variable} ${aubrey.variable} ${syne.variable} ${ibmPlexMono.variable}`}
       >
         <Script id="swordweave-theme" strategy="beforeInteractive">
           {`

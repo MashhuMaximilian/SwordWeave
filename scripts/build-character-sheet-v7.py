@@ -31,7 +31,7 @@ AXES = [
  ('Casting time',['Action','Reaction','Instant','Short','Medium','Long','Scene','Custom']),
 ]
 RANGES=['Touch','Close','Near','Far','Very Far','Extreme']
-DISTANCES=['5 ft','5–10 ft','30 ft','60 ft','120 ft','240 ft–3 mi']
+DISTANCES=['melee*','10 ft','30 ft','60 ft','120 ft','to 3 mi']
 DICE=['None','d4','d6','d8','d10','d12','d20']
 ACCESS={'VERB_TIER','DOMAIN','RANGE','INTENSITY_DICE'}
 GROUPS=[('Physical',['prowess','finesse','fieldcraft']),('Mental',['awareness','reason','knowledge','influence']),('Magical',['mysticism','communion','intuition'])]
@@ -347,9 +347,12 @@ class Instrument(v6.Folio):
    self.plain(refs,x+7,y+(321 if vertical else 123 if w<400 else 66),w-14,6.6,8.0)
 
  def scaling(self,y,workbench=False,compact=False):
-  self.band('AT THE TABLE / DECLARE YOUR SCALE',L,y,R-L,True)
-  self.text('Diamonds = intent, not purchases. Agree access, CV, Strain and Cost.',L+8,y+22,7.5,'Body')
-  self.text('DICE COUNT',R-111,y+23,6.0,'Head');self.write(R-47,y+18,40,14,'dice_count')
+  if hasattr(self, 'declaration'):
+   self.declaration(y)
+  else:
+   self.band('AT THE TABLE / DECLARE YOUR SCALE',L,y,R-L,True)
+   self.text('Ordinary hit = current PB in dice. Agree scope and Cost. CV is optional.',L+8,y+22,7.5,'Body')
+   self.text('ATTACKS / PER HIT',R-146,y+23,6.0,'Head');self.write(R-65,y+18,58,14,'dice_count')
   if compact:
    for i,(label,values) in enumerate(AXES):
     yy=y+36+i*12

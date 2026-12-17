@@ -44,7 +44,7 @@ export function startingPackageTier(item: StartingPackagePrimitive): number {
   const roman = raw.match(/TIER\s+(V|IV|III|II|I)\b/)?.[1];
   if (roman) return ["", "I", "II", "III", "IV", "V"].indexOf(roman);
   if (item.category === "INTENSITY_DICE") return ({ 0: 0, 2: 1, 4: 2, 8: 3, 16: 4, 32: 5 } as Record<number, number>)[item.buCost] ?? 0;
-  if (item.category === "RANGE") return ({ 0: 0, 4: 2, 8: 3, 12: 4, 24: 5 } as Record<number, number>)[item.buCost] ?? 0;
+  if (item.category === "RANGE") return ({ 0: 0, 2: 1, 4: 2, 8: 3, 12: 4, 24: 5 } as Record<number, number>)[item.buCost] ?? 0;
   return Math.max(0, Math.min(5, Math.ceil(item.buCost / 4)));
 }
 

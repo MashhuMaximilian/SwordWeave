@@ -26,7 +26,8 @@ import {
   emptyMarker,
   validDiceExpression,
 } from "@/lib/encounters/run-state";
-import type { EncounterDefinition, phases } from "@/lib/encounters/model";
+import type { EncounterDefinition, phases, appraiseRun } from "@/lib/encounters/model";
+import { EncounterBudgetReadout } from "./encounter-budget-readout";
 import { MarkerControls, RunText } from "./live-encounter-controls";
 import { Markdown } from "@/components/ui/markdown";
 
@@ -34,6 +35,7 @@ export type PartyLink = { id: string; name: string };
 export function LiveEncounterTable({
   state,
   party,
+  appraisal,
   links,
   round,
   phase,
@@ -42,6 +44,7 @@ export function LiveEncounterTable({
 }: {
   state: PlayOverrides;
   party: Omit<EncounterDefinition, "entries">;
+  appraisal: ReturnType<typeof appraiseRun>;
   links: PartyLink[];
   round: number;
   phase: (typeof phases)[number];
@@ -132,17 +135,10 @@ export function LiveEncounterTable({
               sheet.
             </p>
           </header>
-          <div className="sw-live-party-budgets">
-            <span>
-              Party <b>{party.partyBu ?? "—"} BU</b>
-            </span>
-            <span>
-              Equipment <b>{party.partyItemBu ?? "—"} Item BU</b>
-            </span>
-            <span>
-              Party size <b>{party.partySize ?? "—"}</b>
-            </span>
-          </div>
+          <details>
+            <summary>Prepared budgets · Party {appraisal.partyTotal ?? "—"} BU · Opposition {appraisal.missing ? "—" : appraisal.enemyTotal} BU</summary>
+            <EncounterBudgetReadout draft={{ ...party, entries: [] }} appraisal={appraisal}/>
+          </details>
           {links.map((p) => (
             <article className="sw-live-party-actor" key={p.id}>
               <header>

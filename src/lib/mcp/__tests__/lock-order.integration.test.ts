@@ -135,10 +135,11 @@ describe.skipIf(!socket || !driverPath)("real PostgreSQL companion lock ordering
       rmSync(output, { recursive: true, force: true });
     }
     await db.insert(schema.users).values([{ id: actor.id, clerkUserId: actor.clerkId, username: "starter" }, { id: author.id, clerkUserId: author.clerkId, username: "author" }]);
-    await db.insert(schema.primitives).values(initialPrimitives.map(row => ({ ...row })));
+    const fixtureRule = (id: number) => id === ids.die ? { family: "DICE", bindings: { dice: "1d8" } } : {};
+    await db.insert(schema.primitives).values(initialPrimitives.map(row => ({ ...row, mechanicalRule: fixtureRule(row.id) })));
     await db.insert(schema.primitiveVersions).values(initialPrimitives.map(row => ({
       id: pin(row.id).versionId, primitiveId: row.id, versionNumber: 1, isLatest: true, deltaKind: "FULL" as const,
-      snapshot: { name: row.name, category: row.category, buCost: row.buCost, mechanicalOutputText: "", hardModifiers: [] },
+      snapshot: { name: row.name, category: row.category, buCost: row.buCost, mechanicalRule: fixtureRule(row.id), mechanicalOutputText: "", hardModifiers: [] },
     })));
     const [publication] = await db.insert(schema.publications).values({ targetType: "PRIMITIVE", targetId: String(ids.domain),
       versionId: pin(ids.domain).versionId, versionNumber: 1, authorId: author.id, visibility: "FOLLOWERS_ONLY" }).returning({ id: schema.publications.id });

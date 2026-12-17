@@ -29,6 +29,13 @@ describe("character PDF POST", () => {
     expect(mocks.media).toHaveBeenCalledWith(expect.objectContaining({ id }), expect.objectContaining({ viewerId: "clerk-user", signal: expect.any(AbortSignal) }));
     expect(mocks.render).toHaveBeenCalledWith(expect.objectContaining({ id }), { style: "vesper", density: "auto", orientation: "landscape", workbench: true, color: false }, expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
+  it("passes selected sections to the renderer and rejects an orphaned guide before lookup", async () => {
+    expect((await POST(request({ modules: ["guide"] }), params)).status).toBe(400);
+    expect(mocks.snapshot).not.toHaveBeenCalled();
+    const modules = ["inventory", "vehicles"];
+    expect((await POST(request({ modules }), params)).status).toBe(200);
+    expect(mocks.render).toHaveBeenCalledWith(expect.objectContaining({ id }), expect.objectContaining({ modules }), expect.anything());
+  });
   it("reports unavailable artwork as a count without exposing source diagnostics", async () => {
     mocks.media.mockImplementation(async snapshot => ({ ...snapshot, pdfMedia: { heritages: {}, icons: {}, warnings: ["private artwork source unavailable"] } }));
     const result = await POST(request(), params);

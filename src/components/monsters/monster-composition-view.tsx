@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CompositionTree, EntityPreview, type CompositionNode } from "@/components/preview/entity-preview";
 import { CompactHierarchyBranch } from "@/components/characters/compact-hierarchy";
+import { LinkedResources } from "@/components/characters/linked-resources";
 import { InstrumentDialogFrame } from "@/components/ui/instrument-dialog";
 import type { SandboxPreviewItem } from "@/components/library/library-item-preview";
 import type { MonsterComponentPin } from "@/lib/monsters/composition";
@@ -15,27 +16,8 @@ import { mapPayloadToPreviewItem } from "@/components/library/version-preview-bu
 import { loadMonsterComponentPreview, type MonsterPreviewContext } from "./monster-component-preview";
 import "./monster-template-preview.css";
 
-type Branch = { pin: MonsterComponentPin; reference: MonsterReference; children: Branch[]; slot?: MonsterSlot; truncated?: boolean };
-/** Follow recorded edges only. A missing or ambiguous saved version never selects today's row. */
-export function monsterCompositionBranches(definition: PinnedDefinition, slots: MonsterSlot[]): Branch[] {
-  const pins = definition.componentPins ?? [];
-  let remaining = 5000;
-  function walk(reference: MonsterReference, ancestors: string[] = []): Branch | null {
-    if (--remaining < 0) return null;
-    const matches = pins.filter(pin => pin.kind === reference.kind.toLowerCase() && pin.id === reference.id && (reference.versionId ? pin.versionId === reference.versionId : true));
-    const pin = matches.length === 1 ? matches[0] : matches.find(pin => pin.versionId === null);
-    if (!pin) return null;
-    const truncated = ancestors.includes(pin.key) || ancestors.length >= 24;
-    const path = [...ancestors, pin.key];
-    const slot = pin.kind === "primitive" ? slots.find(slot => slot.primitiveId === Number(pin.id) && slot.isMirrored === reference.isMirrored && slot.dependencyVersions?.includes(pin.key)) : undefined;
-    return { pin, reference, ...(slot ? { slot } : {}), ...(truncated ? { truncated: true } : {}), children: truncated ? [] : pin.links.flatMap(link => {
-      const versionId = "versionId" in link ? link.versionId : link.data["versionId"];
-      const child = walk({ kind: link.kind.toUpperCase() as MonsterReference["kind"], id: String(link.id), versionId: typeof versionId === "string" ? versionId : null, quantity: reference.quantity * Number(link.data["quantity"] ?? 1), isMirrored: reference.isMirrored !== (link.data["isMirrored"] === true) }, path);
-      return child ? [child] : [];
-    }) };
-  }
-  return definition.references.flatMap(reference => { const branch = walk(reference); return branch ? [branch] : []; });
-}
+import { monsterCompositionBranches, type Branch } from "@/lib/monsters/saved-composition";
+export { monsterCompositionBranches };
 
 /** Costs come from the selected saved graph, never current Library dependencies. */
 export function monsterSavedPreviewContext(pin: MonsterComponentPin, pins: MonsterComponentPin[], slots: MonsterSlot[]): MonsterPreviewContext {
@@ -115,6 +97,7 @@ function PinnedCompositionDialog({pin, pins, slots, onClose, onOpen}: {pin: Mons
   }, [pin, pins, slots]);
   return <dialog ref={dialog} className="sw-monster-component-dialog" onCancel={event => {event.preventDefault(); onClose();}}>
     <InstrumentDialogFrame title={pin.name} kicker="Saved component" onClose={onClose}>
+      <LinkedResources targetKey={pin.key} adjustOnly />
       {error ? <p role="alert">{error}</p> : item ? <EntityPreview item={item} callbacks={{preferLocalSubLinks:true,onSubLinkClick:link => {
         const edge = pin.links.find(edge => String(edge.id) === link.targetId && edge.kind === link.targetType.toLowerCase());
         const version = edge ? ("versionId" in edge ? edge.versionId : edge.data["versionId"]) : null;

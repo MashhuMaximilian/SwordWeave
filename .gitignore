@@ -77,6 +77,13 @@ t4.tsx
 # Private planning notes and production repair snapshots
 /.local-plans/
 
+# Local publication sources, large generated volumes and handoff copies.
+# Versioned website downloads and their release manifests live under public/ and docs/.
+/output/book-art/
+/output/pdf/
+/output/publications/
+/output/release/
+
 # Native character-PDF Python runtime and verification caches
 __pycache__/
 *.py[cod]

@@ -12,7 +12,23 @@ export function resolvePinnedNode(kind: EntityKind, entry: LoadedNode, pins: rea
   const selected = entry.versions.find(v => v.id === versionId);
   const metadata = { workspacePinnedVersions: unique, workspaceVersionNumber: selected?.number ?? null, ...(unique.length > 1 ? { workspacePinnedSnapshots: entry.versions.filter(v => unique.includes(v.id)) } : {}) };
   const failure = (reason: string) => ({ row: { ...entry.row, ...metadata, workspaceVersionIssue: reason }, links: entry.links, versionId, latestVersionId: latest });
-  if (unique.length > 1) return failure("This piece has different pinned versions on this character. Choose a single version before editing its rules or moving its memberships.");
+  if (unique.length > 1) {
+    const conflict = failure("This piece has different pinned versions on this character. Choose a single version before editing its rules or moving its memberships.");
+    if (kind !== "primitive") return conflict;
+    // Keep edits blocked on the shared node. A specific item membership can
+    // still name exactly one pin. Resolve deltas here, while the history is
+    // present, and pass only the fields needed to identify each permission.
+    const variants = unique.flatMap(pin => {
+      const { row } = resolvePinnedNode(kind, entry, [pin]);
+      return row["workspaceVersionIssue"] ? [] : [{
+        versionId: pin, name: row["name"], category: row["category"], buCost: row["buCost"],
+        workspaceVersionNumber: row["workspaceVersionNumber"], narrativeRule: row["narrativeRule"],
+        hardModifiers: row["hardModifiers"], isMirrorable: row["isMirrorable"], mirrorBuCredit: row["mirrorBuCredit"],
+        mechanicalRule: row["mechanicalRule"], mechanicalOutputText: row["mechanicalOutputText"],
+      }];
+    });
+    return { ...conflict, row: { ...conflict.row, workspaceRuleVariants: variants } };
+  }
   if (unique.length && !selected) return failure("The pinned version is missing. Restore or explicitly choose a valid version before editing this piece.");
   const directPins = selected && selected.deltaKind === "FULL" ? readDependencyPins(selected.snapshot) : null;
   if (!selected || (selected.id === latest && !unique.length)) return { row: { ...entry.row, ...metadata }, links: directPins ?? entry.links, versionId, latestVersionId: latest };

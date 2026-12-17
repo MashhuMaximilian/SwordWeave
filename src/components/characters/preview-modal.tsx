@@ -1,5 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import type { EntityKey, EntityKind, WorkspaceEdge } from "@/lib/character/workspace/model";
+import { compositionRow, primitiveForMembership } from "@/lib/character/workspace/composition-row";
+import { useCharacterSupplyGraph } from "@/lib/hooks/use-character-supply-graph";
+import { AttackerPb } from "@/components/play/primitive-play-note";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useModalStack } from "@/components/ui/modal-stack";
+import { usePreviewResources } from "./linked-resources";
 import { EntityPreview } from "@/components/preview/entity-preview";
 import {
   libraryCompositeId,
@@ -114,6 +119,8 @@ function ModalEntityPreview({
  */
 export function useEntityPreview() {
   const stack = useModalStack();
+  const previewResources = usePreviewResources();
+  const pb = useContext(AttackerPb);
 
   function openPreview(opts: {
     item: SandboxPreviewItem;
@@ -129,14 +136,50 @@ export function useEntityPreview() {
       label: item.row?.name ?? "Preview",
       category: category ?? null,
       content: (
+        <AttackerPb.Provider value={pb}>
+        {previewResources?.(`${item.kind}:${item.row.id}`)}
         <ModalEntityPreview
           item={item}
           {...(callbacks ? { callbacks } : {})}
           {...(actionBar ? { actionBar } : {})}
         />
+        </AttackerPb.Provider>
       ),
     });
   }
 
   return { openPreview };
+}
+
+/** A nested sheet preview must use the rules that were actually saved. Only
+ * the explicit source and history buttons leave the supplied graph. */
+export function useBoundSheetPreview(characterId?: string) {
+  const graph = useCharacterSupplyGraph(characterId);
+  const { openPreview } = useEntityPreview();
+  function openBound(kind: EntityKind, id: string | number,
+    membership?: Pick<WorkspaceEdge, "isMirrored" | "versionId">): boolean {
+    const key: EntityKey = `${kind}:${id}`;
+    const base = graph?.nodes.find(n => n.key === key);
+    if (!graph || !base) return false;
+    const node = primitiveForMembership(base, membership);
+    const row = compositionRow(graph, node);
+    if (kind === "primitive") row["mirroredOnSheet"] = membership?.isMirrored === true;
+    const target = kind.toUpperCase();
+    const href = `/library/item/${target}:${id}`;
+    openPreview({
+      item: { kind, row } as SandboxPreviewItem,
+      category: target,
+      actionBar: { openSourceHref: href, versionHistoryHref: href + "/versions" },
+      callbacks: {
+        preferLocalSubLinks: true,
+        onSubLinkClick: link => {
+          const child = link.targetType.toLowerCase() as EntityKind;
+          const edge = graph.edges.find(e => e.parent === key && e.child === `${child}:${link.targetId}`);
+          if (edge) openBound(child, link.targetId, edge);
+        },
+      },
+    });
+    return true;
+  }
+  return { graph, openBound };
 }

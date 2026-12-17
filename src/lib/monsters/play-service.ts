@@ -3,6 +3,7 @@ import {db,withDatabaseTransaction} from "@/db/client";
 import {monsterCopies} from "@/db/schema/monsters";
 import {parseOccurrence} from "@/lib/character/consequences/validation";
 import {playMutationSchema,PlayConflict} from "@/lib/play-state/model";
+import {isResourceField} from "@/lib/play-state/resources";
 import {readPlayState,mutatePlayState} from "@/lib/play-state/service";
 import {monsterCopyDefinition} from "./copy-definition";
 import {resolveMonsterComposition} from "./composition";
@@ -13,6 +14,9 @@ export async function mutateMonsterPlay(userId:string,id:string,raw:unknown){
  return withDatabaseTransaction(async()=>{
   const [copy]=await db.select().from(monsterCopies).where(and(eq(monsterCopies.id,id),eq(monsterCopies.userId,userId))).for("update");
   if(!copy)throw new Error("Play copy not found.");
+  if (mutation.changes.every(change => isResourceField(change.field))) {
+    return mutatePlayState("MONSTER_PLAY_COPY", copy.id, mutation);
+  }
       const definition = await monsterCopyDefinition(copy);
       const slots = definition.resolvedSlots ?? await resolveMonsterComposition(definition, copy.userId,undefined,{trustedPinnedComposition:!!copy.templateVersionId&&Array.isArray(definition.componentPins)});
       for (const change of mutation.changes) {

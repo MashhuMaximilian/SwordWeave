@@ -3,6 +3,7 @@ import type {
   appraiseEncounter,
   EncounterDefinition,
 } from "@/lib/encounters/model";
+import { budgetRows } from "@/lib/encounters/budget";
 export function EncounterBudgetReadout({
   draft,
   appraisal,
@@ -10,7 +11,7 @@ export function EncounterBudgetReadout({
 }: {
   draft: EncounterDefinition;
   appraisal: ReturnType<typeof appraiseEncounter>;
-  onEditParty: () => void;
+  onEditParty?: () => void;
 }) {
   return (
     <section
@@ -19,17 +20,17 @@ export function EncounterBudgetReadout({
     >
       <header>
         <strong>Budget comparison</strong>
-        <button
+        {onEditParty && <button
           type="button"
           className="sw-encounter-text-action"
           onClick={onEditParty}
         >
           Edit party
-        </button>
+        </button>}
       </header>
       <table>
         <caption className="sr-only">
-          Party and opposition budgets, with equipment counted separately
+          Budget and independent actor totals for each side
         </caption>
         <thead>
           <tr>
@@ -39,23 +40,15 @@ export function EncounterBudgetReadout({
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <th scope="row">Creature</th>
-            <td>{draft.partyBu ?? "—"}</td>
-            <td>{appraisal.missing ? "…" : appraisal.enemyBu}</td>
-          </tr>
-          <tr>
-            <th scope="row">Items</th>
-            <td>{draft.partyItemBu ?? "—"}</td>
-            <td>{appraisal.missing ? "…" : appraisal.enemyItemBu}</td>
-          </tr>
-          <tr className="sw-encounter-readout-total">
-            <th scope="row">Combined</th>
-            <td>{appraisal.partyTotal ?? "—"}</td>
-            <td aria-live="polite">
-              {appraisal.missing ? "…" : appraisal.enemyTotal}
-            </td>
-          </tr>
+          {budgetRows.map(([key, label]) => (
+            <tr key={key} className={key === "total" ? "sw-encounter-readout-total" : undefined}>
+              <th scope="row">{label}</th>
+              <td>{appraisal.party[key] ?? "—"}</td>
+              <td aria-live={key === "total" ? "polite" : undefined}>
+                {appraisal.missing ? "…" : appraisal.opposition[key]}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
       {appraisal.difference !== null && (
@@ -68,9 +61,9 @@ export function EncounterBudgetReadout({
         </p>
       )}
       <p className="sw-encounter-help">
-        {appraisal.count} enemies
-        {draft.partySize === null ? "" : ` · ${draft.partySize} party members`}.
-        BU compares budgets, not difficulty.
+        External BU includes equipment, companions, vehicles and other agreed support.
+        Combined BU adds that subtotal to base BU. Personal stats stay unchanged.
+        {draft.partySize === null && " Enter the party size to compare independent actors."}
       </p>
     </section>
   );

@@ -116,7 +116,9 @@ beforeEach(() => {
   mocks.rows.set(primitives, [
     { id: 1, name: "Domain of Embers", category: "DOMAIN", buCost: 6, mirrorBuCredit: 2, userId: null, isPublic: true },
     { id: 2, name: "Verb Tier I", category: "VERB_TIER", buCost: 0, mirrorBuCredit: 0, userId: null, isPublic: true },
-    { id: 19, name: "Minor Die Block", category: "INTENSITY_DICE", buCost: 0, mirrorBuCredit: 0, userId: null, isPublic: true },
+    { id: 19, name: "Minor Die Block", category: "INTENSITY_DICE",
+      mechanicalRule: { family: "DICE", bindings: { dice: "1d4" } },
+      mechanicalOutputText: "Unlock [1d4] damage or healing output.", buCost: 0, mirrorBuCredit: 0, userId: null, isPublic: true },
     { id: 32, name: "Touch Range", category: "RANGE", buCost: 0, mirrorBuCredit: 0, userId: null, isPublic: true },
   ]);
 });
@@ -214,12 +216,38 @@ describe("Quickbuild creation API", () => {
     mocks.rows.set(primitives, [
       ...(mocks.rows.get(primitives) ?? []),
       { id: 3, name: "Near Range", category: "RANGE", buCost: 4, isPublic: true },
-      { id: 4, name: "Standard Die Block", category: "INTENSITY_DICE", buCost: 2, isPublic: true },
+      { id: 4, name: "Standard Die Block", category: "INTENSITY_DICE",
+        mechanicalRule: { family: "DICE", bindings: { dice: "1d6" } },
+        mechanicalOutputText: "Unlock [1d6] damage or healing output.", buCost: 2, isPublic: true },
     ]);
     expect((await POST(request())).status).toBe(201);
     const slots = mocks.writes.mock.calls.find(call => call[0] === characterPrimitives)?.[1] as Array<{ primitiveId: number }>;
     expect(slots.map(p => p.primitiveId)).toEqual([1, 2, 3, 4]);
     expect(mocks.created?.["buSpent"]).toBe(12);
+  });
+  it("keeps the minor die if the heritage contains only a bonus despite a die-like name and category", async () => {
+    mocks.rows.set(heritagePrimitives, [
+      ...(mocks.rows.get(heritagePrimitives) ?? []),
+      { templateId: "lineage", primitiveId: 390, isMirrored: false },
+    ]);
+    mocks.rows.set(primitives, [
+      ...(mocks.rows.get(primitives) ?? []),
+      { id: 390, name: "Heavy Die Block", category: "INTENSITY_DICE", buCost: 4,
+        mechanicalOutputText: "Add +1d8 to Action.Damage.", isPublic: true },
+    ]);
+    expect((await POST(request())).status).toBe(201);
+    const slots = mocks.writes.mock.calls.find(call => call[0] === characterPrimitives)?.[1] as Array<{ primitiveId: number }>;
+    expect(slots.map(p => p.primitiveId).sort((a,b) => a-b)).toEqual([1, 2, 19, 32, 390]);
+    expect(mocks.created?.["buSpent"]).toBe(10);
+  });
+  it("rejects a damaged free die definition instead of silently granting an incorrect one", async () => {
+    const rows = mocks.rows.get(primitives) as Array<Record<string, unknown>>;
+    mocks.rows.set(primitives, rows.map(row => row["id"] === 19
+      ? { ...row, mechanicalRule: { family: "DICE", bindings: { dice: "1d8" } } } : row));
+    const reply = await POST(request());
+    expect(reply.status).toBe(400);
+    expect(await reply.text()).toContain("foundations are unavailable");
+    expect(mocks.writes).not.toHaveBeenCalled();
   });
   it("chooses the canonical free foundations despite identically named public forks", async () => {
     mocks.rows.set(primitives, [

@@ -27,8 +27,9 @@ import {
 } from "./proposal-actions";
 import {
   CharacterCapabilityConflictError, CharacterPrimitiveConflictError, creationStepKinds, draftV1, performPinnedCharacterCreationStep, preparePinnedCharacterCreation, previewCharacter,
-  previewCharacterInput, StaleCharacterCreationError, type CharacterCreationPreview,
+  previewCharacterInput, StaleCharacterCreationError,
 } from "./proposal";
+import { creationMessage } from "./creation-message";
 import { characterReviewResultMeta, characterReviewToolMeta, registerCharacterReviewResource } from "./review-resource";
 import { readGuideRules } from "./rules";
 import { prepareSessionNote, prepareSessionNoteInput, previewSessionNote, previewSessionNoteInput, saveSessionNote, saveSessionNoteInput } from "./session-notes";
@@ -64,40 +65,6 @@ function failure(message: string, code?: string): CallToolResult {
 
 function toolSecurity(...scopes: string[]) {
   return { securitySchemes: [{ type: "oauth2", scopes }] };
-}
-
-function creationMessage(preview: CharacterCreationPreview) {
-  const names = { verbTier: "Verb tier", domain: "Domain", range: "Range", dieType: "Die type" } as const;
-  const category = { verbTier: "VERB_TIER", domain: "DOMAIN", range: "RANGE", dieType: "INTENSITY_DICE" } as const;
-  const lines = Object.keys(names).map(key => {
-    const access = key as keyof typeof names;
-    const selected = preview.normalized.placements.filter(piece => !piece.isMirrored && piece.category === category[access]);
-    const baseline = access === "range" ? "Touch (0 BU)" : "1d4 (0 BU)";
-    return `**${names[access]}** — ${preview.normalized.startingAccess[access] === "freeBaseline" ? baseline : selected.map(piece => piece.name).join(", ") || "Choose a primitive"}`;
-  });
-  const drawbacks = preview.normalized.placements.filter(piece => piece.isMirrored);
-  for (const piece of drawbacks) {
-    lines.push([`**Mirrored drawback · ${piece.name}** (${piece.mirrorCredit} BU credit)`,
-      piece.drawback?.description, piece.drawback?.eligibilityNotes].filter(Boolean).join("\n\n"));
-  }
-  for (const capability of preview.normalized.capabilities ?? []) {
-    const members = capability.members.map(member => `${member.quantity > 1 ? `${member.quantity} × ` : ""}${member.name} (${member.role.toLowerCase()})`);
-    const label = capability.authored?.forkedFrom ? ` · Private fork of ${capability.authored.forkedFrom.name}`
-      : capability.authored ? " · New private capability" : "";
-    lines.push(`**${capability.name}**${label} — ${members.join(", ")}.`);
-  }
-  const forks = new Set(preview.normalized.placements.flatMap(({ name, authored }) =>
-    authored?.forkedFrom ? [`${name} from ${authored.forkedFrom.name}`] : []));
-  if (forks.size) lines.push(`**Private forks** — ${[...forks].join(", ")}.`);
-  lines.push(...preview.validationErrors.map(issue => issue.message), ...preview.tableQuestions);
-  const otherMissing = preview.missing.filter(field => !field.startsWith("startingAccess."));
-  if (otherMissing.length) lines.push(`Still needed for this draft · ${otherMissing.join(", ")}.`);
-  const { physical, mental, magical, proficient } = preview.normalized.attributes;
-  if (physical !== undefined && mental !== undefined && magical !== undefined) {
-    lines.push(`Physical ${physical}, Mental ${mental}, Magical ${magical}${proficient ? ` · Proficient in ${proficient.toLowerCase()}` : ""} · ${preview.normalized.size.toLowerCase()} size`);
-  }
-  lines.push(`Level ${preview.budget.level} starts with ${preview.budget.startingBu} BU. Selected primitives cost ${preview.budget.positiveSpent} BU before ${preview.budget.mirrorCredit} BU of eligible drawback credit.`);
-  return lines.join("\n\n");
 }
 
 function advancementMessage(data: Awaited<ReturnType<typeof previewCharacterAdvancement>>) {

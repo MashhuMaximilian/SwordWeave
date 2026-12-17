@@ -58,6 +58,7 @@ function CompanionPanel({ characterId, companion }: { characterId: string; compa
           </Link>
         )}
       </div>
+      {playCopyId && <p className="text-sm text-muted-foreground">Use the play sheet for current Vitality and ongoing consequences. This copy keeps the rules it was given, even when the shared template changes.</p>}
       {bestiary ? (
         <MonsterTemplatePreview id={bestiary.id} version={bestiary.version} displayName={name}
           compact hideActions initialSection="story" />

@@ -111,7 +111,7 @@ const TARGET_HELP: Partial<Record<ModifierTarget, string>> = {
   action_roll:
     "Attack rolls, Physical/Mental/Magical saves, or a named roll such as initiative or a profession check. For Awareness or Fieldcraft, use Practice checks.",
   damage_healing_output:
-    "The numeric or dice output produced as damage or healing when the rule resolves.",
+    "A specific output or modifier. To grant a die type, use Output die instead. Ordinary attacks roll PB dice per hit. Healing uses its own rule.",
   targeting:
     "Who or what the capability can affect and the geometric shape it can use.",
   duration: "How long an effect remains active after it is created.",

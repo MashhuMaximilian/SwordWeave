@@ -61,7 +61,10 @@ export async function loadCreationCapabilityPrimitives(clerkId: string, ids: rea
     inArray(primitives.id, ids), gte(primitives.buCost, 0), directPrimitivePinCondition,
     visibilityCondition("PRIMITIVE", sql`${primitives.id}`, sql`${primitives.userId}`, clerkId, sql`${primitives.isPublic}`),
   ));
-  return new Map(rows.map(({ snapshot, ...child }) => [child.id, { ...child, freeFoundation: false, snapshotDigest: digest(snapshot) }]));
+  return new Map(rows.map(({ snapshot, ...child }) => [child.id, { ...child, freeFoundation: false, snapshotDigest: digest(snapshot),
+    ...(child.category === "INTENSITY_DICE" ? { snapshot: {
+      mechanicalRule: snapshot["mechanicalRule"], mechanicalOutputText: snapshot["mechanicalOutputText"],
+    } as Record<string, unknown> } : {}) }]));
 }
 
 /** Both the proposal and catalogue use the same exact, visible and reproducible capability slice. */

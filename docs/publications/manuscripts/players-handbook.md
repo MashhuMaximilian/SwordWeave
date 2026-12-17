@@ -1,6 +1,6 @@
 # SwordWeave Player's Handbook
 
-Rules edition: **v0.1 alpha** · 12 October 2026 · Free digital edition.
+Rules edition: **v0.1 alpha** · Revised 16 December 2026 · Free digital edition.
 
 
 ## Read, make, play
@@ -135,25 +135,25 @@ You can attempt ordinary tasks without training. Training adds the applicable Pr
 
 A character foundation needs owned verb and domain access in its character build. A **verb tier** establishes the kind of change you can attempt; a **domain** establishes the subject you can work with. Read their actual definitions. Equipment cannot substitute for those foundation requirements.
 
-When the corresponding categories are absent, Touch range and 1d4 output are free baselines. Further reach and different output dice can be acquired through suitable primitives. Larger output, several targets or unusual selectivity can still change an attempt's pressure and cost.
+If you lack an acquired range or output category, you have free Touch reach or the free d4 type, respectively. A working still needs a way to do what you propose. When it supports an ordinary damaging attack, roll one die of the eligible type for each point of your current Proficiency Bonus (PB) on a hit. For example, a level 1 attacker at PB +2 with d4 rolls 2d4.
 
 Prices in the Library and builder are suggestions and authored choices. You may invent a primitive, choose a price and discuss it with the DM. Conditions, limits and stacking can justify different prices. The DM can accept the proposal or ask you to adjust it before using it at their table.
 
 > **Example — Mira's purchases**
 >
-> Mira's player chooses base attributes Physical 3, Mental 3 and Magical 4, with Magical as the proficient attribute. The player then builds this ledger using the current canonical entries:
->
-> | Primitive | BU |
-> | --- | ---: |
-> | Verb Access Tier II | 8 |
-> | Water through Domain Access Tier I | 4 |
-> | Near Range | 4 |
-> | d8 output permission | 4 |
-> | Knowledge proficiency | 4 |
-> | **Total purchased** | **24** |
-> | **Unspent from 25** | **1** |
->
-> The scope of the Water domain and verb permission still governs her workings. Near reaches up to 30 ft. Owning d8 permits that die type; the chosen number of dice and the particular result are discussed when she describes an action.
+> Mira starts with Physical 3, Mental 3 and Magical 4. She chooses Magical as her proficient attribute. Here is how her player spends the starting budget.
+
+| Primitive | BU |
+| --- | ---: |
+| Verb Access Tier II | 8 |
+| Water through Domain Access Tier I | 4 |
+| Near Range | 4 |
+| d8 output permission | 4 |
+| Knowledge proficiency | 4 |
+| **Total purchased** | **24** |
+| **Unspent from 25** | **1** |
+
+Mira's Water domain and verb still govern what she can do. Near reaches up to 30 ft. She can use d8 in a suitable working. At PB +2 an ordinary damaging hit deals 2d8. Moving water into a kettle needs no damage roll.
 
 Mira's level 1 Proficiency Bonus is 2. Her trained Knowledge bonus is Mental 3 plus PB 2, for +5. If Magical is selected for her DC, the baseline is 5 + PB 2 + Magical 4 = **11**. Her baseline maximum Vitality is (10 + PB 2) × level 1 = **12**, before relevant modifiers.
 
@@ -220,6 +220,8 @@ These questions are a way to read a working, not a requirement to purchase one p
 **Default reference — access tiers.** The base verb, domain and structure families use four access tiers with suggested anchors of 4, 8, 12 and 16 BU. Their meanings differ by family. Verb Tier II describes changing existing states; Domain Tier II describes a different breadth of subjects. Owning one does not grant the other.
 
 Range and output use their own ladders. Near Range permits 30 ft with a current suggested cost of 4 BU. The d8 output permission also has a current suggested cost of 4 BU, but it grants a die type, not distance. A shared price does not make two primitives interchangeable. The reference tables collect these base definitions; authors and the table can agree different prices for their actual rules.
+
+A reachable hand can work at Touch. The bucket hanging ten feet down the well is a job for Close (2 BU) or suitable greater reach. At the other side of a 25 ft canal, Near is enough. Choose the [reach and output](#reach-and-output) that match what you actually want to do.
 
 :::figure composition
 
@@ -292,6 +294,14 @@ If the agreed cost is Vitality, record the amount and timing. If it is lost acce
 
 An attempt can have a small or negligible cost when the situation supports it. Ambition, urgency and danger affect the appraisal. **BU buys reusable mechanics; execution has its own agreed consequences.** Do not spend BU every time you use a purchased primitive unless a particular agreed rule establishes a different purchase or consumption arrangement.
 
+### Improvise with what you own
+
+The bell makers have left their patterns to dry in a loft. A roof tile slips. Water streams down the wall toward the chalk marks. Mira has never written a capability for this, but she can reshape existing water within Near. She can see the leak 20 ft away.
+
+“I want to bend the stream round the patterns and into the drain.” The table agrees that a narrow channel can last while Mira keeps a hand on the wall. She can do it without a roll or extra Cost if she starts now. She can let go once someone moves the patterns. If she leaves first, the stream returns to its old course.
+
+A second seam opens. Catching both streams while climbing the ladder would leave Mira exposed. She can accept that risk, ask a friend to move the lower tray or let one pattern wash away. A permanent repair to the stone would need other access. She could later agree to buy the missing primitive from available BU. Taking a bigger consequence today cannot buy that permission.
+
 ### Try the construction in a scene
 
 Test more than its most favorable use. Ask what happens when the target is hidden, the proposed result is larger, the actor is interrupted or two rules contribute at once. Clarify missing terms before the construction becomes hard to apply during a tense scene.
@@ -343,6 +353,25 @@ An attack tests whether an attempted attack succeeds. A saving throw tests an ac
 
 Read authored result floors, ceilings and fixed-result rules at their stated scope. A minimum check result does not raise the attribute itself. An attribute increase can instead affect every derived number based on it. Do not add an automatic natural-20 success, natural-1 failure or critical-damage multiplier unless the table or an authored rule has established one.
 
+### Read the attack and the hit separately
+
+The attack bonus tells you what to add to the d20. The output die tells you what to roll for damage. **On an ordinary hit, roll a total number of those dice equal to your current PB.** A level 10 character with PB +4 and an eligible d6 deals 4d6 per hit. There is no extra die on top and no extra Strain for reaching 4d6. Keep any separate damage modifier. Your +7 to hit stays on the attack check.
+
+| Character level | PB | Ordinary d6 hit |
+| --- | ---: | ---: |
+| 1–4 | +2 | 2d6 |
+| 5–8 | +3 | 3d6 |
+| 9–12 | +4 | 4d6 |
+| 13–16 | +5 | 5d6 |
+| 17–20 | +6 | 6d6 |
+| 21–24 | +7 | 7d6 |
+
+The pattern continues every four levels. Level 30 has PB +9. Keep d6 on the acquisition and read the new total when PB changes. Leave earlier rolls as they happened. Monsters use their own current PB in the same way.
+
+**Read exceptions literally.** A source might state that a brittle charm deals exactly 3 damage when it breaks. Keep that fixed amount. Leave healing, mitigation, ongoing ticks, payments and attack counts at their own values. If an old note mixes dice from two sources, check which dice do what before changing the expression.
+
+**A save example.** Water surges under the gantry. The attacker has PB +4 and d6 output. Before anyone rolls, the table agrees on a Physical save against DC 14. A failure deals 4d6 Magical Water damage. A success avoids the wave. A working that promises half damage on success keeps that outcome. Never assume every successful save halves damage.
+
 ### Advantage can stack
 
 **Default.** Apply the sources' conditions and uniqueness rules, then cancel advantage and disadvantage one-for-one. Each remaining stack adds one resolution die. Roll N + 1 dice for N net stacks: keep the highest for advantage and the lowest for disadvantage. With none remaining, roll one die. Add the applicable static bonus once after selecting the die.
@@ -357,7 +386,7 @@ A combat round is a shared problem. Your party can coordinate a plan, resolve si
 
 ### Council: make the plan understandable
 
-Describe one coherent Main Intent. Coordinate with your allies and establish which actions depend on another result. The DM describes what the opposition is visibly attempting. Check access, timing, scope and stakes before commitment.
+Describe one coherent Main Intent by default. Coordinate with your allies and establish which actions depend on another result. The DM describes what the opposition is visibly attempting. Check access, timing, scope and stakes before commitment. The same rhythm helps in a compressed rescue or chase when order matters. Let an ordinary conversation flow freely.
 
 **Default tracks:** Fast resolves Complexity 0–1; Measured resolves 2–3; Heavy resolves 4+. Complexity concerns timing dependencies, not a ranking of damage or power. A straightforward powerful strike need not become Heavy merely because it has large output. Agree a rushed or altered timing with its actual access and consequences.
 
@@ -369,6 +398,8 @@ Use a **Reaction Clash** when opposing intents meet within a track and arriving 
 
 Use an **Active Contest** when efforts directly oppose: holding a door against someone forcing it open, or slipping past a watchful opponent. Agree a suitable approach for each side. Use the relevant combined practice bonus once where a practice applies. The higher result wins the immediate struggle.
 
+**Guidance.** If the only question is who holds the door, one contest can settle it. If someone must move a child clear before the door slams, settle that timing separately when the order changes the outcome. A helper can brace the hinge or take the child's hand. Agree what that help makes possible. Taking damage alone never cancels an intent. Revisit the attempt if an agreed condition fails or a required support gives way.
+
 Losing timing does not automatically erase your Main Intent. If a guard rings a bell before you seize their arm, the alarm has sounded; seizing the arm may still be possible. If your plan has become impossible, pivot: redirect it, reduce the scope or accept another sensible consequence before resolution.
 
 ### One independent reaction
@@ -378,6 +409,20 @@ Losing timing does not automatically erase your Main Intent. If a guard rings a 
 Pause the triggering event, resolve the reaction, then continue. A reaction can occur before or after your Main Intent. It does not automatically cancel the event it responds to.
 
 **Example.** Neri catches an ally slipping beside them. Being nearby and able to catch them establishes the opportunity. Saving everyone falling across a distant broken bridge is a different scope; spending a Reaction Slot alone does not grant that rescue.
+
+### One intent can contain several attacks
+
+Ordinarily one Main Intent does not give a series of attacks. Check your [action economy permissions](#action-economy-permissions). **Multiattack** gives two attacks with the designated attack. Each gets its own check. With PB +4 and d8 damage, one hit and one miss deal 4d8. Two hits deal 4d8 each. Damage can scale. The count stays two.
+
+**Scaling Multiattack** lets you roll the count once. If d6 and d8 are both eligible, name the count die now. The attack must separately support the die used for damage. Agree the targets, timing, possible count, per-hit output, extra effects, stakes and Cost for the whole sequence before rolling.
+
+At PB +4, you declare 1d8 attacks with an eligible d8 attack. You roll a 6. Make six separate attack checks. Six hits would deal 24d8 across those hits. Four hits deal 16d8. Apply each hit to its actual recipient and check defenses separately. A high count within the agreement adds no surprise Cost.
+
+You can propose 2d8 attacks or 6d8 damage per hit with Scaling Multiattack. Each changes the pressure. Judge the scene before committing. An exciting risk may deserve a chance, and the total alone never dictates the Strain grade. Neither permission adds another Main Intent. Check the source before repeating a special effect.
+
+**Other opportunities.** While Core Action Multiplication (Haste Vector) is active, declare both Main Intents at Council. Place each by its own dependencies. A creature's Legendary Cadence instead refreshes its stated opportunities at Council. Its sheet names the eligible actions and their timing. Check each grant before combining them.
+
+:::figure sequence
 
 ### Move across the round
 
@@ -408,7 +453,7 @@ Before the next Council, record damage, costs, current positions, continuing req
 
 ## Push the limits
 
-Owned access establishes what you can propose. The particular attempt establishes how much pressure it creates. d10 output and Very Far reach do not make four dice against a distant crowd as effortless as one die at Touch range. Describe the chosen output, recipients, area, distance, duration and timing; the table appraises the whole result.
+A character or monster can improvise and scale. Begin with what you own and what the scene provides. At PB +4, four d10s on an ordinary eligible hit already belong to the baseline. Reaching several people at Very Far through a raging storm could still be demanding. Describe output, recipients, shape, placement, distance, duration and timing together.
 
 :::figure access
 
@@ -416,7 +461,7 @@ Owned access establishes what you can propose. The particular attempt establishe
 
 Scale asks how much is affected. Impact asks how strongly the result changes it. Complexity asks how the working's parts depend on each other. Environment, opposition, available support and urgency matter too.
 
-Raising dice count, area, targets or duration does not require a separate acquisition for every dial by default. It can increase Strain and Cost. Adding a new behavior, such as healing allies inside an enemy-harming blast, may require additional access and a different construction. Neither a bigger die nor a higher payment silently grants the behavior.
+You can negotiate changes to targets, shape, size, placement, duration and timing. Damage above the PB baseline, more recipients or a longer effect can increase Strain and Cost. Range and die type need appropriate access. So does a genuinely new behavior, such as healing allies inside a harmful blast. Offer a smaller version if the first proposal asks too much.
 
 **Core rule.** Locate a specific target through a relevant sense. Vision, granted blindsight, tremorsense or another suitable method can establish its location. Range alone does not reveal it. Without that location, propose targeting a known spot or area and resolve uncertainty; the desired creature might not be there.
 
@@ -560,6 +605,20 @@ Mirroring reverses a compatible rule within its actual scope: add/subtract, min/
 
 Creation fills ordinary budget first, then eligible drawback credit, then any remaining overflow. Going beyond ordinary allowance requires DM agreement; creation cannot exceed the next-level ceiling or permitted drawback debt. The digital sheet's later warnings do not substitute for that agreement.
 
+### Bring a companion or vehicle
+
+**At the table.** Name the individual, agree when they are here and who directs them, then read the actual sheet. A Bestiary entry describes what something is, the roles it can fill and who can act. A creature might be a monster in one story, an NPC, mount and companion in another. An NPC can have a full character sheet or a Bestiary build. A role alone never grants control or extra actions.
+
+**Example companion.** Brin is a ferry hound. He comes ashore with the ferrymaster and will carry a guide line to someone he can see. His player chooses a route at Council. He uses his own movement, Main Intent and eligible reaction. Crossing a calm deck needs no roll. Reaching the far quay in a storm might take longer, or require a nearer landing. If Brin strains a paw and cannot jump until it is bound, keep that consequence on his sheet even after the ferry docks.
+
+**Example vehicle.** The Reed Skiff takes one pilot, two passengers and 20 Load of cargo. Its pilot spends their own Main Intent to steer through the sluice and uses their own relevant roll and PB if uncertain. The skiff has no separate action. An explicitly autonomous mechanism could act within its written scope. Check which functions still need crew. A passenger can catch a line if they have the reach, trigger and reaction available.
+
+**On the sheet.** In edit mode, open Character foundation, then Companions. Choose **Add companion**, search or filter the Bestiary, check the version and add the chosen entry to your draft. You can use the same path for a vehicle. Name this individual and save the draft. On the saved sheet choose Companions, select the individual and choose **Open play sheet**. Each permitted copy has its own current Vitality, resources and ongoing consequences. Use the character PDF for the accompanying pages you can access.
+
+A public template grants no access to the private copy. To develop an individual, agree the change, review a revised build or version and keep that individual's current state. A change to a shared template leaves existing copies on their pinned rules. Growth needs no mandatory companion or vehicle level.
+
+**For encounter preparation.** Give the GM each participating companion's and vehicle's base BU and the actual equipment subtotal, including their gear. These contribute once to External BU. A shared skiff counts once for the group. Bringing it never raises your personal PB or Vitality.
+
 ## The primitive reference
 
 This is the base construction language, not a catalogue of finished powers. A family describes a kind of rule; a tier describes a family-specific permission. Write the bound subject, recipients, conditions and limits of the actual primitive you acquire. You do not gain all the examples in a family by owning its name.
@@ -582,12 +641,15 @@ These are separate purchases. Verb II is not Domain II. Domain access must ident
 | Range permission | Reach | Suggested BU |
 | --- | --- | ---: |
 | Touch | Self, contact or ordinary melee reach where appropriate | 0 |
+| Close | Up to about 10 ft | 2 |
 | Near | Up to 30 ft | 4 |
 | Far | Up to 60 ft | 8 |
 | Very Far | Up to 120 ft | 12 |
 | Extreme | Continuous reach beyond Very Far, up to approximately 3 miles | 24 |
 
-Extreme has no inaccessible gap at 121–239 ft. Its upper scope can extend by DM agreement. Range never supplies knowledge of a target: locate a specific target through an applicable sense, or use a genuinely authored alternative targeting method.
+Extreme covers the first step beyond Very Far and all the way out to about three miles. Agree any greater reach with the DM. You still need a way to locate the target. Cover, obstacles and the path of a projected effect still matter.
+
+**Choose the ruler together.** Feet are a reference. Use the setting's units, a map, paces or agreed landmarks. Keep the bands distinct and use the same scale for movement, areas and reach. For example, on a map where one space is five feet, Close spans about two spaces and Near spans six. A Medium traveller with 30 ft of movement can cover six such spaces across the round.
 
 | Output die permission | Suggested BU |
 | --- | ---: |
@@ -598,7 +660,9 @@ Extreme has no inaccessible gap at 121–239 ft. Its upper scope can extend by D
 | d12 | 16 |
 | d20 | 32 |
 
-An output permission establishes a die type for an appropriate damage or healing construction. It is not an automatic attack, heal, number of dice, number of recipients or delivery method. Appraise those details for the actual use. A character without an acquired range or output category uses the Touch and 1d4 baselines.
+Read the die as a **type**. A d8 permission can support an appropriate damage or healing construction. The working supplies the behavior, targets and delivery. Where the corresponding category is absent, use free Touch or the free d4 output type.
+
+**Ordinary damaging attack.** Roll as many dice of the eligible type as the attacker's current PB on each hit. At PB +3, d8 means 3d8 total. Reaching that baseline adds no Strain. Add explicit damage modifiers as written. Check a fixed exception or an unclear source before using the default. Keep other dice, including healing, mitigation, recurring ticks, costs and attack counts, under their own rules.
 
 ### Resolution and expression families
 
@@ -612,7 +676,7 @@ An output permission establishes a die type for an appropriate damage or healing
 
 **Targeting Arrays and Dimensional Sizing** establishes eligible arrangements, selectivity and spatial relationships. Define who can be included or excluded, the shape or target rule and relevant limits. Proposed actual area and recipients still enter appraisal; a field is not automatically harmless to allies.
 
-**Intensity and Damage Dice** establishes output dice or numerical intensity. Specify damage/healing behavior, source and domain where relevant. Increasing dice count expresses scale; it does not automatically add an unrelated behavior or permission.
+**Intensity and Damage Dice** establishes output dice or numerical intensity. Give the die type, behavior, source and domain. For an ordinary damaging attack, use current PB to find the total dice per hit. Scaling above that output can add pressure. A change of behavior needs its own support.
 
 ### Character foundation families
 
@@ -657,6 +721,23 @@ These families help authors express unusual workings precisely. They are not com
 **Temporal Ordering, Durations, and Stasis** changes ordering, time relationships or suspension. Identify whose actions or effects are affected, the permitted interval and the ending terms. Specify how this interacts with Council and the tracks; avoid an undefined instruction to “take another turn.”
 
 **Boss Action Economy and Encounter Rhythms** supports an explicitly authored creature rhythm. Record extra intents, reactions, triggers or opportunities, and make them legible before they resolve. “Boss” alone grants nothing. The shared rhythm remains Council → Fast → Measured → Heavy unless the table deliberately agrees an exception.
+
+### Action economy permissions
+
+| Published primitive | Permission | BU |
+| --- | --- | ---: |
+| Core Action Multiplication (Haste Vector) | One extra Main Intent per round while active. Declare both at Council and place each on its proper track. | 16 |
+| Legendary Cadence I | One legendary action each round | 18 |
+| Legendary Cadence II | Two legendary actions each round | 32 |
+| Legendary Cadence III | Three legendary actions each round | 45 |
+| Multiattack | Two attacks with the designated attack in one Main Intent. Damage can scale. | 12 |
+| Scaling Multiattack | Roll one eligible owned die for the attack count in one Main Intent. Both count and damage can scale. | 32 |
+
+Use the selected Cadence tier. It refreshes at Council. The creature specifies which actions qualify and when they occur. Check those terms before combining grants or repeating special effects. No grant here supplies extra movement or Reaction Slots by itself.
+
+For either Multiattack, settle the whole sequence first. Declare the designated attack, targets, timing, possible count, damage, special effects, stakes and Cost. With Scaling Multiattack choose the count die at declaration and roll the count once. Check every attack separately. Each ordinary hit uses full PB dice of the applicable output type. A miss contributes no hit damage. Preserve specific exceptions. Neither sequence buys unrelated actions.
+
+A high roll within the agreement carries no surprise surcharge. Judge the possible sequence in the scene. The purpose, risk, setting and Rule of Cool all matter. A large attempt can be demanding, but no dice total fixes a Strain grade.
 
 ### Additional families
 
@@ -705,7 +786,7 @@ Her practices use the full parent attribute. Prowess, Finesse and Fieldcraft are
 | Verb Access II | Permission to change existing states/properties within owned domain access: reshape, redirect, combine, separate, transfer or stabilize | 8 |
 | Water Domain I | Grounded water is an eligible subject; no permission to control every grounded domain or abstract meaning of water | 4 |
 | Near Range | Permit eligible workings up to 30 ft; use actual target location and path | 4 |
-| d8 Output | Permit d8 output in an appropriate damage/healing construction; no automatic number of dice or new behavior | 4 |
+| d8 Output | Permit d8 for eligible damage or healing. An ordinary damaging hit at PB +2 uses 2d8. | 4 |
 | Knowledge Proficiency | Add PB to applicable Knowledge checks where that training is not already supplied | 4 |
 
 **River Caravan Upbringing** organizes Verb II, Water I and Knowledge proficiency: 16 BU of the existing ledger. It describes canal work, communal repairs and the habit of asking where a current will go. It does not add a second charge for those acquisitions.
@@ -745,7 +826,7 @@ The baseline follows r = sqrt(25/25) = 1; attribute points ceil(3r) = 3; PB 1 + 
 
 **Turn the Current.** A capability referencing Guided Water's Verb II, Water I and Near Range ingredients. Redirect or reshape existing located water within 30 ft. State the actual path, volume, recipients and opposition before resolving. This does not automatically move a creature against its will; contest or another agreed resolution can be needed.
 
-**Water Impact.** Uses those ingredients and d8 output to drive existing water into one located target within 30 ft. **Example normal expression:** 1d8 Magical Water damage, projected through the actual path. At this table it uses an attack check with Magical training, +3, against the target's DC; it does not also demand a save by default. Appraise changed volume, recipients, timing or effort separately. This sample expression grants no healing, resistance or extra actions.
+**Water Impact.** Use those ingredients and d8 output to drive existing water along a clear projected path into one located target within 30 ft. Roll the trained Magical attack at +3 against the target's DC. A hit deals **2d8 Magical Water** damage because the Watcher has PB +2. This example calls for no additional save. Appraise changed volume, recipients, timing or effort separately. The attack grants no healing, resistance or extra actions.
 
 **Behavior and tells.** The Watcher points toward the spawning bed before attacking. It prefers turning the current to injuring people. It retreats or talks when the threat to the bed ends. A dry bank deprives it of useful existing water; its unused BU does not grant water creation, armor or teleportation.
 
@@ -791,11 +872,14 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 | Reaction | One independent slot per round; valid trigger, immediate Complexity 0–1, self/touch or one target |
 | Movement | One round allowance; split among tracks/reactions as the situation permits |
 | Continuing work | One upkeep track per maintained capability; requirements of several capabilities accumulate |
-| Damage defenses | Matching resistance half rounded up; vulnerability double; immunity zero |
+| Ordinary damaging hit | Current PB dice of the eligible type per hit, plus explicit damage modifiers. Respect specific exceptions. |
+| Save | Apply the source or agreed outcomes for success and failure. Half damage requires a rule or agreement. |
+| Damage defenses | Matching resistance half rounded up, vulnerability double, immunity zero |
 | Collapse | Rescue promptly; stabilization stops dying but does not heal or wake |
 | Short rest | Finite allowance ceil(max Vitality/2); consume actual healing, carry unused recovery |
 | Long rest | Agreed overnight recovery; normally full healing, refresh short-rest allowance |
-| Purchases | Count acquisitions once; character BU, Item BU and execution Cost remain separate |
+| Purchases | Count each acquisition once. Track personal BU, equipment and execution Cost separately. |
+| Encounter | Primary base BU + External BU on each side. Count participating copies once and list independent actors. |
 
 ### Glossary
 
@@ -808,6 +892,8 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 **Capability:** a working or talent organized from actual primitives, effects and readable rules.
 
 **Clash:** a timing resolution when opposing intents meet; distinct from a contest of effort.
+
+**Companion.** An ally with an agreed relationship to a character. A tag alone grants no control or access to a private play copy.
 
 **Complexity:** the dependencies of an action, used in placing it in the shared rhythm; distinct from power or Strain.
 
@@ -823,6 +909,8 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Effect:** a reusable grouping of ingredients or outcomes; it is not an automatic new purchase.
 
+**External BU.** Equipment, participating companions, vehicles and other agreed contributions on one side of an encounter. Each contribution counts once. External BU changes the comparison only.
+
 **Heritage:** Lineage, Upbringing or Manifest: a narrative organization of actual acquired content.
 
 **Intent:** the outcome an actor wants, stated before the resolution procedure is chosen.
@@ -833,13 +921,17 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Mirror:** an eligible reversed rule with actual scope and an accepted drawback; not an unrestricted cancellation trick.
 
-**PB:** proficiency bonus. Apply applicable training once; expertise uses twice PB when granted.
+**Multiattack.** Two attacks within one Main Intent. Scaling Multiattack uses a rolled count instead. Resolve hits separately.
+
+**PB.** Proficiency Bonus. Apply training once where granted. Expertise uses twice PB where granted. An ordinary damaging attack uses the attacker's current PB for the total dice per hit.
 
 **Practice:** an approach to a check associated with an attribute; ordinary attempts do not require training.
 
 **Primitive:** a reusable permission or rule, with its own recipients, conditions and accounting.
 
 **Reaction:** an immediate eligible response through an available independent slot and actual trigger.
+
+**Resource.** An optional record of a specific supply or reserve. Agree gains, spending, timing, recovery and any maximum. A counter grants no access.
 
 **Strain:** contextual appraisal of how an attempt pushes the actor and situation, graded 0–6 as guidance.
 
@@ -851,13 +943,15 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Upkeep:** an agreed ongoing requirement of a maintained working; not necessarily damage.
 
+**Vehicle.** A conveyance whose functions may be crewed, autonomous or a mixture. Record the operator and whose action, roll and PB each function uses.
+
 **Verb:** the kind of change an extraordinary permission allows.
 
 **Vitality:** current capacity to remain in action; its maximum and current value are separate.
 
 ### Credits, rights and edition
 
-SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, digital publication 12 October 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books).
+SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, first published 12 October 2026. Revised 16 December 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books).
 
 The original rules, explanatory game text, worked examples, tables and instructional diagrams in this edition are licensed under **Creative Commons Attribution 4.0 International**: [creativecommons.org/licenses/by/4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and redistribute that material, including commercially, with appropriate attribution, a license link and an indication of changes. No royalty is required. Reuse does not imply official endorsement.
 

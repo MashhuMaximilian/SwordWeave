@@ -1,0 +1,61 @@
+{
+  "edition": "v0.1 alpha",
+  "revisionDate": "2026-12-16",
+  "status": "local candidate",
+  "verification": {
+    "pages": 19,
+    "tableCells": 263,
+    "copyBoundsFontsArithmetic": "pass",
+    "approvedCreatorNote": "exact"
+  },
+  "pdfs": [
+    {
+      "id": "play",
+      "filename": "play.pdf",
+      "path": "output/pdf/quick-core/play.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/play.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/play.pdf",
+      "pages": 5,
+      "bytes": 70023,
+      "sha256": "6b286908673bb5ddad2d96097919e63920bac1e87f20a3a032db5fdaf3d24891",
+      "source": "docs/publications/quick-core/play.md",
+      "sourceSha256": "05d1916a272ea6004ffc3022f3acb8fbd6238fe2732d64ffccea187a848eed32"
+    },
+    {
+      "id": "run",
+      "filename": "run.pdf",
+      "path": "output/pdf/quick-core/run.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/run.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/run.pdf",
+      "pages": 5,
+      "bytes": 79567,
+      "sha256": "df654f9c5f53d5acea422cf43ac6a361ad2a27c07bcee24a100c9afe45712932",
+      "source": "docs/publications/quick-core/run.md",
+      "sourceSha256": "88df955a5b8408f7ea7b8e55e15fc9322a43fc7325bf305edc80b91173f4f1ec"
+    },
+    {
+      "id": "create",
+      "filename": "create.pdf",
+      "path": "output/pdf/quick-core/create.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/create.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/create.pdf",
+      "pages": 5,
+      "bytes": 79123,
+      "sha256": "c32af31657ee64fe682d06e75e8740bb83d428366d081af220498b2de44ddeca",
+      "source": "docs/publications/quick-core/create.md",
+      "sourceSha256": "962a822806f2146bd39ee1e22a1eaff05898c6ac8b1c0bf1da5a828a6bdd63ca"
+    },
+    {
+      "id": "create-and-publish",
+      "filename": "create-and-publish.pdf",
+      "path": "output/pdf/quick-core/create-and-publish.pdf",
+      "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/create-and-publish.pdf",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/create-and-publish.pdf",
+      "pages": 4,
+      "bytes": 65522,
+      "sha256": "448271ea4b0a589667b35855a40fc1e69a0afbfde994efd30838f1a2d41fd978",
+      "source": "docs/publications/quick-core/create-and-publish.md",
+      "sourceSha256": "8049d65a7329f5728028d1eee87af977ce819303638b4b5564d116010619a0c6"
+    }
+  ]
+}

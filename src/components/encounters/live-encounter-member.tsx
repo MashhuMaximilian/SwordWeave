@@ -24,6 +24,7 @@ import {
 import { adjustVitality, type ActorMarker } from "@/lib/encounters/run-state";
 import { Markdown } from "@/components/ui/markdown";
 import { MarkerControls } from "./live-encounter-controls";
+import type { BudgetRole } from "@/lib/encounters/budget";
 
 export type LiveMember = {
   id: string;
@@ -33,6 +34,9 @@ export type LiveMember = {
   maximum?: number;
   budget?: number;
   itemBu?: number;
+  budgetRole?: BudgetRole;
+  classification?: string;
+  independent?: boolean;
   tactics?: string;
   unavailable?: boolean;
   role?: string;
@@ -162,7 +166,7 @@ export function LiveEncounterMember({
             <small>
               {member.unavailable
                 ? "Play copy removed"
-                : `${member.role ?? "Creature"} · ${member.budget ?? "—"} BU + ${member.itemBu ?? "—"} Item`}
+                : `${member.classification ?? member.role ?? "Bestiary entry"} · ${member.budget ?? "—"} BU + ${member.itemBu ?? "—"} Item BU`}
               {marker.presence === "withdrawn" ? " · Withdrawn" : ""}
             </small>
           </span>

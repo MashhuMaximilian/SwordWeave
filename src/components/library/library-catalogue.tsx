@@ -1,3 +1,4 @@
+import { bestiaryFilterSchema } from "@/lib/monsters/profile";
 import { LibraryHeader } from "./library-header";
 import { EncounterArchive } from "@/components/encounters/encounter-archive";
 import { EntityTypeIcon } from "@/components/icons/entity-type-icon";
@@ -42,6 +43,7 @@ export const dynamic = "force-dynamic";
 export interface LibraryCatalogueProps {
   monsterCatalogue?: boolean;
   searchParams: Promise<{
+    bestiaryNature?: string; bestiaryRole?: string; bestiaryOperation?: string;
     mechanicTarget?: string; recipient?: string; conditionMode?: string; minMagnitude?: string; maxMagnitude?: string;
     minBu?: string; maxBu?: string; minForks?: string; fromDate?: string; toDate?: string; definitionKind?: string; mirrorableOnly?: string;
     origin?: string;
@@ -78,6 +80,8 @@ export async function LibraryCatalogue({ searchParams, monsterCatalogue = false 
   const view = parseView(params.view ?? null) ?? prefs.view;
   const targetType = parseType(params.type ?? "PRIMITIVE");
   if(targetType === "ENCOUNTER")return <main className="v12-library-page mx-auto w-full max-w-[1680px] px-5 py-6"><LibraryHeader active="ENCOUNTER"/><EncounterArchive discovery/></main>;
+  const identity = bestiaryFilterSchema.safeParse(params);
+  const bestiaryFilters = targetType === "MONSTER" && identity.success ? identity.data : {};
   const page = 0;
   const offset = page * PAGE_SIZE;
   const search = params.q ?? "";
@@ -114,6 +118,7 @@ export async function LibraryCatalogue({ searchParams, monsterCatalogue = false 
     showPrimitiveFilters ? listPrimitiveCategories() : Promise.resolve([]),
     targetType === "ITEM" ? listItemTags() : Promise.resolve([]),
     queryLibrary({
+      ...bestiaryFilters,
       ...(params.collectionId?{collectionId:params.collectionId}:{}),
       ...(targetType !== "ALL" ? { targetType } : {}),
       ...(category ? { category } : {}),
@@ -174,6 +179,7 @@ export async function LibraryCatalogue({ searchParams, monsterCatalogue = false 
     sort,
     view,
     typeFilter: targetType,
+    ...bestiaryFilters,
     category,
     author: authorFilter,
     minLikes: minLikesFilter,
@@ -187,7 +193,7 @@ export async function LibraryCatalogue({ searchParams, monsterCatalogue = false 
 
   return (
     <><div className={`v12-library-page${monsterCatalogue?" monster-catalogue":""} mx-auto w-full max-w-[1680px] px-5 py-6`}>
-      <LibraryHeader active={targetType} action={monsterCatalogue ? <GMOnly><Link className="sw-metal-button" href="/monsters/new"><EntityTypeIcon type="CREATE_MONSTER"/>Create monster or NPC</Link></GMOnly> : undefined}/>
+      <LibraryHeader active={targetType} action={monsterCatalogue ? <GMOnly><Link className="sw-metal-button" href="/monsters/new"><EntityTypeIcon type="CREATE_MONSTER"/>New Bestiary entry</Link></GMOnly> : undefined}/>
 
 
       {targetType !== "PRIMITIVE" && targetType !== "ALL" && targetType !== "MONSTER" && targetType !== "CHARACTER" ? (

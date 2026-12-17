@@ -19,6 +19,7 @@
 !scripts/
 !scripts/generate-surface-css.mjs
 !scripts/render-character-pdf.py
+!scripts/render-progression-pdf.py
 !scripts/build-character-sheet-v*.py
 !scripts/character_pdf/
 !scripts/character_pdf/*.py

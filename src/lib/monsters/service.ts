@@ -11,6 +11,7 @@ import { setSourceCollection } from "@/lib/collections/service";
 import { pinMonsterReferences } from "./pins";
 import { monsterDefinitionSchema, pinMonsterSnapshot, sameMonsterSnapshot } from "./model";
 import { resolveMonsterComposition, type MonsterComponentPin } from "./composition";
+import { bestiaryConditions, bestiaryIdentityColumn } from "./profile-filters";
 import { resolveMonster, type MonsterSlot } from "./resolve";
 import type { CharacterCompanionPickerFilters } from "@/lib/character/companion-types";
 const monsterVisibility = (viewer: string | null) => monsterTemplateVisibility(viewer, monsters.userId, monsters.visibility);
@@ -31,19 +32,22 @@ export async function searchVisibleMonsterTemplates(userId: string, query: strin
   )`;
   const searchable = sql`concat_ws(' ', ${monsters.name}, ${monsters.description},
     ${monsters.definition}->'catalogue'->>'role', ${monsters.definition}->'catalogue'->>'environment',
-    ${monsters.definition}->'catalogue'->>'tags')`;
+    ${monsters.definition}->'catalogue'->>'tags', coalesce(${monsters.definition}->'profile'->>'nature', 'CREATURE'),
+    coalesce(${monsters.definition}->'profile'->>'roles', 'MONSTER'), coalesce(${monsters.definition}->'profile'->>'operation', 'INDEPENDENT'))`;
   // The card needs pinned modifiers for exact Vitality. Join the one
   // selected version, omitting legacy play materialization and cropping data.
   return db.select({
     id: monsters.id,
     version: monsters.version,
-    definition: sql<PinnedDefinition>`${monsterVersions.definition} - 'resolvedSlots' - 'portraitFrame'`,
+    definition: sql<PinnedDefinition>`${monsterVersions.definition} - 'resolvedSlots' - 'portraitFrame' - 'profile'`,
+    profile: bestiaryIdentityColumn(monsterVersions.definition),
     canonical,
   })
     .from(monsters)
     .innerJoin(monsterVersions, and(eq(monsterVersions.monsterId, monsters.id), eq(monsterVersions.version, monsters.version)))
     .where(and(
       monsterVisibility(userId),
+      ...bestiaryConditions(monsters.definition, filters),
       ...query.split(/\s+/u).filter(Boolean).map(term => sql`position(lower(${term}) in lower(${searchable})) > 0`),
       filters.size ? sql`coalesce(${monsters.definition}->>'size', 'MEDIUM') = ${filters.size}` : undefined,
       filters.origin === "system" ? canonical : filters.origin === "community" ? sql`not ${canonical}` : undefined,
@@ -52,7 +56,7 @@ export async function searchVisibleMonsterTemplates(userId: string, query: strin
     .orderBy(...(filters.sort === "budget" ? [budget] : []), sql`lower(${monsters.name})`, monsters.id)
     .limit(limit).offset(offset);
 }
-export async function listMonsters(userId: string | null,offset=0) { const rows=await db.select({id:monsters.id,name:monsters.name,description:monsters.description,catalogue:sql<NonNullable<import("./model").MonsterDefinition["catalogue"]>|null>`${monsters.definition}->'catalogue'`,imageUrl:sql<string|null>`${monsters.definition}->>'imageUrl'`,sourceOrigin:sql<string|null>`${monsters.definition}->>'sourceOrigin'`,budget:sql<number>`(${monsters.definition}->>'budget')::double precision`,size:sql<string>`${monsters.definition}->>'size'`,attributes:sql<{physical:number;mental:number;magical:number}>`${monsters.definition}->'attributes'`,baselineVitality:sql<number|null>`(${monsters.definition}->>'baselineVitality')::double precision`,userId:monsters.userId,visibility:monsters.visibility,isPublic:monsters.isPublic,version:monsters.version,sourceCollectionId:monsters.sourceCollectionId,forkedFromId:monsters.forkedFromId,updatedAt:monsters.updatedAt,createdAt:monsters.createdAt}).from(monsters).where(monsterVisibility(userId)).orderBy(desc(monsters.updatedAt)).limit(100).offset(offset); return rows.map(row=>({...row,imageUrl:monsterArtwork({...row,catalogue:row.catalogue??undefined})})); }
+export async function listMonsters(userId: string | null,offset=0) { const rows=await db.select({id:monsters.id,name:monsters.name,description:monsters.description,profile:bestiaryIdentityColumn(monsters.definition),catalogue:sql<NonNullable<import("./model").MonsterDefinition["catalogue"]>|null>`${monsters.definition}->'catalogue'`,imageUrl:sql<string|null>`${monsters.definition}->>'imageUrl'`,sourceOrigin:sql<string|null>`${monsters.definition}->>'sourceOrigin'`,budget:sql<number>`(${monsters.definition}->>'budget')::double precision`,size:sql<string>`${monsters.definition}->>'size'`,attributes:sql<{physical:number;mental:number;magical:number}>`${monsters.definition}->'attributes'`,baselineVitality:sql<number|null>`(${monsters.definition}->>'baselineVitality')::double precision`,userId:monsters.userId,visibility:monsters.visibility,isPublic:monsters.isPublic,version:monsters.version,sourceCollectionId:monsters.sourceCollectionId,forkedFromId:monsters.forkedFromId,updatedAt:monsters.updatedAt,createdAt:monsters.createdAt}).from(monsters).where(monsterVisibility(userId)).orderBy(desc(monsters.updatedAt)).limit(100).offset(offset); return rows.map(row=>({...row,imageUrl:monsterArtwork({...row,catalogue:row.catalogue??undefined})})); }
 export async function prepareMonster(value: unknown, userId?: string | null, options?: { allowOverBudget?: boolean }) { const definition = await pinMonsterReferences(monsterDefinitionSchema.parse(value)); let componentPins:MonsterComponentPin[]=[];const slots = await resolveMonsterComposition(definition,userId,pins=>{componentPins=pins;}); const sheet = resolveMonster(definition,slots); if (sheet.spent > sheet.availableBudget && !options?.allowOverBudget) throw new Error("Composition exceeds the chosen BU budget. Weakness credit extends the spending budget; items use their separate pool."); const pinned={...definition,componentPins};if(new TextEncoder().encode(JSON.stringify(pinned)).byteLength>524288)throw new Error("Monster snapshot exceeds 512KB. Publish unversioned components before adding them, or split the composition.");return { definition:pinned, slots, sheet }; }
 export type PinnedDefinition = ReturnType<typeof monsterDefinitionSchema.parse> & { resolvedSlots?: MonsterSlot[]; componentPins?:MonsterComponentPin[] };
 export async function createMonster(userId: string, value: unknown, isPublic = false, forkedFromId?: string, sourceCollectionId?: string|null, visibility?: "PUBLIC" | "FOLLOWERS_ONLY" | "PRIVATE") { const prepared = await prepareMonster(value,userId); const pinned = prepared.definition; await assertMonsterAudience(pinned.componentPins.map(p=>`${p.kind}:${p.id}` as EntityKey),userId,visibility??(isPublic?"PUBLIC":"PRIVATE")); return withDatabaseTransaction(async () => { const tx = db; const [row] = await tx.insert(monsters).values({ userId, name:pinned.name, description:pinned.concept, definition:pinned, isPublic:visibility?visibility!=="PRIVATE":isPublic, visibility:visibility??(isPublic?"PUBLIC":"PRIVATE"),forkedFromId,sourceCollectionId }).returning(); if (!row) throw new Error("Could not save monster."); await tx.insert(monsterVersions).values({ monsterId:row.id,version:1,definition:pinned }); await setSourceCollection(userId,"MONSTER",row.id,sourceCollectionId); return row; }); }

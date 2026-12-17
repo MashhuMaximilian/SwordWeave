@@ -145,6 +145,7 @@ describe("catalogue detail reads", () => {
     fixture.listEncounters.mockImplementation(async (_viewer, { ids }) => ids.map((id: string) => ({
       id, name: "Encounter", ownerId: "author", updatedAt: "2026-10-19T00:00:00.000Z",
       note: "", creatureCount: 1, enemyBu: 9, enemyItemBu: null, visibility: "PUBLIC",
+      ...(id === "encounter-17" ? { opposition: { externalBu: 18 } } : {}),
     })));
 
     const result = await queryLibrary({ targetType: "ENCOUNTER", sort: "RECENT", limit: 2, offset: 1 });
@@ -154,6 +155,7 @@ describe("catalogue detail reads", () => {
     expect(fixture.listEncounters).toHaveBeenCalledWith(null, {
       ids: ["encounter-17", "encounter-18"], limit: 100,
     });
-    expect(result.items[0]?.mechanicalDescription).toBe("1 creatures · 9 creature BU");
+    expect(result.items[0]?.mechanicalDescription).toBe("1 entry · 9 base BU");
+    expect(result.items[1]?.mechanicalDescription).toBe("1 entry · 9 base BU + 18 External BU");
   });
 });

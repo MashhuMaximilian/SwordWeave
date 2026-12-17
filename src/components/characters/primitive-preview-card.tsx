@@ -1,5 +1,7 @@
 "use client";
 
+import { LinkedResources } from "./linked-resources";
+
 /**
  * Phase 8.3e (Mashu 2026-07-27): PrimitivePreviewCard
  *
@@ -30,7 +32,8 @@ import { RotateCcw } from "lucide-react";
 import { flipOperation, isMirrorableOperation } from "@/lib/engine/mirror";
 import { OP_SPECS } from "@/types/modifier";
 import { useToasts } from "@/components/ui/toast";
-import { useEntityPreview } from "@/components/characters/preview-modal";
+import { PrimitivePlayNote } from "@/components/play/primitive-play-note";
+import { useBoundSheetPreview, useEntityPreview } from "@/components/characters/preview-modal";
 import { ConditionBadges } from "@/components/library/condition-badges";
 import { Markdown } from "@/components/ui/markdown";
 import { SlotSourceBadge } from "@/components/characters/slot-source-badge";
@@ -85,6 +88,8 @@ export interface PrimitivePreviewCardProps {
       readonly isMirrorable: boolean;
       readonly mirrorBuCredit: number;
       readonly narrativeRule: string;
+      readonly mechanicalOutputText?: string | null | undefined;
+      readonly mechanicalRule?: unknown;
       readonly hardModifiers: readonly unknown[];
     };
     // Phase 8.5 / Session H6 (Mashu 2026-08-03): the
@@ -111,6 +116,7 @@ export function PrimitivePreviewCard({
   const p = primitiveLink.primitive;
   const { showToast } = useToasts();
   const { openPreview } = useEntityPreview();
+  const { openBound } = useBoundSheetPreview(characterId);
 
   const [fetching, setFetching] = useState(false);
 
@@ -120,6 +126,20 @@ export function PrimitivePreviewCard({
       // so we don't need to check for nested buttons. The
       // Details toggle and the inherited/mirrored tags
       // don't bubble up here anymore.
+      if (openBound("primitive", p.id, primitiveLink)) return;
+      // The confirmed slot is available even before the graph finishes loading.
+      if (primitiveLink.versionId || p.mechanicalOutputText !== undefined) {
+        openPreview({
+          item: { kind: "primitive", row: {
+            ...p, mirroredOnSheet: primitiveLink.isMirrored,
+            isPublic: false, tags: [], costTier: "Saved rule", mechanicalOutputText: p.mechanicalOutputText ?? "",
+            sourceOrigin: null, mirrorVector: "STANDARD_ONLY", mirrorEligibilityNotes: "",
+            iconSource: null, iconKey: null, iconUrl: null, iconColor: "#ffffff",
+          } },
+          actionBar: { openSourceHref: `/library/item/PRIMITIVE:${p.id}`, versionHistoryHref: `/library/item/PRIMITIVE:${p.id}/versions` },
+        });
+        return;
+      }
       setFetching(true);
       try {
         const res = await fetch(`/api/primitives/${p.id}`);
@@ -130,7 +150,7 @@ export function PrimitivePreviewCard({
         const primitive = data.primitive as SandboxPrimitiveRow;
         const item: SandboxPreviewItem = {
           kind: "primitive",
-          row: primitive,
+          row: { ...primitive, mirroredOnSheet: primitiveLink.isMirrored },
         };
         openPreview({
           item,
@@ -158,6 +178,7 @@ export function PrimitivePreviewCard({
           isPublic: false,
           costTier: "Tier 1: Minor (4 BU anchor)",
           mechanicalOutputText: "",
+          mirroredOnSheet: primitiveLink.isMirrored,
           narrativeRule: p.narrativeRule,
           isMirrorable: p.isMirrorable,
           mirrorVector: "STANDARD_ONLY",
@@ -192,7 +213,7 @@ export function PrimitivePreviewCard({
         setFetching(false);
       }
     },
-    [p, openPreview, showToast],
+    [p, openPreview, openBound, primitiveLink, showToast],
   );
 
   // Keyboard accessibility: Enter / Space should also open the
@@ -275,6 +296,7 @@ export function PrimitiveCardSurface({primitiveLink,inheritedFrom=null,inherited
           <span className="font-mono text-foreground">{p.buCost} BU</span>
         </div>
       </div>
+      <LinkedResources targetKey={`primitive:${p.id}`} />
       {/* Phase 8.4 v11 (Mashu 2026-07-28): subtitle line
           that shows the source path. Matches the
           character-creation modal's "8 BU · via X > Y > Z"
@@ -313,6 +335,7 @@ export function PrimitiveCardSurface({primitiveLink,inheritedFrom=null,inherited
           </>
         )}
       </p>
+      {p.mechanicalOutputText !== undefined && <PrimitivePlayNote rule={p} mirrored={isMirrored} />}
       {fetching ? (
         <span className="text-xs text-muted-foreground">
           Loading preview…

@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { z } from "zod";
 import { characterPdfErrorResponse as errorResponse, characterPdfFailure, downloadCharacterPdf } from "@/lib/character-pdf/download";
-import { characterPdfOptionsSchema } from "@/lib/character-pdf/options";
+import { websiteCharacterPdfOptionsSchema } from "@/lib/character-pdf/options";
 import { loadCharacterPdfSnapshot } from "@/lib/character-pdf/snapshot";
 
 export const runtime = "nodejs";
@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) return errorResponse("Invalid character ID.", 400);
   let options;
-  try { options = characterPdfOptionsSchema.parse(await readOptions(request)); }
+  try { options = websiteCharacterPdfOptionsSchema.parse(await readOptions(request)); }
   catch (error) {
     return errorResponse(error instanceof RangeError ? error.message : "Invalid PDF export options.", error instanceof RangeError ? 413 : 400);
   }

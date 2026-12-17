@@ -127,7 +127,7 @@ An actor record combines a foundation, acquisitions, resolved values and current
 | Equipment | Separate Item BU, Load and slots | Separate Item BU, Load and slots |
 | Current state | Actual Vitality, position, reactions, consequences and continuation | The same kinds of state, independently for each creature |
 
-For an encounter, record name, situation/objective, notes, Party BU, Party Item BU, any known party size, selected creature definitions or versions and quantities. During a run add independent actor state, round/phase, intent and resolution markers, objective changes and meaningful events. Visibility settings and digital ownership are platform properties, not encounter difficulty or character permissions.
+For an encounter, record name, objective, notes, primary base and External BU on both sides, independent actor counts when known, selected definitions, versions and quantities. During a run keep each individual's state, round and phase, intent and resolution, objective changes and meaningful events. Viewing rights never grant control of an actor.
 
 ## Acquisitions, occurrences and dependency accounting
 
@@ -148,7 +148,7 @@ Deliberately purchasing additional occurrences is a different choice. Record qua
 | V-A | Verb II: change eligible existing states or properties by reshaping, redirecting, combining, separating, transferring or stabilizing | 8 |
 | W-A | Water I: grounded existing water is an eligible subject; no grant of all grounded domains | 4 |
 | R-A | Near: eligible reach up to 30 ft with actual targeting and delivery requirements | 4 |
-| D-A | d8 output: this die type is available for an appropriate damage/healing construction; no automatic behavior or dice count | 4 |
+| D-A | d8 output for eligible damage or healing. Use current PB dice per ordinary damaging hit. | 4 |
 | K-A | Knowledge proficiency: supply PB training where not already supplied | 4 |
 | Total | Five actual acquisitions | 24 |
 
@@ -299,7 +299,7 @@ A fixed result likewise needs a stated stage and scope. Explain its relationship
 3. Allocate base Physical, Mental and Magical. The default total is 10; each base value is −1 through +5. Keep later contributions separate from that allocation.
 4. Choose the proficient attribute under the agreed foundation and record additional actual training grants. Use the ten current practices, not an older eighteen-skill or sliced-bonus system.
 5. Acquire positive owned verb and domain access in the character build. Identify each permission's bound scope. Items and mirrored access alone do not satisfy that foundation requirement.
-6. Add other useful acquisitions, keeping actual ownership, permitted additional occurrences and credit readable. Missing range/output categories use Touch and 1d4 baselines.
+6. Add other useful acquisitions, keeping actual ownership, permitted additional occurrences and credit readable. Missing range/output categories use Touch and the d4 type as their baselines.
 7. Organize effects, capabilities and any useful heritages. Reusing an acquisition does not charge again.
 8. Record equipment separately, including Item BU, Load, final slots and activation conditions.
 9. Resolve current attributes, PB, practices, saves, selected DC, maximum Vitality, movement and capacities through their actual active rules.
@@ -404,19 +404,31 @@ The creature's Physical practices are +6, Mental practices +1 and Magical practi
 
 **Brace the Gate** references Verb II, Metal I and Near. It redirects or stabilizes a located existing metal mechanism within 30 ft. Appraise actual force, route, opposition and continuation. In its normal gate scene, the creature keeps both hands on a fixed brace; that maintained task prevents using those hands elsewhere. This is restrictive upkeep, not an automatic Vitality invoice.
 
-**Metal Tap** uses the same access and d6 to strike one located target through an actual projected path up to 30 ft. This example uses Physical-trained attack +6 against DC, with 1d6 Physical Metal damage on a hit. It grants no disarm, armor, additional intent or healing. A changed expression requires appraisal and actual access. While both hands are bracing, the recorded circumstances may prevent performing this particular attack without releasing the brace.
+**Metal Tap** uses the same access and d6 to strike one located target through an actual projected path up to 30 ft. This example uses Physical-trained attack +6 against DC, with 3d6 Physical Metal damage per hit at PB +3. It grants no disarm, armor, additional intent or healing. A changed expression requires appraisal and actual access. While both hands are bracing, the recorded circumstances may prevent performing this particular attack without releasing the brace.
 
 The creature has one ordinary Medium two-handed support hook: Item BU 0, Load 2 and two final equipped slots. Its carried Load is two of thirty-five. The hook's ordinary function supplies no additional numerical modifier. The creature's remaining 24 BU does not become an unlisted ability or a runtime resource.
 
 ### Template cost and encounter cost
 
-For building the Gate Brace, 26 spent and 24 remaining describe acquisitions. For encounter appraisal, one Gate Brace contributes its chosen base 50 creature BU plus resolved Item BU zero. Two contribute 100 creature BU, not 52 because they spend only 26 each.
+For building the Gate Brace, 26 spent and 24 remaining describe acquisitions. As the primary opposition, one Gate Brace contributes 50 base BU and 0 External BU. Two contribute 100 base BU. Their 26 BU of purchases each describe the build alone.
 
 Accepted mirrored drawbacks can increase permitted build headroom within their actual rules; that credit is not added again to chosen creature BU for appraisal. An equipment modifier belongs to the Item BU contribution, not both creature and item totals. Resolve shared ingredients against actual acquisitions and actual equipment occurrences before multiplying creature quantity.
 
 ### Independence when creatures share a definition
 
 Gate Brace 1 and Gate Brace 2 can adopt the same pinned definition but occupy different places, have different current Vitality and make different choices. Each has its own ordinary Main Intent and Reaction Slot. Damage to one does not damage the other. Changing one play copy's state does not rewrite the template.
+
+### Bestiary identities, roles and operation
+
+1. State the nature of the individual, such as a creature, construct or vehicle. Record all applicable roles. A creature can be a monster, an NPC, a mount and a companion. An NPC may instead use a full character build.
+2. Agree availability, who directs the individual, its movement, reactions, operating requirements and the roll and PB for each function. Attaching a permitted copy is a separate choice. Tags alone grant no access, control or extra actions.
+3. **Independent.** An available ferry hound can cross the deck on its own allowance and react to a slipping line if eligible. Its paw injury prevents jumping until bound. Keep that consequence on the hound's own record.
+4. **Crewed.** A skiff can take one pilot, two passengers and cargo up to 20 Load. A difficult maneuver normally costs the pilot's action and uses the pilot's relevant roll and PB. The skiff has no separate action. State hull damage and any occupant effects separately. A broken rudder prevents steering until repaired ashore.
+5. **Mixed.** Write which functions are autonomous. A skiff with an autonomous float may use its own reaction to ring when the water rises. Use the skiff's roll and PB for that function if needed. The pilot still handles steering. Only explicit autonomy gives a vehicle an independent opportunity.
+
+**Growth and access.** No universal companion or vehicle levels apply. Agree individual changes separately from revising shared definitions. Check permissions, pinned sources, available BU, existing drawback credits, allocation, PB and maximum Vitality. Never resize a base merely to match spending. At 100 to 101 base BU, baseline PB rises from 3 to 4, attribute points from 6 to 7 and maximum Vitality from 50 to 51. Preserve current Vitality, resources and continuing consequences. Item-only changes use Item BU.
+
+**Digital play.** In character edit mode choose Companions, add an available Bestiary version to the draft and save. For a companion or vehicle, use the saved Companions tab to open the individual's authorized play sheet. The character PDF can include permitted accompanying pages. A public definition does not make the associated play state public.
 
 If the campaign authors a swarm or collective actor with shared state, state that exception and construct its actual rules. A quantity field alone does not create shared damage, shared reaction availability or simultaneous automatic actions.
 
@@ -498,7 +510,7 @@ Read the actual tier definition and bound primitive. Broader permitted scope can
 
 For a specific target, establish location through a relevant sense. Vision, granted blindsight, tremorsense or another actual channel can qualify. A sense's limits matter: hearing an approximate sound does not universally pinpoint its maker. Authored alternative targeting, such as a defined scrying working or any qualifying target within range, must actually establish that method.
 
-Then establish reach. Near permits up to 30 ft, Far 60, Very Far 120 and Extreme continuous reach up to approximately three miles, including the transition beyond 120. The DM can agree an extension. No extra distance reveals a target or negates the chosen sense's barriers.
+Then establish reach. Touch covers self, contact or ordinary melee reach as applicable. Close reaches about 10 ft, Near 30 ft, Far 60 ft, Very Far 120 ft and Extreme continuously beyond that to about three miles. Agree any extension and apply a consistent ruler to areas and movement. Extra distance cannot reveal a hidden target.
 
 Then establish delivery. A projected vector travels through intervening space; minor obstruction imposes −2 accuracy, half cover −4 and total cover blocks its trajectory. Judge the actual path. A supported direct manifestation avoids those intervening projected-cover penalties, but still needs legitimate target location and actual manifestation behavior. It is not granted solely by owning Far.
 
@@ -546,6 +558,35 @@ An attack's relevant current attribute, eligible training and attack modifiers f
 A save uses the recipient's relevant current attribute, actual saving-throw training and save modifiers against the user's DC. Use the actual working's success/failure outcomes. There is no universal half-damage-on-success clause attached to every save. A practice proficiency grant does not automatically add PB to that attribute's save.
 
 **Example.** A working states that a successful Mental save prevents its temporary perception change. A recipient with Mental 3 and no Mental-save training rolls 9 for 12 against DC 12 and resists that change. Knowledge proficiency does not raise this save. If a real Mental-save training grant supplies PB 2, the combined bonus is +5 instead of +3. The procedure does not also require the user to hit an attack first unless this particular construction establishes it.
+
+### Derive damage from the current attacker
+
+Choose the eligible output die when declaring the attempt. Roll current PB dice per ordinary hit. Apply explicit damage modifiers. Leave the permission as a type when advancing.
+
+| Base attacker | PB | Ordinary d6 hit |
+| --- | ---: | ---: |
+| Character level 4 / 5 | +2 / +3 | 2d6 / 3d6 |
+| Character level 8 / 9 | +3 / +4 | 3d6 / 4d6 |
+| Character level 10 | +4 | 4d6 |
+| Character level 12 / 13 | +4 / +5 | 4d6 / 5d6 |
+| Character level 16 / 17 | +5 / +6 | 5d6 / 6d6 |
+| Character level 21 / 30 | +7 / +9 | 7d6 / 9d6 |
+| Monster 150 BU | +4 | 4d6 |
+| Monster 250 BU | +5 | 5d6 |
+
+**Specific rules.** A PB +4 d6 attack with an explicit +2 damage modifier deals 4d6 + 2. A source limited to exactly 2 damage still deals 2. Healing 1d6, preventing 1d6 damage, losing 1d6 Vitality as a Cost or taking 1d6 at a recurring interval remain as written. Check ambiguous or mixed sources before interpreting an older entry. Never multiply a derived total again or rewrite a past roll.
+
+**Save example.** A surge at PB +4 with a d6 type calls for a Physical save. The parties agree before rolling that success avoids the wave and failure deals 4d6 damage. A different source might halve damage. Use its own wording.
+
+**Retraining.** Acquiring d8 preserves d6. A specific working bound to d6 continues to use it. Changing or removing one reference leaves other valid sources available. Removing a direct acquisition can remove the last source. Inspect affected compositions and resulting BU before saving. Negotiate retraining without automatic refunds, mid-scene exchanges or erased consequences.
+
+### Resolve a sequence
+
+For Multiattack, check the designated attack twice. At PB +4 with d8 output, one hit and one miss deal 4d8. Two hits deal 4d8 apiece. Damage can scale. The count remains two.
+
+:::figure sequence
+
+For Scaling Multiattack, select an eligible owned count die, such as d6 or d8, at declaration. The designated attack separately needs its actual damage type and access. Agree targeting, pressure, timing, possible count, per-hit output, special effects, stakes and Cost before rolling. A result of 6 on 1d8 gives six attack checks. With PB +4 and d8 damage, four hits deal 16d8 across those hits and six hits deal 24d8. Resolve defenses per hit. A proposal for 2d8 attacks or 6d8 per hit changes the declaration and its pressure. Do not increase Cost after a high roll within the agreement.
 
 ### Damage instances and rounding
 
@@ -646,10 +687,10 @@ Maximum changes and special recovery rules must have intelligible terms. Increas
 ### Preparation procedure
 
 1. Describe the actual situation, objective, visible pressures and possible alternatives.
-2. Enter Party BU and separate Party Item BU manually, or choose to calculate from accessible characters.
-3. Record party size if known; it is optional, and unknown size does not prevent preparation.
+2. Enter each side's primary base and External BU manually or calculate from accessible records.
+3. Record independent actor counts when known. Unknown size does not prevent preparation.
 4. Select creature definitions, adopted versions and quantities. Review actual dependency availability.
-5. Resolve each creature's chosen base BU and separate Item BU; keep build spent/remaining information distinct.
+5. Resolve each primary and external contribution once. Distinguish build spending and remaining BU.
 6. Calculate quantity totals and available comparisons without inventing missing values.
 7. Review counts, budget concentration, tactics, terrain, information, objectives and alternatives.
 8. Preserve the approved preparation separately from the state of each actual run.
@@ -658,9 +699,13 @@ Manual totals are the primary sufficient workflow. Linked characters provide opt
 
 ### Appraisal equations
 
-For each creature entry i, let qᵢ be actual quantity, Bᵢ its chosen base creature budget and Iᵢ its resolved Item BU. Enemy creature BU is the sum of qᵢ ×Bᵢ. Enemy Item BU is the sum of qᵢ ×Iᵢ. Combined enemy total is their sum. Party combined total is Party BU plus Party Item BU where both are known.
+For each side, identify the actual participating copies. For each distinct row of identical copies, multiply the chosen base by quantity. Use progression budgets for characters and chosen base budgets for Bestiary entries. Add the primary participants' bases. Never add spare BU or mirror credit to this sum.
 
-Difference is combined enemy minus combined party. Ratio is combined enemy divided by a known positive combined party total. Do not calculate a ratio with a zero or unknown denominator. Enemy count is the sum of actual quantities. Largest-creature share is the largest individual chosen base creature budget divided by total enemy creature BU where that total is positive.
+**External BU = Item BU + Companion BU + Vehicle BU + other agreed contributions.** Item BU is the equipment subtotal, including gear on companions and vehicles. Use actual quantities. For the other columns, use each participating copy's chosen base once. A separately counted primary participant contributes no second base through an attachment. A companion used as a mount counts once, as does a vehicle shared by several operators. Ignore absent roster members. Keep any shared allowance optional.
+
+**Combined side total = primary base BU + External BU.** Use this formula for both party and opposition. Preserve a historical Item BU value as equipment. With no other contributions it supplies the whole External BU amount. These comparisons never feed back into individual rank, level, PB or Vitality.
+
+Difference is combined enemy minus combined party. Ratio is combined enemy divided by a known positive combined party total. Do not calculate a ratio with a zero or unknown denominator. Count each independent actor once. A crewed vehicle adds no actor. Count a vehicle with its own explicitly autonomous action once and count the individual operators separately. Largest-creature share is the largest individual chosen base creature budget divided by total enemy creature BU where that total is positive.
 
 Largest-creature share concerns one creature, not an entire repeated entry. Five identical 25-BU creatures contain 125 enemy creature BU; each is 20% of that total, not 100% because the roster has one row. An entry can separately show its group contribution.
 
@@ -680,11 +725,30 @@ If the Gate Brace instead adopts the 4-Item-BU augmented hook above, enemy Item 
 
 The ratios are arithmetic summaries, not supplied difficulty grades. Budget concentration, control, area output, support, burst, environment, sensory barriers, objectives and table rulings can change the encounter substantially. Spending every remaining creature BU is not a requirement for usefulness; unspent build points do not grant hidden actions.
 
+### Count the convoy once
+
+**Worked example.** One level 10 traveller contributes 127 base BU. Two independent companions contribute 75 and 50. The 75-BU companion is also a mount. One crewed skiff contributes 100. Equipment on the traveller, companions and skiff totals 34 Item BU. The crewed skiff needs a pilot and takes no independent action.
+
+| Entry | Party BU | Opposition BU |
+| --- | ---: | ---: |
+| Primary base | 127 | 300 |
+| Item BU | 34 | 12 |
+| Companion BU | 75 + 50 | 50 |
+| Vehicle BU | 100 | 0 |
+| Other agreed | 0 | 0 |
+| External BU | 259 | 62 |
+| Combined | 386 | 362 |
+| Independent actors | 3 | 3 |
+
+The opposition has two independent 150-BU wardens with 6 Item BU each and a single independent 50-BU companion. The companion appears on a warden's sheet and on the roster. Count its base once. The wardens are separate copies. Count both.
+
+The party brings 34 + 75 + 50 + 100 = 259 External BU. Adding 127 gives 386. The opposition brings 12 + 50 = 62 External BU. Adding 300 gives 362. The difference is 362 − 386 = −24. The ratio is 362/386, about 0.94. If another traveller boards, add that traveller and their actual contributions. The shared skiff is already counted.
+
 ### Missing information and incomplete comparisons
 
-Unknown is different from zero. Party Item BU zero means known ordinary or zero-cost mechanics; unknown Party Item BU means combined comparison cannot yet be completed. An inaccessible template is not a free creature. Preserve the preparation's reference and identify the unresolved information without revealing private content.
+A known Item BU of zero means equipment contributes no BU. If a necessary contribution is unknown, withhold the incomplete comparison. Preserve a reference to an inaccessible template and identify what is missing without disclosing private content.
 
-An empty opposition can be a valid situation to prepare; it has no enemy creature budget concentration. Party size absent means omit count comparison. Combined party zero means omit a ratio even if totals and difference are known. The group can save notes and decide the roster later; complete numerical comparison is not a prerequisite to describing an encounter.
+An empty opposition can be a valid situation to prepare; it has no enemy creature budget concentration. Omit count comparison if independent actor counts are unknown. Combined party zero means omit a ratio even if totals and difference are known. The group can save notes and decide the roster later; complete numerical comparison is not a prerequisite to describing an encounter.
 
 ### Starting and replaying
 

@@ -40,8 +40,11 @@ def encoded_image(path):
         if 'A' in im.getbands() and im.getchannel('A').getextrema()[0]<255:
             ENCODED_IMAGES[path]=ImageReader(path)
             return ENCODED_IMAGES[path]
-        target=cache/(hashlib.sha256(Path(path).read_bytes()).hexdigest()+'.jpg')
-        if not target.exists():im.convert('RGB').save(target,'JPEG',quality=92,subsampling=0,optimize=True)
+        target=Path(path)
+        # Recovered opaque plates are exactly the original embedded JPEG.
+        if im.format!='JPEG':
+            target=cache/(hashlib.sha256(Path(path).read_bytes()).hexdigest()+'.jpg')
+            if not target.exists():im.convert('RGB').save(target,'JPEG',quality=92,subsampling=0,optimize=True)
         reader=ImageReader(str(target));reader.getRGBData()
         ENCODED_IMAGES[path]=reader
     return ENCODED_IMAGES[path]
@@ -49,11 +52,21 @@ for a in json.loads((ROOT/'docs/publications/print-edition/new-art.json').read_t
     ART[a['key']]={**a,'path':ROOT/a['printMaster'],'name':a['role']}
 for a in json.loads((ROOT/'docs/publications/print-edition/reused-art.json').read_text())['assets']:
     ART[a['key']]={**a,'path':ROOT/a['printMaster']}
-for a in json.loads((ROOT/'output/monster-art-2026-10/inventory.json').read_text()):
-    path=ROOT/'output/monster-art-2026-10'/(a['key']+'-master.png')
-    if path.exists():ART[a['key']]={**a,'path':path,'transparent':False}
+inventory=ROOT/'output/monster-art-2026-10/inventory.json'
+if inventory.is_file():
+    for a in json.loads(inventory.read_text()):
+        path=inventory.parent/(a['key']+'-master.png')
+        if path.exists():ART[a['key']]={**a,'path':path,'transparent':False}
+# Clean worktrees can use the checksum-verified plates recovered locally by
+# scripts/recover-dark-book-art.py. Never replace available source masters.
+for path in (ROOT/'tmp/pdfs/books/recovered-plates').glob('*'):
+    if path.suffix not in {'.jpg', '.webp'}:continue
+    art=ART.get(path.stem,{})
+    if not art or not art['path'].is_file():
+        ART[path.stem]={**art,'path':path,'transparent':False}
 
 CHAPTER_ART={
+ 'a-note-from-the-creator-ai-and-this-alpha':('workshop','Illustration from the SwordWeave workshop.'),
  'read-make-play':('party-cutout','Three different contributions can make one shared plan.'),
  'begin-a-shared-story':('bridge','A rescue begins with a person, a place and a choice.'),
  'make-someone-you-want-to-play':('party-cutout','A person can grow through many methods.'),
@@ -326,7 +339,8 @@ class Layout:
         if n==2:
             # Questions and other long labels need a real reading column;
             # the short-label reference ratio can split ordinary words.
-            ratios=[.42,.58] if max(len(plain(r[0])) for r in rows)>22 else [.30,.70]
+            ratios=([.76,.24] if all(re.fullmatch(r'[0-9]+',plain(r[1])) for r in rows[1:])
+                    else [.42,.58] if max(len(plain(r[0])) for r in rows)>22 else [.30,.70])
         else:
             lengths=[max(len(plain(r[j])) for r in rows) for j in range(n)]
             weights=[max(6,math.sqrt(min(l,240))) for l in lengths];ratios=[v/sum(weights) for v in weights]
@@ -344,11 +358,11 @@ class Layout:
         self.art(key,18,18,W-36,H-36,'cover',crop=False)
         self.op('cover',self.book['title'],self.book['subtitle']);self.new_page('colophon')
         self.full_page('A shared framework. A book to use.','colophon','publication')
-        for text in [f'**SwordWeave {self.book["title"]}** - v0.1 alpha. Illustrated print edition, revision 2. Marius Ion. October 2026.',
+        for text in [f'**SwordWeave {self.book["title"]}** - v0.1 alpha. Illustrated reading edition. Marius Ion. Revised 16 December 2026.',
           'This free book is a complete teaching companion to the SwordWeave construction and play framework. Read it with your group, use the worked examples, and return to its references when a question matters at the table.',
           'Original rules, designated explanatory text and instructional diagrams are CC BY 4.0. Attribute SwordWeave and link to swordweave.quest when reusing that material. Illustrations, logo and other assets have separate notices; the text license does not silently license those assets.',
-          'Artwork is original SwordWeave illustration generated with OpenAI tools under Marius Ion’s direction. Existing character, heritage and creature illustrations retain their subjects. No artwork from the reference games has been reproduced.',
-          'Fonts: Aubrey, Syne and Unica One, under the SIL Open Font License. Gold, silver and teal sheens are simulated with printed color. This light edition is composed for paper; the dark edition preserves its layout for reading on screen.',
+          'Marius Ion designed the game and its user interface. AI assisted with writing, implementation and solving programming problems. AI led the visual direction and generated the original illustrations, including the heritage artwork. Marius selected the final style.',
+          'Fonts: Aubrey, Syne and Unica One, under the SIL Open Font License. Gold, silver and teal sheens are simulated with printed color. This dark edition is composed for reading on screen.',
           '**Alpha boundary.** Additional Vitality-paid upkeep triggered by incoming damage remains undecided. Its threshold, damage counter and reset policy are not imposed by this edition. Ordinary agreed continuation requirements still apply.',
           'These examples show decisions at particular tables. Their scene-specific DCs, consequences and permissions are not universal prices or difficulty categories. Rule labels, defaults and optional advice are kept distinct.',
           'Free downloads, living documentation and playable examples: [swordweave.quest/books](https://www.swordweave.quest/books). You can play from paper records; an account is not required to understand or use the rules.'
@@ -371,7 +385,7 @@ class Layout:
         self.para(definition['caption'],'body',18)
         height=345 if key=='composition' else 330
         self.op('diagram',key,definition,self.page['left'],self.y-height,CW,height);self.y-=height+15
-        subject={'composition':'artificer-cutout','rhythm':'party-cutout','access':'elemental-shaper','recovery':'surgeon-cutout','consequence':'agreement-recorder','budgets':'tools','intent':'bridge'}[key]
+        subject={'composition':'artificer-cutout','rhythm':'party-cutout','access':'elemental-shaper','recovery':'surgeon-cutout','consequence':'agreement-recorder','budgets':'tools','sequence':'watcher','intent':'bridge'}[key]
         ah=min(155,self.y-BOTTOM-14)
         if ah>85:
             self.art(subject,self.page['left'],BOTTOM+5,CW*.45,ah,'diagram teaching subject')
@@ -381,7 +395,8 @@ class Layout:
               'access':'Describe the actual behavior first. A larger payment can scale an eligible working; it cannot purchase a missing permission during the attempt.',
               'recovery':'Agree that a rest qualifies. Its duration alone does not apply the recovery; the table can agree a partial result.',
               'consequence':'The record should help the next decision. A condition name alone does not import a package of restrictions.',
-              'budgets':'These are example amounts, not a difficulty label. Terrain, motives, concentration, control and support still matter.',
+              'budgets':'The two companions act independently. The pilot spends an action to steer, so the skiff adds no fourth actor. Nothing here changes the traveller’s PB.',
+              'sequence':'This guardian has the extra permission. The ordinary Canal Watcher does not. Choose the count die and review the attack’s actual reach, type and effects.',
               'intent':'The changed situation becomes the starting point for the next choice. The table can revise the attempt before committing.'}
             q=Paragraph(inline(notes[key],self.refs,self.dark),self.s['body']);_,hh=q.wrap(CW*.50,ah)
             self.op('flow',q,self.page['left']+CW*.50,BOTTOM+ah-hh,CW*.50,hh)
@@ -399,10 +414,10 @@ class Layout:
             ident='field-atlas-'+m.get('id',slug(m['title']));self.chapter=m['title'];self.new_page('field atelier');self.mark(ident,m['title'],0)
             x=self.page['left'];self.op('label',m['kicker']+' / WORKED EXAMPLE',x,TOP+14)
             q=Paragraph(html.escape(m['title']),self.s['h2']);_,h=q.wrap(CW,90);self.op('flow',q,x,TOP-h,CW,h);top=TOP-h-18
-            key=m['artKey'];key=key if key in ART else 'tools'
+            key=m['artKey']
             atelier_style=ParagraphStyle('atelier-body',parent=self.s['body'],fontSize=11.8,leading=15.1)
             first_cost=sum(Paragraph(s['title'],self.s['h3']).wrap(COL,200)[1]+Paragraph(inline(s['text'],self.refs,self.dark),atelier_style).wrap(COL,10000)[1]+26 for s in m['sections'][:2])
-            fact_height=sum(Paragraph(f['label'],self.s['label']).wrap(CW-296,150)[1]+Paragraph(f['value'],self.s['body']).wrap(CW-296,200)[1]+31 for f in m.get('quickFacts',[]))
+            fact_height=sum(Paragraph(f['label'],self.s['label']).wrap(CW-296,150)[1]+Paragraph(inline(f['value'],self.refs,self.dark),self.s['body']).wrap(CW-296,200)[1]+31 for f in m.get('quickFacts',[]))
             base_available=top-267-BOTTOM
             band=max(fact_height+10,min(246,246-max(0,first_cost/2-base_available+12)))
             self.art(key,x,top-band,276,band,m['imagePurpose'],crop=False)
@@ -432,7 +447,7 @@ class Layout:
         # Remove only unused transitional frames, not intentional content pages.
         self.pages=[p for p in self.pages if p['ops']]
         c=canvas.Canvas(str(dest),pagesize=(W,H),pageCompression=1,invariant=1)
-        c.setTitle('SwordWeave '+self.book['title']+' - v0.1 alpha - illustrated print edition');c.setAuthor('Marius Ion');c.setSubject('Free rules and explanatory text: CC BY 4.0; artwork notices separate.');c.setViewerPreference('DisplayDocTitle','true')
+        c.setTitle('SwordWeave '+self.book['title']+' - v0.1 alpha - illustrated dark reading edition');c.setAuthor('Marius Ion');c.setSubject('Free rules and explanatory text: CC BY 4.0; artwork notices separate.');c.setViewerPreference('DisplayDocTitle','true')
         for page in self.pages:
             self.draw_background(c,page)
             for kind,args in page['ops']:self.draw(c,kind,args)
@@ -477,7 +492,7 @@ class Layout:
             facts,x,y,w=args
             for fact in facts:
                 q=Paragraph(html.escape(fact['label']).upper(),self.s['label']);_,h=q.wrap(w,80);q.drawOn(c,x,y-h);y-=h+9
-                q=Paragraph(html.escape(fact['value']),self.s['body']);_,h=q.wrap(w,150);q.drawOn(c,x,y-h);y-=h+22
+                q=Paragraph(inline(fact['value'],self.refs,self.dark),self.s['body']);_,h=q.wrap(w,150);q.drawOn(c,x,y-h);y-=h+22
                 c.setStrokeColor(colors.HexColor(self.p['line']));c.setLineWidth(.5);c.line(x,y+10,x+w,y+10)
         elif kind=='write-lines':
             x,y,w,h=args;c.setStrokeColor(colors.HexColor(self.p['line']));c.setLineWidth(.4)
@@ -521,8 +536,23 @@ class Layout:
                 if i<2:arrow(x+40,yy-61,x+40,yy-95)
             label('Dots show this rest’s available allowance; muted dots are consumed.',x,y+17,w,10.5,self.p['muted'])
         elif key=='budgets':
-            for i,(title,detail) in enumerate([('Creature ledger','2 creatures × 50 base BU = 100 Enemy BU'),('Equipment ledger','2 creatures × 6 Item BU = 12 Enemy Item BU'),('Combined appraisal','100 + 12 = 112 combined enemy BU'),('Execution at the table','Agree Cost for actual use. It is not purchased BU again.')]):
+            for i,(title,detail) in enumerate([('Primary base','One level 10 traveller contributes 127 BU.'),
+                ('External BU','Equipment 34 + companions 75 and 50 + one shared skiff 100 = 259 BU.'),
+                ('Combined party','127 + 259 = 386 BU. Compare with the opposing side using the same rule.'),
+                ('Independent actors','One traveller and two companions make three independent actors.')]):
                 yy=y+h-i*77;box(title,[detail],x,yy,w,65)
+        elif key=='sequence':
+            rows=[('Roll the count','1d8 shows 6. The guardian has six attacks within one Main Intent.'),
+                  ('Check each attack','Example results in order'),
+                  ('Roll damage on the hits','At PB +4, each ordinary hit deals 4d8. The four hits total 16d8 before defenses.')]
+            box(rows[0][0],[rows[0][1]],x,y+h,w,69)
+            box(rows[1][0],[rows[1][1]],x,y+h-85,w,132)
+            for i,hit in enumerate([True,False,True,True,False,True]):
+                xx=x+15+i*(w-20)/6
+                c.setFillColor(colors.HexColor(self.p['gold' if hit else 'muted']))
+                c.setFont('Bold',10);c.drawString(xx,y+h-163,f"{i+1}  "+('Hit' if hit else 'Miss'))
+                c.setFont('Display',18);c.drawString(xx,y+h-189,'4d8' if hit else '0')
+            box(rows[2][0],[rows[2][1]],x,y+h-233,w,88)
         elif key=='consequence':
             rows=[('Cause','A water curtain is held against a strong current.'),('Change','While maintained, the caster cannot leave the anchoring point.'),('Ending','Release the working, or agree another anchoring method.')]
             for i,(title,text) in enumerate(rows):
@@ -605,4 +635,4 @@ def build(book,dark,out,figures,worksheets,map_class,map_definitions,proof=False
         refs=lay.marks
     else:raise ValueError('Print page references failed to converge')
     r=PdfReader(dest)
-    return {'filename':dest.name,'theme':'dark' if dark else 'light','pages':len(r.pages),'bytes':dest.stat().st_size,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'anchors':lay.marks,'links':sum(len(p.get('/Annots',[]))for p in r.pages),'words':book['words']+sum(len(section['text'].split())for m in modules for section in m['sections']),'extractedTextChars':sum(len(p.extract_text()or'')for p in r.pages),'printRevision':2,'trimInches':[7.75,10.5],'artPlacements':lay.placements,'fieldAteliers':len(modules)}
+    return {'filename':dest.name,'theme':'dark' if dark else 'light','pages':len(r.pages),'bytes':dest.stat().st_size,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'anchors':lay.marks,'links':sum(len(p.get('/Annots',[]))for p in r.pages),'words':book['words']+sum(len(section['text'].split())for m in modules for section in m['sections']),'extractedTextChars':sum(len(p.extract_text()or'')for p in r.pages),'printRevision':3,'trimInches':[7.75,10.5],'artPlacements':lay.placements,'fieldAteliers':len(modules)}

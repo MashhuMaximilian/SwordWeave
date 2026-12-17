@@ -19,7 +19,7 @@ describe("character PDF preferences", () => {
   it("remembers an explicit color choice and keeps older preferences monochrome", () => {
     expect(parseCharacterPdfOptions({ color: true }).color).toBe(true);
     expect(parseCharacterPdfOptions({ color: "true" }).color).toBe(false);
-    expect(characterPdfStylePreview("aegis", { orientation: "portrait", density: "normal", color: true })).toBe("/character-sheet-styles/aegis-portrait-normal-color.webp");
+    expect(characterPdfStylePreview("aegis", { orientation: "portrait", density: "normal", color: true })).toBe("/character-sheet-styles/folio-2026-12-17/aegis-portrait-normal-color.webp");
   });
   it("recovers malformed stored fields independently without coercing booleans", () => {
     expect(parseCharacterPdfOptions(null)).toEqual(DEFAULT_CHARACTER_PDF_OPTIONS);
@@ -35,7 +35,7 @@ describe("character PDF design gallery", () => {
       for (const orientation of ["portrait", "landscape"] as const) {
         for (const density of ["normal", "compact"] as const) {
           const preview = characterPdfStylePreview(style, { orientation, density });
-          expect(preview).toBe(`/character-sheet-styles/${style}-${orientation}-${density}.webp`);
+          expect(preview).toBe(`/character-sheet-styles/folio-2026-12-17/${style}-${orientation}-${density}.webp`);
           previews.add(preview);
         }
       }

@@ -21,7 +21,7 @@ A **Primitive** grants an actual rule or permission. An Effect groups ingredient
 
 Verb concerns the change; Domain the subject; Structure the arrangement; Range the reach; Output the eligible die type. Read the bound rule. Water access is not access to every physical substance. More Cost does not silently supply missing behavior.
 
-Ordinary acts need no primitive for every task: lifting a bucket is ordinary competence. Remote water control is a different permission. More volume, dice, recipients or duration can increase pressure within access; new behavior can require new access.
+Players and monsters can improvise. Using Water, Verb II and Near, a courier bends a visible leak 20 ft away into a trough. A steady trickle might cost nothing. A storm can require her full attention until the roof is patched. Offer a smaller diversion. Shaping the stone trough itself could require a new purchase with available BU.
 
 <!-- column -->
 
@@ -37,7 +37,7 @@ Ordinary acts need no primitive for every task: lifting a bucket is ordinary com
 
 **Check or attack:** roll d20 + relevant current attribute + applicable training + qualifying modifiers. Meeting the Difficulty Class (**DC**) succeeds. An attack then resolves its stated damage/effect; a miss deals no hit damage unless stated.
 
-**Save:** the recipient rolls d20 + relevant current attribute + actual save training + qualifying save modifiers against the user's DC. Follow the working's stated or agreed success/failure result. An attack and a save are alternatives unless that working explicitly requires both.
+**Save.** The recipient rolls d20 + relevant current attribute + actual save training + qualifying modifiers against the user's DC. Apply the source or agreed outcomes. A save against a 4d6 surge might avoid it completely. Half damage needs a rule or agreement. Use both an attack and a save only when required.
 
 ## Read a bonus once
 Physical, Mental and Magical use their full current values. **PB** means proficiency bonus. Your chosen proficient attribute supplies PB to all its practices and its save. Additional practice training does not automatically train a save. Proficiency adds PB; eligible expertise adds twice PB. Repeated grants of the same training do not add PB repeatedly.
@@ -59,21 +59,38 @@ Apply restrictions, then cancel opposing stacks one for one. With **N** remainin
 | Measured | Resolve Complexity 2-3. |
 | Heavy | Resolve Complexity 4+. |
 
-Declare **one coherent Main Intent** and establish its dependent actions. Complexity describes dependencies and timing, not damage or power. There is no default initiative roll. A large result is not automatically Heavy; a dependency cannot be skipped simply by claiming speed.
+Declare **one coherent Main Intent** by default. Place actions by their dependencies. Power alone does not make an action Heavy. Use this rhythm in combat and compressed scenes when order matters. There is no default initiative roll.
 
 At the next Council, update the scene and declare from the new facts. A new round refreshes the ordinary reaction and movement allowance; it does not erase wounds, consequences or ongoing work.
 
 ## Clash versus Contest
-A **Reaction Clash** answers which colliding opposing intent happens first within a track when timing matters. Each rolls d20 + relevant attribute + applicable training/modifiers; higher goes first. On a tie, the GM resolves simultaneously or follows the stronger fictional position. Losing does not automatically erase a Main Intent; pivot if the scene has changed.
+A **Reaction Clash** decides the order of opposing intents in one track. Roll d20 + relevant attribute + applicable training and modifiers. Higher acts first. On ties, the DM resolves simultaneously or favors the stronger position. A lost clash can leave room to pivot.
 
-An **Active Contest** answers whose directly opposed effort prevails: each side rolls its relevant approach and the higher wins the immediate struggle. Agree the actual stakes. Use combined practice totals once. If a contest tie has no authored outcome, agree its treatment from the situation; do not invent an automatic victory.
+An **Active Contest** decides whose effort prevails. Agree stakes and any tie ruling first. Each side rolls its relevant approach with the combined bonus once. Higher wins the struggle.
+
+One contest can settle a single struggle. Resolve timing separately when order matters independently. A helper can brace a ladder. Agree what that makes possible and when the support arrives. Damage alone never interrupts an intent.
 
 ## React to an actual trigger
 One independent **Reaction Slot** resets at Council. A default reaction needs a valid trigger, immediate Complexity 0-1, and self/touch or single-target scope. Actual access, position and timing still apply.
 
 Pause the triggering event, resolve the valid response, then continue. A reaction can occur before or after your Main Intent; it does not automatically cancel the trigger or provide fresh movement. Instant actions cannot be interrupted retroactively after resolution; an ongoing result can be separately disrupted with suitable access.
 
-**Optional surprise guidance.** There is no universal surprise rule. Circumstances may support one prepared round before others respond; an agreed check or different circumstances can change that treatment.
+**Optional surprise guidance.** The table might allow one prepared round before others respond. Check the situation and agree any roll. Surprise grants no automatic round.
+
+## Extra actions and repeated attacks
+**Core Action Multiplication (Haste Vector), 16 BU.** While active, gain one extra Main Intent each round. Declare both at Council and place each on its proper track.
+
+**Legendary Cadence I, II or III** costs 18, 32 or 45 BU respectively. Use the selected tier. Refresh one, two or three legendary actions at Council. The creature names the eligible actions and their timing.
+
+**Multiattack, 12 BU.** Make two separate attacks with the designated attack inside one Main Intent. Damage can scale. The count stays two.
+
+**Scaling Multiattack, 32 BU.** Choose an eligible owned count die at declaration. Roll it once for the attack count in one Main Intent. Both count and damage can scale. Check each attack separately. The designated attack still needs its own permissions.
+
+For both sequences, use full PB for each ordinary hit. Agree targeting, possible count, per-hit output, extra effects, timing, stakes and Cost before rolling. Check the source before repeating special effects or combining grants. Neither sequence gives unrelated actions.
+
+> **PB +4 example.** Choose d8 over an eligible d6 for the count. The 1d8 roll gives 6 checks. With an eligible d8 attack, each hit deals 4d8. Four hits give 16d8 across those hits. Six give 24d8. Misses add nothing. Apply defenses per hit.
+
+With Scaling Multiattack, 2d8 attacks or 6d8 per hit changes the proposal. Weigh the whole sequence and the scene. No dice total forces a Strain grade. No surprise surcharge follows a high roll within the agreement.
 
 <!-- column -->
 
@@ -85,10 +102,13 @@ Then check reach. Range supplies no information and bypasses no sensory requirem
 | Range permission | Default reach |
 | --- | --- |
 | Touch | Self, contact or appropriate ordinary melee reach. |
+| Close | About 10 ft. |
 | Near | Up to 30 ft. |
 | Far | Up to 60 ft. |
 | Very Far | Up to 120 ft. |
 | Extreme | Continuous reach up to about 3 miles, including nearer targets; DM extension possible. |
+
+Choose the setting's ruler. Preserve relative reach and use the same scale for movement and areas. Check access to range and die type. Agree targets, shape, placement, size, duration and timing.
 
 **Projected delivery** travels through intervening space: minor obstruction gives -2 accuracy, half cover -4, and total cover blocks the trajectory. Judge the actual angle and route.
 
@@ -119,6 +139,11 @@ Record **cause; actual change; timing/trigger; ending/recovery**. A label such a
 
 **Example.** “While Mira directs this diverted channel, she cannot use this working for a separate diversion. It ends when she releases it or the repair removes the need.” This specific restriction is not a universal one-capability limit.
 
+## Optional resources
+A consequence can replace a recharge. Use a manual counter only for a specific supply or reserve. **Do not use these counters as spell slots.** A prepared seal can be the whole Cost of closing one door. A hall needs a fresh discussion. A second penalty is never automatic.
+
+Record the name, current value, any maximum, gains, spending, timing and recovery. Link related workings or gear if useful. Two items can hold separate charges. Counters grant no access. Rest refills need a rule. Review restrictions that affected BU pricing before changing them.
+
 ## Continue and interfere
 Track, duration and upkeep are separate. A maintained capability has one upkeep track even with several effects. Several capabilities may coexist; their agreed requirements accumulate. Agree when each continuation is due, such as Council.
 
@@ -129,11 +154,18 @@ Maintenance generally spreads pressure or reduces upfront demand compared with f
 <!-- column -->
 
 ## Apply the actual damage
+
+**Ordinary damaging attack.** Each hit rolls as many eligible dice as the attacker’s current PB. This applies to characters and monsters. At PB +4, d6 means 4d6. Reaching this baseline adds no Strain. Add explicit damage modifiers and honor specific exceptions. Keep the attack bonus on the check.
+
+Choose an applicable die type when declaring. If an attack binds one die, observe that restriction. Keep healing, protection, repeated ticks, payments, attack counts and fixed results under their own rules. Clarify mixed sources before rolling.
+
 Read source (**Physical, Magical, Psychic**) and domain separately; Mental is an attribute. Matching resistance halves damage rounded up; vulnerability doubles it; immunity negates covered damage. Resistance and vulnerability cancel on the same instance; repeated resistance does not quarter it. Damage immunity does not automatically prevent associated conditions.
 
 Define split portions or separate instances before applying defenses. **Example:** 9 Magical Fire becomes 5 with matching resistance, 18 with vulnerability, 9 with both. Six Physical Fire plus eight Magical Fire becomes 10 with Magical-only resistance: 6 + 4.
 
 Subtract final damage from current Vitality. Healing cannot exceed maximum; increasing maximum alone does not heal.
+
+**Example.** A character at level 10 has PB +4. Their d6 attack uses an attack bonus of +7 and an explicit +2 to damage. A check of 11 + 7 hits DC 15. The four damage dice show 1, 2, 4 and 6. The hit deals 13 + 2 = 15 before defenses. Matching resistance would leave 8. The +7 remains on the check.
 
 ## At zero / rescue is urgent
 At zero Vitality you collapse, unconscious and incapacitated. Establish a contextual rescue countdown; roughly a minute is guidance, not ten guaranteed safe rounds.

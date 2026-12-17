@@ -34,11 +34,11 @@ State the **actual Cost**: resource, Vitality, task, restriction, numerical chan
 If useful, compare evaluated minimum B with selected use A: increase = A - B; total CV = A. This optional arithmetic neither determines every consequence nor grants a new permission.
 
 ## Run the shared rhythm
-Council coordinates intentions and dependencies. Fast resolves Complexity 0-1; Measured 2-3; Heavy 4+. Complexity concerns dependencies, not power. There is no default initiative roll.
+Use Council and the three tracks when order matters, including rescues. Place dependencies in Fast (Complexity 0-1), Measured (2-3) or Heavy (4+). Agree what a concrete act of help changes. There is no default initiative roll.
 
-Each actor has one coherent Main Intent and one ordinary independent Reaction Slot per round, refreshed at Council. Default reactions need an actual trigger, immediate Complexity 0-1 and self/touch or single-target scope. Whole-round movement is shared across tracks and reactions.
+By default, each independent actor has one Main Intent, one Reaction Slot and one movement allowance per round. Reset reactions at Council. A reaction needs an actual trigger, immediate Complexity 0-1 and self, Touch or single-target scope.
 
-For colliding timing, Clash rolls determine order; higher goes first. On ties resolve simultaneously or use the stronger fictional position. For directly opposing effort, Contest determines the immediate winner. Do not demand attack, save, clash and contest automatically for every use. New circumstances may require revising a remaining intent.
+A Clash settles timing. Higher goes first. On a tie resolve simultaneously or follow the stronger fictional position. One Active Contest can settle one opposed effort. Add timing only if order matters independently. Damage alone does not cancel an action.
 
 ## A useful ruling / authored example
 Mira wants to divert water so a worker can cross. Her Verb II, Water I and Near permissions cover redirecting existing located water within 30 ft. She sees the worker at 20 ft. The table agrees Magical DC 12 and a restriction: she must keep directing this channel until the crossing is complete.
@@ -81,6 +81,8 @@ Resolve practices, saves and DC using **Create**. Use the creature Vitality base
 
 Unspent BU grants no hidden ability. Ordinary role titles, portraits and size grant no extra reactions, damage dice, armor or healing. Test a favorable scene, a counter-approach and a lost dependency.
 
+**Ordinary attacks.** Use current PB dice per hit for monsters and characters alike. At 150 BU the baseline d6 attack deals 4d6. At 250 BU it deals 5d6. Keep explicit exceptions and damage modifiers. Reaching full PB adds no Strain. Do not multiply attack counts, healing, mitigation, recurring ticks or costs.
+
 <!-- column -->
 
 ## Canal Watcher / complete example
@@ -102,29 +104,54 @@ Unspent BU grants no hidden ability. Ordinary role titles, portraits and size gr
 
 **Turn the Current:** reference Verb II, Water I and Near to redirect or reshape existing located water within 30 ft. Appraise route, volume, recipients and opposition. Moving a resisting creature can need a contest or another agreed resolution.
 
-**Water Impact, normal authored expression:** drive existing water into one located target within 30 ft, projected through an actual route. Roll **d20 + 3** against target DC; on a hit deal **1d8 Magical Water** damage. Apply cover and defenses from **Play**. No additional save, healing or extra intent is granted.
+**Water Impact.** Drive existing water toward one located target within 30 ft along a clear projected path. Roll **d20 + 3** against target DC. At PB +2, each hit deals **2d8 Magical Water** damage. Apply cover and defenses from **Play**. No additional save or extra intent is granted.
 
 **Tell and counterplay:** it points at the spawning bed before attacking. It talks or retreats when the threat ends. A dry bank removes useful existing water; it cannot create water from its unspent five BU.
 
 Repeated Watchers may share this definition, but each needs independent position, Vitality, reaction and ongoing-state records. A quantity field creates no shared damage pool.
 
+## Who acts in the Bestiary?
+Separate nature, roles and operation. An NPC may use a character sheet or a Bestiary build. One creature can serve as monster, mount and companion. A label alone grants neither attachment nor access or control.
+
+**Independent.** Agree when the ferry hound is available and who directs it. Give it its own movement, Main Intent and eligible reaction. Its strained paw prevents jumping until bound. Keep that consequence on the hound.
+
+**Crewed.** A skiff carries a pilot, two passengers and cargo up to 20 Load. A difficult passage normally takes the pilot's Main Intent and uses their roll and PB. The skiff gains no extra action. Track hull damage separately from effects on occupants. A broken rudder stops turns until repaired ashore.
+
+**Mixed.** An explicitly autonomous signal float could use the skiff's own reaction, roll and PB to ring a warning. Steering still needs the pilot. Only stated autonomy grants a vehicle an independent opportunity.
+
+**Copies and growth.** Pin the chosen version. Agree individual upgrades separately from shared template changes. No mandatory companion or vehicle levels apply. Preserve each copy's actual Vitality, resources and consequences. At 100 to 101 base BU, PB goes from 3 to 4, points from 6 to 7 and maximum Vitality from 50 to 51. Review changes before applying them.
+
 <!-- page: Appraise encounters and advancement | Budget comparisons describe resources. Situation and actual abilities determine the challenge. -->
 
 ## Prepare an encounter
-Record the situation/objective, Party BU, separate Party Item BU, known party size, creature definitions, quantities and relevant terrain/information. Manual totals suffice; linked sheets are optional. Unknown is different from zero.
+Record objectives, terrain, sources, quantities and independent actor counts. Manual totals suffice. Linked sheets are optional. For each side, add External BU to the primary participants' base BU. Use character progression budgets and each Bestiary entry's chosen base times actual copies.
 
-For each entry multiply **quantity x chosen base creature BU**. Sum those subtotals for enemy creature BU. Separately sum **quantity x resolved Item BU**. Combined enemy = creature BU + Item BU. Combined party = Party BU + Party Item BU.
+**External BU = Item BU + Companion BU + Vehicle BU + other agreed contributions.** Count gear across all participants once. Keep equipment-only totals unchanged. Count distinct copies, a shared skiff once, and a linked mount already listed on the roster once. Leave absent allies out.
 
-**Difference:** enemy combined minus party combined. **Ratio:** enemy combined divided by a known positive party combined. Omit a ratio if that denominator is zero or unknown. Compare actor counts when party size is known. Largest-creature share is one individual's base BU divided by total enemy creature BU, not the whole repeated row.
+**Difference** is enemy minus party. **Ratio** is enemy over a known positive party total. Compare independent actors separately. Crewed vehicles add no actor. For concentration, divide one creature's base by total enemy creature BU.
 
-Creature appraisal uses chosen base BU, not merely spent acquisitions. Mirror credit is not added to base BU as another creature budget. Count equipment in Item BU once.
+Mirror credit and unused BU add no further allowance. Encounter totals never alter an individual's level, PB, rank or Vitality.
 
-> **Worked appraisal.** Two 25-BU Watchers give 50 enemy BU and zero Item BU. Two level-1 characters give 50 Party BU; with 8 Party Item BU their combined total is 58. Difference is **-8**; ratio **50/58**, about **0.862**. Counts match; each Watcher holds 50% of enemy creature BU. These facts are not a difficulty grade.
+> **Convoy.** One traveller brings 127 base BU, 34 in gear, an independent guide at 75, an independent hound at 50 and a crewed skiff at 100. External BU is 259, total 386. Two 150-BU wardens with 12 in total gear and a 50-BU companion bring 62 external, total 362. Each side has three actors. Difference is -24, ratio 362/386, about 0.94.
 
 ## Judge the scene as well
 Review control, burst, area output, support, terrain, concealment, target location, goals, escape routes and concentration of budget. Comparable BU does not guarantee comparable danger. Provide observable tells, alternatives and opportunities to learn.
 
+Check Multiattack and Scaling Multiattack in **Play**. Each ordinary hit uses full PB. Agree the potential sequence, targeting, repeated effects and any combined grants first. Watch for concentrated attacks and many independent actors. Five rounds is only a pacing reference. End when the scene's question is settled.
+
 During play track phase, intent/dependencies, position/movement spent, reactions, current/maximum Vitality, consequences, maintained work and objective changes. Council does not reset wounds. Stopping an encounter preserves its aftermath; returning to the same wounded creature continues its actual state.
+
+## Rehearse a demanding round
+An independent guardian with PB +4 can use Scaling Multiattack with d6 or d8 for count. Its designated attack uses d8 for damage. Declare a 1d8 count and discuss the possible eight checks, recipients, timing and per-hit damage. An effect limited to the first hit remains limited.
+
+**Offer a smaller alternative.** To protect the landing without overwhelming one rescuer, the guardian could choose d6 for the count or divide its attacks among legal targets. If the scene supports an ambitious attempt, give the Rule of Cool room. Secure agreement on any outcome-dependent terms before rolling.
+
+If the count shows 6, make six checks. Four ordinary hits deal 4d8 each. Resolve each recipient's defenses. Two misses contribute no damage. Raising the count to 2d8, or per-hit damage to 6d8, changes the agreement. A high count within the original agreement adds no surprise Cost.
+
+**Independent actors matter.** If the ferry pilot leaves the tiller to help, steering waits. The hound can still carry a line. An automatic warning can sound only under its written conditions. Follow actual dependencies across the tracks.
+
+## Leave a usable record
+A cost can restrict access until the signal lamp cools. If a lamp consumes glass stars, mark one spent at ignition and refill it only when replacements arrive. One star can be enough for a signal. A demand to light the valley changes the proposal. Review limitations that influenced an acquisition's price before revising them.
 
 ## Reward and advance by agreement
 Agree pacing and rewards with the table; no compulsory XP or per-session BU award exists. Separate fictional treasure and ordinary item value from character advancement and Item BU.
@@ -158,3 +185,10 @@ Use these **total thresholds**, not additional payments. Bracket spikes are alre
 Default debt ceiling = **4 x ceil(level / 4)**: 4 at levels 1-4, 8 at 5-8, 12 at 9-12, continuing. A ceiling grants no credit by itself.
 
 Only accepted eligible drawbacks supply credit. Count acquisitions once; separate ordinary unspent BU, actual used debt and uncovered excess. Exceeding ordinary budget needs explicit DM agreement and respects permitted credit and the next-level creation ceiling. The drawback remains real; repeated references or an opposite used elsewhere create no credit/refund. **Create** gives worked ledgers.
+
+## Bring the changes to the next session
+**Check the attack line.** At player levels 5, 9, 13, 17 and every four levels thereafter, review the new PB. At level 9 an ordinary d6 hit rises from 3d6 to 4d6. Keep any explicit damage bonus separate. Recheck the attack roll, trained checks, saves and DC.
+
+**Review companions and vehicles separately.** Agree who can see and update each copy. A hound might learn to find a missing passenger. Adding a lamp to the skiff instead changes its equipment. Check access, agreed BU, current injuries and who can act. Keep a note of the version each participant uses.
+
+**Return to the convoy.** If the 50-BU hound stays ashore, the travellers have 336 BU and two independent actors. The wardens still have 362. The difference is now +26. Find out who can carry the line before setting the stakes.

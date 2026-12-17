@@ -1,5 +1,6 @@
 import { consequenceJson } from "@/lib/character/consequences/json";
 import { createHash } from "node:crypto";
+import { isResourceField } from "./resources";
 import { and, eq, lt } from "drizzle-orm";
 import { db, withDatabaseTransaction } from "@/db/client";
 import { playStates, playStateOperations } from "@/db/schema/play-state";
@@ -18,6 +19,7 @@ export async function readPlayState(kind: SubjectKind, id: string): Promise<Play
 /** Adapter can participate in this same transaction to maintain canonical vitality/consequences. */
 export async function mutatePlayState(kind: SubjectKind, id: string, raw: PlayMutation, apply?: (next: PlayState, mutation: PlayMutation) => Promise<void>, validate: (raw:unknown)=>PlayMutation = raw=>playMutationSchema.parse(raw)): Promise<PlayState> {
   const mutation = validate(raw);
+  if (kind === "ENCOUNTER_RUN" && mutation.changes.some(change => isResourceField(change.field))) throw new Error("Track resources on the individual play copy.");
   const hash = createHash("sha256").update(JSON.stringify(mutation)).digest("hex");
   return withDatabaseTransaction(async () => {
     await readPlayState(kind, id);

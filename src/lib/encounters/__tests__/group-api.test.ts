@@ -96,6 +96,7 @@ describe("private encounter group proposals", () => {
   });
   it("validates the request before loading or resolving a group", async () => {
     await expect(POST(request({ budget: 100, count: 201 }))).rejects.toThrow();
+    await expect(POST(request({ budget: 100, count: 1, bestiaryOperation: "AUTOMATIC" }))).rejects.toThrow();
     expect(mocks.pin).not.toHaveBeenCalled();
   });
 });

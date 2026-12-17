@@ -1,7 +1,7 @@
 {
   "project": "SwordWeave",
   "version": "v0.1 alpha",
-  "updated": "2026-10-23",
+  "updated": "2026-12-16",
   "source": "https://www.swordweave.quest/press",
   "notice": "Read asset-notices.md. These files do not share one blanket license.",
   "assets": [
@@ -50,43 +50,43 @@
       "label": "Player’s Handbook cover",
       "width": 739,
       "height": 1000,
-      "caption": "Cover of the illustrated v0.1-alpha Player’s Handbook, Interwoven edition, 19 October 2026. Actual PDF page 1.",
+      "caption": "Cover of the illustrated v0.1-alpha Player’s Handbook, Interwoven edition. The playtest revision of 16 December 2026 retains the original cover.",
       "credit": "SwordWeave / Marius Ion. AI-generated illustration made with OpenAI image-generation tools under Marius Ion’s direction.",
       "source": "Player’s Handbook, Interwoven edition, PDF page 1",
-      "sourcePdfSha256": "974a278a88f34ceb18670ec1688fa709ab5b7cdcee22d4c1cd0bb82276b700d9",
+      "sourcePdfSha256": "84536b2d71e6c2ecec7dc6dbecac73c7e985d6ef1d7768b07c9960dcaadf1567",
       "rights": "Existing book preview, not an open artwork license. The complete-book notice and separately identified art, branding and font notices apply; ask before other standalone artwork reuse.",
       "bytes": 174908,
       "sha256": "1505fe93c3efe2814148a3f2f5c3776b286808053a257465b55341c6bc724fb8"
     },
     {
-      "file": "previews/first-session-run-sheet.jpg",
+      "file": "previews/playtest-2026-12-16/first-session-run-sheet.jpg",
       "kind": "companion",
       "label": "First-session run sheet",
       "width": 849,
       "height": 1200,
       "caption": "Page 1 of the original two-page first-session run sheet. Prepare your table and record actions, costs and consequences; print it or fill in its 21 PDF fields.",
       "credit": "SwordWeave / Marius Ion",
-      "source": "https://www.swordweave.quest/press/materials/swordweave-first-session-run-sheet.pdf",
-      "pdf": "materials/swordweave-first-session-run-sheet.pdf",
-      "sourcePdfSha256": "7e5ee5497d7a21bdf8f5eaa12158bed053145f50845083952cbc7158e4281379",
+      "source": "https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "pdf": "materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "sourcePdfSha256": "85c33e055bbb534c2b9495949fa3a2290cd2656bf448d8b295f091c993fbf357",
       "rights": "Designated original game text and instructional diagrams use CC BY 4.0. Branding, artwork and fonts keep their separate notices.",
-      "bytes": 127227,
-      "sha256": "63178fb617cba81d58b1c978836d859c15964960278c6fac22581205757e6257"
+      "bytes": 136885,
+      "sha256": "6d9901c526f3bca9af547f427e713833ebd436d4e7ea35b5aca10c06c3735af9"
     },
     {
-      "file": "previews/build-with-neris.jpg",
+      "file": "previews/playtest-2026-12-16/build-with-neris.jpg",
       "kind": "companion",
       "label": "Build with Neris Cinderthread",
       "width": 849,
       "height": 1200,
       "caption": "Page 1 of the original three-page Neris construction companion, with his three heritage portraits. The full PDF includes the 19-acquisition ledger, a resolved treatment and fillable prompts for your own variation.",
       "credit": "SwordWeave / Marius Ion. Existing heritage illustrations created with OpenAI image-generation tools under Marius Ion’s direction.",
-      "source": "https://www.swordweave.quest/press/materials/swordweave-build-with-neris.pdf",
-      "pdf": "materials/swordweave-build-with-neris.pdf",
-      "sourcePdfSha256": "a09bc03a8c11c625ff227a608fa8127262183ce8ac33f81244974eca357f719a",
+      "source": "https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "pdf": "materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "sourcePdfSha256": "223a977c8b5094afe2e34c8c576c0d24ad0fcbd7f40cf0e79f158004ac8a0694",
       "rights": "Original companion text and forms use CC BY 4.0. The three heritage portraits, branding and fonts keep their separate notices.",
-      "bytes": 183880,
-      "sha256": "64366e4ff8cfc4f677ade8474c9cdad1c2de79a8701ca6e6e243e53194b8a4c5"
+      "bytes": 167787,
+      "sha256": "e350b6c4669da1c280bb5053ea392bd5c438c4048418bcd3f58a9eab7d7b8d24"
     },
     {
       "file": "previews/neris-public-character.png",
@@ -131,20 +131,20 @@
   "materials": [
     {
       "title": "Your first SwordWeave session",
-      "pdf": "materials/swordweave-first-session-run-sheet.pdf",
-      "text": "materials/swordweave-first-session-run-sheet.md",
+      "pdf": "materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "text": "materials/playtest-2026-12-16/swordweave-first-session-run-sheet.md",
       "pages": 2,
       "description": "Original preparation and action/consequence run sheet, with 21 interactive fields.",
       "presentation": "Warm ivory, deep teal and simulated metallic typography; printable and fillable.",
-      "pdfBytes": 54901,
-      "pdfSha256": "7e5ee5497d7a21bdf8f5eaa12158bed053145f50845083952cbc7158e4281379",
-      "textBytes": 4103,
-      "textSha256": "90d22b09f9ff92d7476ca61e5e485d800ecc0d85f46ddf7a8588e77b3e4f30a4"
+      "pdfBytes": 55591,
+      "pdfSha256": "85c33e055bbb534c2b9495949fa3a2290cd2656bf448d8b295f091c993fbf357",
+      "textBytes": 4301,
+      "textSha256": "032671ae2b35b2a5e76ca2594def453ce43a3b9059cc5b7d14b72036376cab38"
     },
     {
       "title": "Build with Neris Cinderthread",
-      "pdf": "materials/swordweave-build-with-neris.pdf",
-      "text": "materials/swordweave-build-with-neris.md",
+      "pdf": "materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "text": "materials/playtest-2026-12-16/swordweave-build-with-neris.md",
       "pages": 3,
       "description": "Original source-checked construction companion, complete 19-acquisition ledger, resolved treatment and personal variation prompts; four interactive fields.",
       "presentation": "Warm ivory, deep teal and simulated metallic typography; printable and fillable.",
@@ -169,10 +169,10 @@
           "embeddedExportSha256": "c92bbfe03bf7da657d703709e55b09c0118f7ca39d97101e519d82adc2d3261c"
         }
       ],
-      "pdfBytes": 897924,
-      "pdfSha256": "a09bc03a8c11c625ff227a608fa8127262183ce8ac33f81244974eca357f719a",
-      "textBytes": 7225,
-      "textSha256": "cdd91d69eac69428f4700b22577e6fb88c2c8bd05fc8897b51382bd3f367b9ad"
+      "pdfBytes": 899038,
+      "pdfSha256": "223a977c8b5094afe2e34c8c576c0d24ad0fcbd7f40cf0e79f158004ac8a0694",
+      "textBytes": 7510,
+      "textSha256": "f22c9e07023709eb1cc68d4e9524b22ab8149e7c9685db09e998eafe0b391464"
     }
   ]
 }

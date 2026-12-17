@@ -1,9 +1,10 @@
 "use client";
-import { useCharacterReadOnly, useReadOnlyGraph } from "../character-read-only";
+import { PrimitivePlayNote } from "@/components/play/primitive-play-note";
+import { useSheetWorkspace } from "@/lib/hooks/use-character-supply-graph";
+import { useCharacterReadOnly } from "../character-read-only";
 import { browserUuid } from "@/lib/browser-uuid";
 import { readJsonResponse } from "@/lib/http/read-json-response";
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -17,6 +18,7 @@ import { ChevronRight, ChevronDown, Dna, Shield, Swords, Layers, ArrowLeft, Eye,
 import { openCharacterEditor, parseCharacterEditorIntent, type CharacterEditorIntent } from "./editor-events";
 import { CharacterBuildWorkspace } from "./character-build-workspace";
 import { BundleContents } from "./bundle-contents";
+import { LinkedResources } from "../linked-resources";
 import { WorkspaceSurface } from "./workspace-surface";
 import { WorkspaceEntityPreview } from "./workspace-entity-preview";
 import { WorkspaceLibraryPicker } from "./library-picker";
@@ -229,7 +231,9 @@ function PhonePlayLibrary({ graph, items, permission, toggles, restrictions }: {
 
       </div>
       <div className="v12-phone-play-facts"><div className="v12-phone-play-record-meta">{node.kind} · {bundleBu(graph,node.key)} BU{!ancestors.length ? " · Direct" : node.kind === "capability" || node.kind === "effect" ? ` · in ${ancestors.at(-1)?.name}` : ""}{mirrored && <span className="v12-phone-mirrored-badge">Mirrored</span>}{!available ? " · Unavailable" : ""}</div>{(canExpand || node.kind === "capability" || node.kind === "effect") && <div className="v12-phone-play-record-actions">{actions(node)}{canExpand && <button className="v12-phone-play-expand" aria-label={`${expanded.has(id) ? "Collapse" : "Expand"} ${node.name}`} aria-expanded={expanded.has(id)} onClick={() => setExpanded(current => { const next = new Set(current); if(next.has(id)) next.delete(id); else next.add(id); return next; })}>{expanded.has(id) ? <ChevronDown/> : <ChevronRight/>}<span>{nested.length}</span></button>}</div>}</div>
+      {node.kind === "primitive" && <PrimitivePlayNote mirrored={mirrored} rule={{ name:node.name, category:String(node.data["category"] ?? ""), mechanicalRule:node.data["mechanicalRule"], mechanicalOutputText:rule.mechanical ? rule.text : "" }}/>}
       {rule.text && rule.text !== "null" && <p className="v12-phone-play-record-rule" data-copy-role={rule.mechanical ? "mechanical" : "narrative"}><Markdown inline className={rule.mechanical ? "" : "line-clamp-3"}>{rule.text}</Markdown></p>}
+      <LinkedResources targetKey={node.key} />
     </article>;
   };
   // Render actual parent/child groups. Group borders connect the pieces, while
@@ -254,6 +258,7 @@ function PhonePlayLibrary({ graph, items, permission, toggles, restrictions }: {
       <div className="v12-phone-play-detail">
         {trail.length > 1 && <button className="v12-phone-play-back" onClick={() => setTrail(current => current.slice(0,-1))}><ArrowLeft aria-hidden="true"/>Back to {nodes.get(trail.at(-2)!)?.name}</button>}
         {actions(active)}
+        <LinkedResources targetKey={active.key} adjustOnly />
         <WorkspaceEntityPreview node={active} graph={graph} onOpen={open}/>
       </div>
     </DetailModal>}
@@ -275,8 +280,7 @@ function LegacyCharacterWorkspace({
   const router = useRouter();
   const phone = usePhoneCharacterSurface();
   const readOnly = useCharacterReadOnly();
-  const savedGraph = useReadOnlyGraph();
-  const [graph, setGraph] = useState<WorkspaceGraph | null>(savedGraph);
+  const { graph, error: loadError, reload } = useSheetWorkspace(characterId);
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState<WorkspaceCategory>(
     items ? "ITEM" : "ALL",
@@ -343,17 +347,6 @@ function LegacyCharacterWorkspace({
     return () => window.removeEventListener("sw-character-open-atelier", openAtelier);
   }, [items, mode]);
   const storageKey = `sw:workspace:${characterId}:${items ? "items" : "capabilities"}`;
-  const reload = useCallback(async () => {
-    if (readOnly && savedGraph) { setGraph(savedGraph); return savedGraph; }
-    const response = await fetch(`/api/characters/${characterId}/workspace`, {
-      cache: "no-store",
-    });
-    const value = await readJsonResponse(response);
-    if (!response.ok)
-      throw new Error(value.error ?? "Unable to load workspace.");
-    setGraph(value);
-    return value as WorkspaceGraph;
-  }, [characterId, readOnly, savedGraph]);
   useEffect(() => {
     let active = true;
     void Promise.resolve().then(async () => {
@@ -369,24 +362,9 @@ function LegacyCharacterWorkspace({
         /* Start at overview. */
       }
       setReady(true);
-      try {
-        await reload();
-      } catch (error) {
-        if (active)
-          setError(
-            error instanceof Error ? error.message : "Workspace unavailable.",
-          );
-      }
     });
-    const refresh = () => {
-      void reload().catch((e) => setError(String(e.message)));
-    };
-    window.addEventListener("sw:workspace-changed", refresh);
-    return () => {
-      active = false;
-      window.removeEventListener("sw:workspace-changed", refresh);
-    };
-  }, [reload, storageKey]);
+    return () => { active = false; };
+  }, [storageKey]);
   useEffect(() => {
     if (ready && !readOnly)
       localStorage.setItem(
@@ -452,7 +430,7 @@ function LegacyCharacterWorkspace({
       savedKey.current = null;
     }
     router.refresh();
-    window.dispatchEvent(new CustomEvent("sw:workspace-changed"));
+    window.dispatchEvent(new CustomEvent("sw:workspace-changed", { detail: { characterId, source: "workspace-refresh" } }));
     window.dispatchEvent(new CustomEvent("sw:library-changed"));
   };
   const identity = (data: unknown) => {
@@ -670,7 +648,12 @@ function LegacyCharacterWorkspace({
   if (!graph)
     return (
       <div className="rounded border border-border p-6">
-        {error ? <p role="alert">{error}</p> : "Loading character workspace…"}
+        {error || loadError ? <>
+          <p role="alert">{error || loadError}</p>
+          {!readOnly && <button type="button" className={button} onClick={() => {
+            void reload().then(() => setError(null)).catch(e => setError(e.message));
+          }}>Retry</button>}
+        </> : "Loading character workspace…"}
       </div>
     );
   const sourceOrder: Record<string, number> = {
@@ -1066,6 +1049,7 @@ function LegacyCharacterWorkspace({
           )}
           {selected && preview && !composer && (
             <div className="v12-library-modal-layout">
+              {mode === "PLAY" && <LinkedResources targetKey={selected.key} adjustOnly />}
               <WorkspaceEntityPreview
                 node={selected}
                 graph={graph}
@@ -1081,10 +1065,10 @@ function LegacyCharacterWorkspace({
               />
             </div>
           )}
-          {error && (
+          {(error || loadError) && (
             <div className="rounded border border-destructive p-3 text-sm">
               <p role="alert" className="text-destructive">
-                {error}
+                {error || loadError}
               </p>
               <button
                 className={`${button} mt-2`}
@@ -1311,6 +1295,9 @@ function LegacyCharacterWorkspace({
                 !preview && (
                   <Markdown className="v12-workspace-selected-description text-sm">{selected.description}</Markdown>
                 )}
+              {mode === "PLAY" && !preview && selected && selected.kind !== "capability" && (
+                <LinkedResources targetKey={selected.key} />
+              )}
               {selected?.kind === "effect" && mode === "PLAY" && !preview && (
                 <button
                   className={button}
@@ -1473,6 +1460,7 @@ function LegacyCharacterWorkspace({
                                 <span><span className="v12-mastery-title"><span className="v12-workspace-version">{workspaceVersionLabel(node)}</span><b>{node.name}</b>{mirrored && <span className="v12-mirrored-label">Mirrored</span>}</span><small>{bundleBu(graph, node.key)} BU</small></span>
                                 <p data-copy="mechanical">{workspaceRuleText(node, mirrored)}</p>
                               </button>
+                              <LinkedResources targetKey={node.key} />
                               <div className="v12-mastery-paths" aria-label={`Supply paths for ${node.name}`}>
                                 {displaySupplyPaths(graph, node.key).map(supply => <button key={supply.edges.map(e => e.id).join("/")} onClick={() => { setPath(supply.edges.map(e => e.id)); setPreview(mode === "PLAY"); }}>
                                   {supplyPathLabel(graph, supply)}
@@ -1921,6 +1909,7 @@ function WorkspaceRow({
           </div>
         </div>
       )}
+      {mode === "PLAY" && <LinkedResources targetKey={node.key} />}
       {mode === "PLAY" && node.kind === "capability" && (
         <CapabilityCard
           characterId={graph.characterId}
@@ -1962,6 +1951,7 @@ function WorkspaceRow({
           </button>
         </div>
       )}
+      {node.kind === "primitive" && <PrimitivePlayNote mirrored={mirrored} rule={{ name:node.name, category:String(node.data["category"] ?? ""), mechanicalRule:node.data["mechanicalRule"], mechanicalOutputText:String(node.data["mechanicalOutputText"] ?? "") }}/>}
       {node.kind === "primitive" && workspaceRuleText(node, mirrored) && workspaceRuleText(node, mirrored) !== node.description && (
         <p data-copy="mechanical" className="v12-rule-text px-4 pb-3">{workspaceRuleText(node, mirrored)}</p>
       )}

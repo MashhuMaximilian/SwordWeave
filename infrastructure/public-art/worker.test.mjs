@@ -112,3 +112,40 @@ test('the exact founder-supplied SRD reference is readable without exposing sibl
  }
  assert.equal((await worker.fetch(new Request(prefix.replace('2026-10-21', '2026-10-22') + 'srd.pdf'), makeEnv())).status, 404);
 });
+
+test('only an allowed candidate PDF absent from the bucket is marked safe to populate', async () => {
+  const base = 'https://art.example/documents/swordweave/v0.1-alpha/';
+  const missing = { ART: { get: async () => null } };
+  const response = await worker.fetch(new Request(base + 'playtest-2026-12-16/srd.pdf'), missing);
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get('X-SwordWeave-Missing'), 'playtest-2026-12-16');
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  for (const path of ['srd.pdf', 'playtest-2026-12-16/other.pdf', 'playtest-2026-12-17/srd.pdf']) {
+    const blocked = await worker.fetch(new Request(base + path), missing);
+    assert.equal(blocked.status, 404);
+    assert.equal(blocked.headers.has('X-SwordWeave-Missing'), false);
+  }
+});
+
+test('playtest release exposes exactly the eight books and four short guides', async () => {
+  const base = 'https://art.example/documents/swordweave/v0.1-alpha/playtest-2026-12-16/';
+  const books = ['players-handbook', 'game-masters-guide', 'srd'];
+  const files = [
+    ...books.flatMap(book => [book, book + '-dark']),
+    'players-handbook-full', 'game-masters-guide-full',
+    ...['play', 'run', 'create', 'create-and-publish'].map(name => 'quick-core/' + name),
+  ];
+  for (const file of files) {
+    const url = base + file + '.pdf';
+    const response = await worker.fetch(new Request(url), makeEnv());
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'application/pdf');
+    assert.equal(await response.text(), 'art');
+    assert.equal((await worker.fetch(new Request(url, { method: 'HEAD' }), makeEnv())).headers.get('Content-Length'), '3');
+    assert.equal((await worker.fetch(new Request(url, { method: 'PUT' }), makeEnv())).status, 405);
+  }
+  for (const file of ['srd-full.pdf', 'draft.pdf', 'quick-core/run-dark.pdf', 'private/a.pdf', 'quick-core/a.pdf', 'run.pdf']) {
+    const fail = { ART: { get: () => assert.fail('Unexpected object lookup') } };
+    assert.equal((await worker.fetch(new Request(base + file), fail)).status, 404);
+  }
+});

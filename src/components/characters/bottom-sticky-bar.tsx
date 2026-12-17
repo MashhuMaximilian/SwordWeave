@@ -1,4 +1,8 @@
 "use client";
+import { ResourceDrawer } from "./resource-tracker";
+import { LinkedResources } from "./linked-resources";
+import { attackSummary, type AttackAccess } from "@/lib/engine/attack-output";
+import { AttackOutput } from "@/components/play/attack-output";
 import { DrawerAttributeDeck, DrawerVitalityDeck } from "./drawer-stat-deck";
 import { useToggleState } from "@/lib/hooks/use-toggle-state";
 import { useCharacterReadOnly } from "./character-read-only";
@@ -381,10 +385,12 @@ export interface BottomStickyBarProps {
       readonly delta: number;
     }>;
   }>;
+  readonly attackAccess?: AttackAccess;
   readonly accessRules?: ReadonlyArray<{
     readonly primitiveId: number;
     readonly name: string;
-    readonly kind: "domain" | "verb" | "range" | "die" | "structure" | "behavior";
+    readonly slotKey?: string;
+    readonly kind: "domain" | "verb" | "range" | "die" | "structure" | "behavior" | "action";
     readonly detail: string;
   }>;
 }
@@ -434,6 +440,7 @@ export function BottomStickyBar({
   carryCapacity,
   damageModifiers,
   behaviorVariables,
+  attackAccess,
   accessRules = [],
 }: BottomStickyBarProps) {
   const readOnly = useCharacterReadOnly();
@@ -444,6 +451,7 @@ export function BottomStickyBar({
     die: "Die",
     structure: "Structure",
     behavior: "Behavior",
+    action: "Action",
   };
   const [hydrated, setHydrated] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -667,9 +675,14 @@ export function BottomStickyBar({
   const resolver_ = resolver as ResolvedModifiers | undefined;
   const totals = resolver_?.totals ?? {};
   const byTarget = resolver_?.byTarget ?? {};
-  const scalingRules = accessRules.filter((rule) =>
-    rule.kind === "range" || rule.kind === "die" || rule.kind === "structure",
+  // Use exactly the same active die sources as the declaration and damage
+  // summary. An old damage bonus alone never grants access to a die.
+  const scalingRules: ScalingRule[] = accessRules.filter(rule =>
+    rule.kind === "action" || rule.kind === "range" || (!attackAccess && rule.kind === "die") || rule.kind === "structure"
   );
+  for (const { key, die, label, primitiveId } of attackAccess?.dice ?? []) {
+    scalingRules.push({ slotKey: key, primitiveId, name: label, kind: "die", detail: `Use ${die} where this source applies.` });
+  }
   const grantedAccessRules = accessRules.filter((rule) =>
     rule.kind === "domain" || rule.kind === "verb" || rule.kind === "behavior",
   );
@@ -1082,13 +1095,13 @@ export function BottomStickyBar({
             <button type="button" className="v12-scaling-console" onClick={openScalingModal}>
               <span className="v12-scaling-console-kicker">At the table</span>
               <strong>Action scale &amp; upkeep</strong>
-              <p>Read scope, force, timing, and what must be sustained.</p>
+              <p>{attackAccess ? attackSummary(pb, attackAccess) : "Read scope, force, timing, and what must be sustained."}</p>
               <span className="v12-scaling-console-rules">
                 {scalingRules.length > 0 ? scalingRules.map((rule) => (
-                  <span key={`${rule.kind}-${rule.primitiveId}`}>
+                  <span key={`${rule.kind}-${rule.slotKey ?? rule.primitiveId}`}>
                     <b>{rule.kind}</b>{rule.name}
                   </span>
-                )) : <em>No action-scale primitives attached</em>}
+                )) : <em>Check your active permissions</em>}
               </span>
             </button>
           </div>
@@ -1139,10 +1152,11 @@ export function BottomStickyBar({
               </header>
               <div>
                 {visibleAccessRules.map((rule) => (
-                  <article key={`${rule.kind}-${rule.primitiveId}`} data-rule-kind={rule.kind}>
+                  <article key={`${rule.kind}-${rule.slotKey ?? rule.primitiveId}`} data-rule-kind={rule.kind}>
                     <span>{ruleKindLabel[rule.kind]}</span>
                     <strong>{rule.name}</strong>
                     <p>{rule.detail}</p>
+                    <LinkedResources targetKey={`primitive:${rule.primitiveId}`} />
                   </article>
                 ))}
                 {behaviorVariables.map((variable) => {
@@ -1157,6 +1171,7 @@ export function BottomStickyBar({
               </div>
             </section>
           )}
+          <ResourceDrawer />
         </div>
       )}
 
@@ -1164,7 +1179,14 @@ export function BottomStickyBar({
           target + label to show. For "mod+save" we render
           a custom two-section modal instead of the standard
           single-target modal. */}
-      {combo && resolver_ && (
+      {combo === "scaling" ? (
+          <ScalingFieldGuide
+            damage={attackAccess && <AttackOutput pb={pb} bonus={primaryAttackBonus} access={attackAccess} preview={readOnly}/>}
+            rules={scalingRules}
+            ruleKindLabel={ruleKindLabel}
+            onClose={() => setCombo(null)}
+          />
+      ) : combo && resolver_ && (
         combo === "mod+save" ? (
           // ModSaveProvenanceModal keeps its own two-section layout
           // (mod + save). It still uses FormulaModal internally
@@ -1419,12 +1441,6 @@ export function BottomStickyBar({
             characterId={characterId}          />
             );
           })()
-        ) : combo === "scaling" ? (
-          <ScalingFieldGuide
-            rules={scalingRules}
-            ruleKindLabel={ruleKindLabel}
-            onClose={() => setCombo(null)}
-          />
         ) : combo === "speed" ? (
           <FormulaModal
             title="Walking Speed"
@@ -1628,13 +1644,17 @@ function EquipSlotsPanel({
 }
 
 // =============================================================================
-type ScalingRule = NonNullable<BottomStickyBarProps["accessRules"]>[number];
+type ScalingRule = Omit<NonNullable<BottomStickyBarProps["accessRules"]>[number], "primitiveId"> & {
+  readonly primitiveId?: number | undefined;
+};
 
 function ScalingFieldGuide({
+  damage,
   rules,
   ruleKindLabel,
   onClose,
 }: {
+  readonly damage: React.ReactNode;
   readonly rules: ReadonlyArray<ScalingRule>;
   readonly ruleKindLabel: Record<ScalingRule["kind"], string>;
   readonly onClose: () => void;
@@ -1657,29 +1677,31 @@ function ScalingFieldGuide({
           <div>
             <span className="v12-modal-kicker">Table instrument · field guide</span>
             <h2>Action scale &amp; upkeep</h2>
-            <p>Read the declared intent, place it in the combat rhythm, then state its price before the roll.</p>
+            <p>Agree the timing and stakes before you roll.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close">✕</button>
         </header>
         <div className="v12-field-guide-body">
+          {damage}
           <section className="v12-field-guide-built">
             <header><h3>Built into this character</h3><b>{rules.length} attached</b></header>
             {rules.length ? (
               <div>
                 {rules.map((rule) => (
-                  <article key={`${rule.kind}-${rule.primitiveId}`} data-rule-kind={rule.kind}>
+                  <article key={`${rule.kind}-${rule.slotKey ?? rule.primitiveId}`} data-rule-kind={rule.kind}>
                     <span>{ruleKindLabel[rule.kind]}</span>
                     <strong>{rule.name}</strong>
                     <p>{rule.detail}</p>
+                    {rule.primitiveId != null && <LinkedResources targetKey={`primitive:${rule.primitiveId}`} adjustOnly />}
                   </article>
                 ))}
               </div>
-            ) : <p className="v12-field-guide-empty">No Range, output die, or Structure primitive is currently attached.</p>}
+            ) : <p className="v12-field-guide-empty">No active action, range, output die or structure is confirmed. Check your sources.</p>}
             <aside>Range and output dice are purchased primitives. Structure records how the capability is delivered. The scales below describe the declared use at the table; they are guidance, not extra owned primitives.</aside>
           </section>
 
           <section className="v12-field-guide-declarations">
-            <header><div><b>Declare the action</b><small>These are table-facing descriptors. They do not add purchases by themselves.</small></div></header>
+            <header><div><b>Declare the action</b><small>Negotiate shape, targets, timing and duration. A new behavior may need a new primitive.</small></div></header>
             <div>
               <article><b>Targets</b><p>Single · Multiple · Area</p></article>
               <article><b>Shape</b><p>Direct · Cone · Line · Sphere · Zone · Beam</p></article>
@@ -1687,7 +1709,7 @@ function ScalingFieldGuide({
               <article><b>Placement</b><p>Self · Target · Point · Directional</p></article>
               <article><b>Effect duration</b><p>Instant · Short · Medium · Long · Scene · Persistent · Permanent</p></article>
               <article><b>Casting time</b><p>Action · Instant · Short · Medium · Long · Scene</p></article>
-              <article><b>Range <span className="v12-needs-primitive">Needs primitive</span></b><p>Touch · Close · Near · Far · Very Far · Extreme</p></article>
+              <article><b>Range <span className="v12-needs-primitive">Needs primitive</span></b><p>Touch · Close 10 ft · Near 30 ft · Far 60 ft · Very Far 120 ft · Extreme beyond to about 3 miles. Use your setting’s ruler.</p></article>
               <article><b>Output die <span className="v12-needs-primitive">Needs primitive</span></b><p>None · d4 · d6 · d8 · d10 · d12 · d20</p></article>
             </div>
           </section>
@@ -1697,12 +1719,12 @@ function ScalingFieldGuide({
             <div className="v12-field-guide-dials">
               <article><b>Scale</b><p>Self or touch → single target → area → scene-wide</p></article>
               <article><b>Impact</b><p>Minor → combat → fight swing → encounter break → reality pressure</p></article>
-              <article><b>Complexity</b><p>Simple → standard → advanced → exotic → reality-tier</p></article>
+              <article><b>Complexity</b><p>Follow dependencies. Which steps must happen first?</p></article>
             </div>
           </section>
 
           <section className="v12-field-guide-rhythm">
-            <header><span>2</span><div><b>Track</b><small>Track determines when the capability resolves in Combat Rhythm.</small></div></header>
+            <header><span>2</span><div><b>Track</b><small>Use Council when order matters. Place each Main Intent. Taking damage alone does not interrupt an action.</small></div></header>
             <div>
               <article><strong>Fast</strong><b>0–1</b><p>Immediate, direct, or simple.</p></article>
               <article><strong>Measured</strong><b>2–3</b><p>Standard capability or multi-step action.</p></article>
@@ -1728,7 +1750,7 @@ function ScalingFieldGuide({
 
           <section className="v12-field-guide-cost">
             <header><span>5</span><div><b>State the cost</b><small>The player hears the stakes before committing.</small></div></header>
-            <p>Greater scale, impact, complexity, or time compression raises Strain. Cost can be Vitality, a resource, an environmental hazard, a narrative twist, lost access, or a negotiated condition. The player may accept it, reduce the intent, propose a different cost, or abort before rolling.</p>
+            <p>Agree stakes, resolution, Cost and ending conditions before rolling. A routine action can cost nothing extra. For a larger attempt, weigh the whole sequence and consider time, position, exposure, obligations, access or Vitality. Offer a smaller version. Circumstances can change the terms next time.</p>
           </section>
         </div>
       </div>

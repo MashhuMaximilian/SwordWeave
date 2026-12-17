@@ -1,13 +1,13 @@
 {
   "name": "SwordWeave",
   "version": "v0.1 alpha",
-  "updated": "2026-10-23",
+  "updated": "2026-12-16",
   "creator": "Marius Ion (Mashu)",
   "website": "https://www.swordweave.quest/",
   "email": "contact@swordweave.quest",
   "oneLine": "SwordWeave is a free modular tabletop roleplaying game with browser tools for building characters and abilities from shared rules.",
   "shortDescription": "SwordWeave is a free modular tabletop RPG by Marius Ion (Mashu). Players build characters and abilities from shared rules, then agree intent, scope, costs and consequences with their table. The v0.1 alpha includes public rules, browser tools and illustrated Player’s Handbook and Game Master’s Guide PDFs, plus the standalone SRD Reference edition.",
-  "longDescription": "SwordWeave is a free modular tabletop roleplaying game and a set of browser tools by Marius Ion (Mashu). Characters, effects and capabilities draw on a shared vocabulary of primitives. The same owned ingredients can support several actions: players and the GM agree what is being attempted, which permissions apply, and the costs and consequences in the scene. Public rules and books can be read without an account; an account is used to save work in the browser tools. The illustrated Player’s Handbook and Game Master’s Guide are available for the current v0.1 alpha. The GM Guide’s organic-edge revision is supplied as a reading PDF and a full-resolution PDF. The standalone System Reference Document is now available in its 78-page Reference edition, and current online readers can differ from downloadable PDF editions. This is a one-person project in active development. Questions, independent assessments and feedback from actual sessions are welcome.",
+  "longDescription": "SwordWeave is a free modular tabletop roleplaying game and a set of browser tools by Marius Ion (Mashu). Characters, effects and capabilities draw on a shared vocabulary of primitives. The same owned ingredients can support several actions: players and the GM agree what is being attempted, which permissions apply, and the costs and consequences in the scene. Public rules and books can be read without an account; an account is used to save work in the browser tools. The illustrated Player’s Handbook and Game Master’s Guide each run to 280 pages in the 16 December update. Both come in reading and full-resolution PDFs. The 90-page illustrated System Reference Document collects the core rules. The online readers and dark PDFs use different pagination. This is a one-person project in active development. Questions, independent assessments and feedback from actual sessions are welcome.",
   "facts": [
     {
       "label": "Created by",
@@ -27,15 +27,15 @@
     },
     {
       "label": "Player’s Handbook",
-      "value": "Illustrated alpha complete · 268 pages"
+      "value": "Illustrated playtest revision · 280 pages"
     },
     {
       "label": "Game Master’s Guide",
-      "value": "Illustrated current alpha · 268 pages · organic-edge revision"
+      "value": "Illustrated playtest revision · 280 pages"
     },
     {
       "label": "System Reference Document",
-      "value": "Current alpha · 78 pages · Reference edition"
+      "value": "Playtest revision · 90 pages · Reference edition"
     },
     {
       "label": "Accounts",
@@ -49,7 +49,7 @@
   "limitations": [
     "The rules and tools are evolving. Alpha availability is not evidence of independent playtest results or comparative balance.",
     "Some Library content is provisional. The founder is still gathering feedback from play.",
-    "The PHB, GM Guide and SRD are not yet a synchronized final set. Check the book and edition before quoting a rule.",
+    "The 16 December update covers the readers and the illustrated and dark PDFs. Page numbers differ by edition. Identify the book and format when quoting a rule.",
     "There is no claim of compatibility with another game’s rules or character builders."
   ],
   "aiDisclosure": [
@@ -61,17 +61,17 @@
     {
       "title": "Player’s Handbook",
       "path": "/books/players-handbook",
-      "status": "Start here. The illustrated alpha teaches the player procedures and includes examples and worksheets."
+      "status": "Start with the player procedures for actions, damage, consequences and optional resources. Includes a traveller’s record."
     },
     {
       "title": "Game Master’s Guide",
       "path": "/books/game-masters-guide",
-      "status": "For preparing and running the table. The illustrated current-alpha organic-edge revision has reading and full-resolution PDFs; the online reader may differ."
+      "status": "Prepare encounters with companions and vehicles. Compare both sides and use the blank encounter worksheet."
     },
     {
       "title": "System Reference Document",
       "path": "/books/srd",
-      "status": "For mechanical reference and compatible creation. The current-alpha standalone Reference edition is available as a 78-page PDF; the online reader may differ."
+      "status": "Check permissions, actions, save procedures, attack sequences and External BU in the 90-page reference."
     }
   ],
   "links": [
@@ -148,36 +148,36 @@
       "label": "Player’s Handbook cover",
       "width": 739,
       "height": 1000,
-      "caption": "Cover of the illustrated v0.1-alpha Player’s Handbook, Interwoven edition, 19 October 2026. Actual PDF page 1.",
+      "caption": "Cover of the illustrated v0.1-alpha Player’s Handbook, Interwoven edition. The playtest revision of 16 December 2026 retains the original cover.",
       "credit": "SwordWeave / Marius Ion. AI-generated illustration made with OpenAI image-generation tools under Marius Ion’s direction.",
       "source": "Player’s Handbook, Interwoven edition, PDF page 1",
-      "sourcePdfSha256": "974a278a88f34ceb18670ec1688fa709ab5b7cdcee22d4c1cd0bb82276b700d9",
+      "sourcePdfSha256": "84536b2d71e6c2ecec7dc6dbecac73c7e985d6ef1d7768b07c9960dcaadf1567",
       "rights": "Existing book preview, not an open artwork license. The complete-book notice and separately identified art, branding and font notices apply; ask before other standalone artwork reuse."
     },
     {
-      "file": "previews/first-session-run-sheet.jpg",
+      "file": "previews/playtest-2026-12-16/first-session-run-sheet.jpg",
       "kind": "companion",
       "label": "First-session run sheet",
       "width": 849,
       "height": 1200,
       "caption": "Page 1 of the original two-page first-session run sheet. Prepare your table and record actions, costs and consequences; print it or fill in its 21 PDF fields.",
       "credit": "SwordWeave / Marius Ion",
-      "source": "https://www.swordweave.quest/press/materials/swordweave-first-session-run-sheet.pdf",
-      "pdf": "materials/swordweave-first-session-run-sheet.pdf",
-      "sourcePdfSha256": "7e5ee5497d7a21bdf8f5eaa12158bed053145f50845083952cbc7158e4281379",
+      "source": "https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "pdf": "materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "sourcePdfSha256": "85c33e055bbb534c2b9495949fa3a2290cd2656bf448d8b295f091c993fbf357",
       "rights": "Designated original game text and instructional diagrams use CC BY 4.0. Branding, artwork and fonts keep their separate notices."
     },
     {
-      "file": "previews/build-with-neris.jpg",
+      "file": "previews/playtest-2026-12-16/build-with-neris.jpg",
       "kind": "companion",
       "label": "Build with Neris Cinderthread",
       "width": 849,
       "height": 1200,
       "caption": "Page 1 of the original three-page Neris construction companion, with his three heritage portraits. The full PDF includes the 19-acquisition ledger, a resolved treatment and fillable prompts for your own variation.",
       "credit": "SwordWeave / Marius Ion. Existing heritage illustrations created with OpenAI image-generation tools under Marius Ion’s direction.",
-      "source": "https://www.swordweave.quest/press/materials/swordweave-build-with-neris.pdf",
-      "pdf": "materials/swordweave-build-with-neris.pdf",
-      "sourcePdfSha256": "a09bc03a8c11c625ff227a608fa8127262183ce8ac33f81244974eca357f719a",
+      "source": "https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "pdf": "materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "sourcePdfSha256": "223a977c8b5094afe2e34c8c576c0d24ad0fcbd7f40cf0e79f158004ac8a0694",
       "rights": "Original companion text and forms use CC BY 4.0. The three heritage portraits, branding and fonts keep their separate notices."
     },
     {
@@ -217,16 +217,16 @@
   "materials": [
     {
       "title": "Your first SwordWeave session",
-      "pdf": "materials/swordweave-first-session-run-sheet.pdf",
-      "text": "materials/swordweave-first-session-run-sheet.md",
+      "pdf": "materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "text": "materials/playtest-2026-12-16/swordweave-first-session-run-sheet.md",
       "pages": 2,
       "description": "Original preparation and action/consequence run sheet, with 21 interactive fields.",
       "presentation": "Warm ivory, deep teal and simulated metallic typography; printable and fillable."
     },
     {
       "title": "Build with Neris Cinderthread",
-      "pdf": "materials/swordweave-build-with-neris.pdf",
-      "text": "materials/swordweave-build-with-neris.md",
+      "pdf": "materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "text": "materials/playtest-2026-12-16/swordweave-build-with-neris.md",
       "pages": 3,
       "description": "Original source-checked construction companion, complete 19-acquisition ledger, resolved treatment and personal variation prompts; four interactive fields.",
       "presentation": "Warm ivory, deep teal and simulated metallic typography; printable and fillable.",

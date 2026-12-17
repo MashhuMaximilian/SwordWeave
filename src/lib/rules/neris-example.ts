@@ -1,3 +1,5 @@
+import { NERIS_MATERIAL, SESSION_MATERIAL } from '@/lib/marketing/material-paths';
+import { ordinaryDamage } from '@/lib/engine/attack-output';
 import type { GuideTopic } from './play-guide';
 import type { HardModifier } from '@/types/swordweave';
 import { cumulativeBuForLevel } from '@/lib/engine/bu';
@@ -215,13 +217,21 @@ export const NERIS_TREATMENT = {
   scope: 'Illustrative agreed treatment: one willing, reachable patient, appropriate supplies and enough time outside immediate danger.',
 } as const;
 
+/** Teaching comparisons only. These add no attack, counter or companion to the pinned public build. */
+export const NERIS_COMPARISONS = {
+  damage: `Gentle Treatment restores ${NERIS_TREATMENT.outputDie} on success. Neris’s +1d8 adds damage and grants no die type. An attacker with d8 access deals ${ordinaryDamage(pb, 'd8')} per hit at PB +${pb}.`,
+  budget: `For an encounter with only Neris and this gear, count ${budgetBu} base BU + ${NERIS_EXAMPLE.itemBu} Item BU = ${budgetBu + NERIS_EXAMPLE.itemBu} BU and one independent actor. The equipment is the whole External BU here. Neris keeps PB +${pb} and ${NERIS_EXAMPLE.maxVitality} maximum Vitality.`,
+  convoy: 'Add an independent 50-BU companion and a crewed 75-BU skiff with no further gear. That gives 139 External BU, 239 total and two actors. The pilot spends their own action to steer.',
+  supply: 'A dressing can be the entire agreed Cost. To track it, record one available, spend it when treatment begins and replace it only when resupplied. A rest adds nothing here. Do not use these counters as spell slots.',
+} as const;
+
 const stages = [
   { name: 'Ashlung', ids: [23312, 23277], reason: 'Light-smoke work and the separately stated Fire Resistance.' },
   { name: 'Field Surgeon Apprentice', ids: [23199, 23183, 23340, 23176, 19], reason: 'Practical training, carrying capacity and the Splint and Rally recipe.' },
   { name: 'Thread Surgeon', ids: [23184, 23199, 22499, 22503, 23176, 23327, 19], reason: 'Further fine-work training, patching and already-referenced treatment ingredients.' },
   { name: 'Dose and Release', ids: [23406, 19], reason: 'One prepared-remedy permission and the already-owned d4 ingredient.' },
   { name: 'Gentle Treatment', ids: [23394, 19], reason: 'Scoped patient reassurance and the already-owned d4 ingredient.' },
-  { name: 'Direct additions', ids: [20, 32, 390, 23262, 23223, 23175], reason: 'Verb I, Touch, d8, extra Knowledge PB, Mental save +2 and extra carrying capacity.' },
+  { name: 'Direct additions', ids: [20, 32, 390, 23262, 23223, 23175], reason: 'Verb I, Touch, +1d8 damage, extra Knowledge PB, Mental save +2 and extra carrying capacity.' },
 ];
 const seen = new Set<number>();
 let runningBu = 0;
@@ -245,7 +255,7 @@ export const NERIS_GUIDE: GuideTopic[] = [
     summary: 'Read a finished field medic backward into understandable choices, then resolve one treatment.',
     keywords: 'Neris concept medic beginner demonstration level eight',
     blocks: [{
-      title: 'A field medic, rather than a fixed class',
+      title: 'What does a field medic need?',
       body: NERIS_CONCEPT,
       paragraphs: [
         'The useful questions are practical: can Neris work in light smoke, understand an injury, handle careful work and help a willing patient? The saved ingredients answer different parts of those questions. A heritage or capability title is a convenient way to find them, rather than an additional rule.',
@@ -326,7 +336,7 @@ export const NERIS_GUIDE: GuideTopic[] = [
   {
     id: 'neris-ledger', title: 'Count purchases once, then organize them',
     summary: `${NERIS_EXAMPLE.uniqueCharacterAcquisitions} unique character acquisitions cost ${spentBu} BU. The ${budgetBu}-BU pool leaves ${NERIS_EXAMPLE.remainingBu} unspent; items use a separate ledger.`,
-    keywords: 'budget ledger BU unique purchases reuse deduplication item cost unspent',
+    keywords: 'budget ledger BU unique purchases reuse deduplication item cost unspent External BU participant companion vehicle',
     blocks: [{
       title: 'A readable pass through the saved acquisition ledger',
       body: `Level ${level} supplies ${progressionBu} progression BU. This particular demo has a +${NERIS_EXAMPLE.dmBonusBu} DM adjustment, making ${budgetBu}. That adjustment is part of this example, not an automatic level-${level} award.`,
@@ -359,6 +369,16 @@ export const NERIS_GUIDE: GuideTopic[] = [
           paragraphs: ['Minor Die Block and Touch Range are explicit 0-BU entries here. Reuse means the same acquisition stays one purchase. It does not mean two independently acquired, intentionally distinct rules always collapse merely because their names or themes resemble one another.'],
         },
         {
+          title: 'Compare participating resources on either side',
+          body: NERIS_COMPARISONS.budget,
+          paragraphs: [
+            'The 14 BU still available to buy new permissions and the 14 Item BU are different entries. The base already includes the unspent allowance. Spending it later does not add another 14 BU to the encounter.',
+            NERIS_COMPARISONS.convoy,
+            'That crossing is a hypothetical variation. Count the companion once even if it also serves as a mount. Include each shared vehicle only once. Each copy keeps its own current Vitality and consequences.',
+          ],
+          links: [{ title: 'Compare both sides of an encounter', url: '/rules#external-bu' }],
+        },
+        {
           title: 'Separate carrying and equipment checks',
           body: 'The saved inventory uses 3 of 125 Load and 2 of 6 equipped slots. The ordinary Medium capacity with Physical 3 is 55; the two distinct capacity increments add 50 and 20. Carry Capacity Augment +50 is shared by two origins, not added twice.',
         },
@@ -369,7 +389,7 @@ export const NERIS_GUIDE: GuideTopic[] = [
   {
     id: 'neris-treatment', title: 'Open one saved capability and find its ingredients',
     summary: 'Gentle Treatment combines a scoped reassurance bonus with one reusable treatment effect.',
-    keywords: 'Gentle Treatment Mended Vitality effect capability Minor Die Block 1d4 reassurance permission',
+    keywords: 'Gentle Treatment Mended Vitality effect capability Minor Die Block 1d4 reassurance permission healing damage PB die choice',
     blocks: [{
       title: 'Gentle Treatment is an instruction, not an automatic heal',
       body: 'The capability says to reassure a willing patient during the stated treatment, resolve its scoped Influence check, roll the authored 1d4 output and update the target’s Vitality manually. It is an authored physical treatment, rather than unrestricted magical healing.',
@@ -384,7 +404,8 @@ export const NERIS_GUIDE: GuideTopic[] = [
       },
       paragraphs: [
         'The direct primitive and the effect coexist in one capability. You do not have to insert an extra effect between every primitive and capability. Mended Vitality is useful here because the same treatment output also appears in other recipes.',
-        'Neris’s separate d8 permission remains in the character ledger. Gentle Treatment is currently written as 1d4; owning d8 does not silently rewrite that saved recipe. Propose and agree a changed construction before treating it as one.',
+        NERIS_COMPARISONS.damage,
+        'Choose an owned die that fits the proposed use. Buying d8 access would leave the d4 available. This recipe pins the d4. To change it, review the reference and the revised treatment with the table. Removing the last source of a die can also affect other recipes. Check the dependencies, budget and ongoing consequences before agreeing to retrain.',
       ],
       links: [
         { title: 'Read Gentle Treatment’s public definition', url: `/library/item/CAPABILITY:${NERIS_TREATMENT.capabilityId}` },
@@ -433,11 +454,13 @@ export const NERIS_GUIDE: GuideTopic[] = [
         },
         paragraphs: [
           'On the patient’s editable sheet, open the Vitality controls, choose Heal (Apply healing), enter Amount 3 and confirm Heal. Verify 9 / 12 afterward. The patient’s owner or another permitted editor makes that change; Neris’s own Heal button changes Neris, not the patient. On paper, record the same result directly.',
-          'Record the dressing as spent in the group’s supply record and end the reassurance condition. Only end other effects when their own terms say to do so. No BU is spent again for using the existing ingredients. If the treatment had failed, follow the agreed failure outcome instead.',
+          NERIS_COMPARISONS.supply,
+          'End the reassurance condition when the treatment ends or the patient withdraws consent. Leave other effects in place until their own ending terms apply. Using these ingredients again costs no acquisition BU.',
+          'A second patient changes the request. Agree who needs help first, whether there is enough time and whether the same ingredients permit it. Neris could spend the available time reassuring the next patient while someone fetches supplies. A successful check alone cannot create a missing dressing.',
         ],
       },
     ],
-    sources: [characterSource, { title: 'Rules: apply table outcomes on a sheet', url: '/rules#sheet' }],
+    sources: [characterSource, { title: 'Rules: apply table outcomes on a sheet', url: '/rules#sheet' }, { title: 'Optional custom resources', url: '/books/players-handbook#lesson-a-custom-resource-needs-a-real-procedure' }],
   },
   {
     id: 'neris-your-build', title: 'Fork the example or build a different person',
@@ -449,15 +472,15 @@ export const NERIS_GUIDE: GuideTopic[] = [
         'Inspect the public Neris sheet and the definitions behind the recipe. Public reading is available without creating an account.',
         'To adapt that character, sign in and use Fork. Work on your own copy; the public example remains read-only. Check the copied level, attributes, acquisitions, equipment and version information before playing.',
         'To begin a different concept, use Build your character and the existing Quickbuild or Complete character flow. Agree a starting budget with your GM and choose the actual permissions it needs.',
-        'Review required domain/verb access, remaining character BU, item accounting and the proposed changes before applying the build. Referencing a recipe is not proof that every new foundation requirement has been satisfied.',
+        'Check the chosen Verb tier, Domain, range and die type against the new concept. Review available BU, equipment and the proposed changes. This example has Touch. Close, around 10 ft on a standard scale, is a separate 2-BU permission. Extra reach alone cannot turn hands-on care into treatment at a distance.',
         'Try one bounded action, explain its ingredients in ordinary language and record the result. Keep the acquired permissions available for other suitable expressions, rather than treating saved capability cards as the complete list of possible actions.',
       ],
       links: [
         { title: 'Inspect and fork Neris', url: NERIS_SHEET_URL },
         { title: 'Build your character', url: '/characters/new' },
         { title: 'Use one set of primitives in several ways', url: '/creating' },
-        { title: 'Print or fill the Build with Neris companion (PDF)', url: '/press/materials/swordweave-build-with-neris.pdf' },
-        { title: 'Prepare a session with the printable or fillable run sheet (PDF)', url: '/press/materials/swordweave-first-session-run-sheet.pdf' },
+        { title: 'Print or fill the Build with Neris companion (PDF)', url: `${NERIS_MATERIAL}.pdf` },
+        { title: 'Prepare a session with the printable or fillable run sheet (PDF)', url: `${SESSION_MATERIAL}.pdf` },
       ],
       details: [
         {

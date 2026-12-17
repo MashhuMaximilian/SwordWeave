@@ -26,8 +26,10 @@ describe('source-checked teaching examples', () => {
     expect(scene.rolls.catchDie + scene.mira.physical).toBeGreaterThanOrEqual(scene.rolls.catchDc);
     expect(scene.rolls.jackalAttackDie + scene.jackal.physical + creatureBase.pb).toBe(14);
     expect(scene.rolls.jackalAttackDie + scene.jackal.physical + creatureBase.pb).toBeGreaterThanOrEqual(scene.mira.dc);
-    expect(scene.rolls.biteDamage).toBeGreaterThanOrEqual(1);
-    expect(scene.rolls.biteDamage).toBeLessThanOrEqual(4);
+    expect(scene.steps.some(step => step.body.includes("The saved jackal has no output die listed."))).toBe(true);
+    expect(scene.rolls.biteDice).toHaveLength(scene.jackal.pb);
+    expect(scene.rolls.biteDice.every(value => value >= 1 && value <= 4)).toBe(true);
+    expect(scene.rolls.biteDamage).toBe(scene.rolls.biteDice.reduce<number>((sum, die) => sum + die, 0));
     expect(scene.mira.vitalityBefore - scene.rolls.biteDamage).toBe(scene.state.miraVitalityAfter);
     expect(scene.state.reactionSlotsBefore - scene.state.reactionSlotsAfter).toBe(1);
     expect(scene.state.movementSpent + scene.state.movementRemaining).toBe(scene.mira.speed);
@@ -43,7 +45,7 @@ describe('source-checked teaching examples', () => {
     expect(first.blocks[1]!.links?.map(link => link.url)).toContain('/contact');
     expect(first.blocks[1]!.links?.find(link => link.title.startsWith('Neris:'))?.url).toBe(NERIS_SHEET_URL);
     expect(first.blocks[1]!.links?.find(link => link.title.startsWith('Orren:'))?.url).toBe(ORREN_SHEET_URL);
-    expect(first.blocks[1]!.links?.map(link => link.url)).toContain('/press/materials/swordweave-first-session-run-sheet.pdf');
+    expect(first.blocks[1]!.links?.map(link => link.url)).toContain('/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf');
     expect(first.blocks[1]!.table?.rows.some(row => row[0] === 'Essential')).toBe(true);
     expect(first.blocks[1]!.table?.rows.some(row => row[0] === 'Optional')).toBe(true);
   });

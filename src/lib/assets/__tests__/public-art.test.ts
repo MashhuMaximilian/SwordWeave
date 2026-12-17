@@ -26,25 +26,32 @@ describe("public catalog migration", () => {
 });
 
 describe("verified book release delivery", () => {
-  it("releases the illustrated PHB and preserves the other alpha editions", () => {
+  it("keeps historical book links current and pins the exact playtest edition", () => {
     const rules = publicBookRedirects();
-    expect(rules).toHaveLength(23);
-    expect(new Set(rules.map(rule => rule.source)).size).toBe(23);
-    for (const book of ["players-handbook", "game-masters-guide", "srd"]) {
-      for (const suffix of ["", "-dark"]) expect(rules).toContainEqual({
-        source: `/books/v0.1-alpha/${book}${suffix}.pdf`,
-        destination: `https://swordweave-public-art.ionmariusc97.workers.dev/documents/swordweave/v0.1-alpha/${book === "players-handbook" && !suffix ? "interwoven-2026-10-19/" : book === "game-masters-guide" && !suffix ? "organic-2026-10-20/" : book === "srd" && !suffix ? "reference-2026-10-21/" : book === "srd" ? "" : "print-r2/"}${book}${suffix}.pdf`,
-        permanent: false,
-      });
+    expect(rules).toHaveLength(35);
+    expect(new Set(rules.map(rule => rule.source)).size).toBe(rules.length);
+    const books = ["players-handbook", "game-masters-guide", "srd"];
+    const files = [
+      ...books.flatMap(book => [`${book}.pdf`, `${book}-dark.pdf`]),
+      "players-handbook-full.pdf", "game-masters-guide-full.pdf",
+      ...["play", "run", "create", "create-and-publish"].map(name => `quick-core/${name}.pdf`),
+    ];
+    for (const file of files) {
+      const current = "playtest-2026-12-16/";
+      for (const prefix of file.startsWith("quick-core/") ? [current] : [current, ""]) {
+        expect(rules).toContainEqual({
+          source: `/books/v0.1-alpha/${prefix}${file}`,
+          destination: `https://swordweave-public-art.ionmariusc97.workers.dev/documents/swordweave/v0.1-alpha/${current}${file}`,
+          permanent: false,
+        });
+      }
     }
-    expect(rules).toContainEqual({ source: "/books/v0.1-alpha/players-handbook-full.pdf", destination: "https://swordweave-public-art.ionmariusc97.workers.dev/documents/swordweave/v0.1-alpha/interwoven-2026-10-19/players-handbook-full.pdf", permanent: false });
-    expect(rules).toContainEqual({ source: "/books/v0.1-alpha/game-masters-guide-full.pdf", destination: "https://swordweave-public-art.ionmariusc97.workers.dev/documents/swordweave/v0.1-alpha/organic-2026-10-20/game-masters-guide-full.pdf", permanent: false });
     expect(rules.find(rule => rule.source === "/books/art/tools.webp")?.destination).toBe("https://swordweave-public-art.ionmariusc97.workers.dev/images/books/v0.1-alpha/tools.webp");
     expect(rules.find(rule => rule.source === "/books/art/phb-cover.webp")?.destination).toBe("https://swordweave-public-art.ionmariusc97.workers.dev/images/books/v0.1-alpha/print-r2/phb-cover.webp");
     expect(rules.every(rule => !rule.source.includes(":path"))).toBe(true);
   });
   it("validates a replacement origin for books too", () => {
-    expect(publicBookRedirects("https://assets.example")[0]?.destination).toBe("https://assets.example/documents/swordweave/v0.1-alpha/interwoven-2026-10-19/players-handbook.pdf");
+    expect(publicBookRedirects("https://assets.example")[0]?.destination).toBe("https://assets.example/documents/swordweave/v0.1-alpha/playtest-2026-12-16/players-handbook.pdf");
     expect(() => publicBookRedirects("https://assets.example/private")).toThrow("HTTPS origin");
   });
 });

@@ -20,6 +20,17 @@ it("does not mutate state for a viewer or unrelated user", async () => {
   const response = await POST(new Request("http://localhost", { method: "POST", body: JSON.stringify({ opId: "11111111-1111-4111-8111-111111111111", baseRevision: 0, changes: [{ field: "currentVitality", value: 10 }] }) }), { params: Promise.resolve({ id: "c" }) });
   expect(response.status).toBe(403); expect(mocks.transaction).not.toHaveBeenCalled(); expect(mocks.mutate).not.toHaveBeenCalled();
 });
+it("blocks resource changes by a viewer before entering the private session transaction", async () => {
+  mocks.access.mockRejectedValue(Object.assign(new Error("Denied"), { name: "CharacterAccessDenied" }));
+  const change = { field: `resource:${crypto.randomUUID()}`, value: { name: "Seals", current: 1, links: ["primitive:42"] } };
+  const response = await POST(new Request("http://localhost", { method: "POST",
+    body: JSON.stringify({ opId: crypto.randomUUID(), baseRevision: 0, changes: [change] }),
+  }), { params: Promise.resolve({ id: "c" }) });
+  expect(response.status).toBe(403);
+  expect(mocks.access).toHaveBeenCalledWith("editor", "c", { require: "EDITOR" });
+  expect(mocks.transaction).not.toHaveBeenCalled();
+  expect(mocks.mutate).not.toHaveBeenCalled();
+});
 it("rejects authored fields in a session import without touching the database", async () => {
   const response = await POST(new Request("http://localhost", { method: "POST", body: JSON.stringify({ opId: "11111111-1111-4111-8111-111111111111", baseRevision: 0, changes: [{ field: "name", value: "Hacked" }] }) }), { params: Promise.resolve({ id: "c" }) });
   expect(response.status).toBe(400); expect(mocks.transaction).not.toHaveBeenCalled();

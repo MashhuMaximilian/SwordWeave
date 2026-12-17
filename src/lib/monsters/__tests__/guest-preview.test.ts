@@ -16,6 +16,28 @@ const catalog: GuestMonsterCatalog = {
 };
 
 describe("anonymous monster experiments", () => {
+  it("uses typed die permissions even when an output has no rendered text", () => {
+    const mechanicalRule = {family:"DICE",bindings:{dice:"1d8"}};
+    const prepared = resolveGuestMonster({...base, references: [ref("PRIMITIVE","1")]}, {
+      ...catalog, primitives: [{id:1, name:"Tide die", category:"INTENSITY_DICE", buCost:2,
+        mechanicalRule, narrativeRule:"A tide forms around the user.", ownerId:"private"}],
+    });
+    expect(prepared.sheet.attacks.dice.map(die => die.die)).toEqual(["d8"]);
+    expect(prepared.definition.componentPins[0]?.fallback).toMatchObject({mechanicalRule});
+    expect(prepared.definition.componentPins[0]?.fallback).not.toHaveProperty("ownerId");
+    expect(prepared.slots[0]?.mechanicalDescription).toBe("A tide forms around the user.");
+  });
+  it("rejects a stale nested version instead of borrowing the current public permission", () => {
+    const pinned = {...catalog,
+      effects: [{id:"ward", name:"Ward", primitiveLinks:[{primitiveId:1,versionId:"old"}]}],
+      primitives: [{id:1,name:"Output",category:"INTENSITY_DICE",versionId:"new",
+        mechanicalOutputText:"Unlock [1d8] damage or healing output."}],
+    };
+    const d = {...base,references:[ref("CAPABILITY","shield")]};
+    expect(() => resolveGuestMonster(d, pinned)).toThrow(/version is unavailable/);
+    pinned.primitives[0]!.versionId = "old";
+    expect(resolveGuestMonster(d, pinned).sheet.attacks.dice.map(die => die.die)).toEqual(["d8"]);
+  });
   it("uses canonical public rules through nested packages, sharing ownership but separating equipment", () => {
     const prepared = resolveGuestMonster({ ...base, references: [ref("CAPABILITY", "shield"), ref("PRIMITIVE", "1"), ref("ITEM", "coat")] }, catalog);
     expect(prepared.sheet).toMatchObject({ spent: 8, itemBu: 4, maximum: 28 });

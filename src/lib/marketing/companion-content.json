@@ -2,21 +2,23 @@
   {
     "slug": "swordweave-first-session-run-sheet",
     "title": "Your first SwordWeave session",
-    "description": "Use this beside the Rules guide. Write your table's agreements and the changes that actually happen; these prompts add no new rules.",
+    "description": "Use the Rules guide alongside this sheet. Write down what the table agrees and what changes in play.",
     "pageCount": 2,
-    "pdf": "/press/materials/swordweave-first-session-run-sheet.pdf",
-    "markdown": "/press/materials/swordweave-first-session-run-sheet.md",
+    "pdf": "/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+    "markdown": "/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.md",
+    "revision": "16 December 2026",
+    "fieldCount": 21,
     "pages": [
       {
         "title": "Before the first scene",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Agree a small objective and give each player one usable starting point."
+            "text": "Choose one objective. Agree a starting budget and a shared ruler for reach, movement and areas."
           },
           {
             "type": "paragraph",
-            "text": "Use this beside the Rules guide. Write your table's agreements and the changes that actually happen; these prompts add no new rules."
+            "text": "Use the Rules guide alongside this sheet. Write down what the table agrees and what changes in play."
           },
           {
             "type": "heading",
@@ -47,7 +49,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Name a goal, a visible problem and another possible approach. An encounter's sample party budget is not a difficulty guarantee."
+            "text": "Look for a route around the problem. Compare both sides and count independent actors. A crewed vehicle normally uses its operator's action."
           },
           {
             "type": "field",
@@ -61,33 +63,33 @@
           },
           {
             "type": "field",
-            "text": "An approach besides a fight; what failure could change",
+            "text": "An approach besides a fight / what failure could change",
             "lines": 2
           },
           {
             "type": "heading",
-            "text": "Check each character"
+            "text": "Check the participants"
           },
           {
             "type": "paragraph",
-            "text": "Use the GM's agreed starting budget. Neris is a level-8 demo; review a fork before using it. Read the actual limits of one useful capability."
+            "text": "Add External BU to each side's base BU. Include Item BU, companions, vehicles and other agreed aid. Count each participating copy and its gear once. Personal PB stays separate."
           },
           {
             "type": "field",
-            "text": "Players / characters / agreed level or BU / separate Item BU",
+            "text": "Party and opposition / base BU + External BU / independent actors",
             "lines": 2
           },
           {
             "type": "field",
-            "text": "One usable capability, its supplies, and where to find current Vitality",
+            "text": "Who acts? Who operates each vehicle? Note a capability, its limits, supplies and current Vitality.",
             "lines": 2
           },
           {
             "type": "checks",
             "items": [
-              "Sheets and dice or a dice roller are ready",
+              "Sheets, pinned entries, dice and the agreed level or BU are ready",
               "Everyone knows the objective and pause signal",
-              "GM has read the encounter's pinned creatures and other approaches"
+              "We know which companions can help and who directs them"
             ]
           }
         ],
@@ -107,7 +109,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Follow one declared intent through its result. Reuse the record for a decision that taught you something."
+            "text": "At Council, coordinate intents. Follow dependencies through Fast, Measured and Heavy. Share movement across the round."
           },
           {
             "type": "heading",
@@ -115,21 +117,21 @@
           },
           {
             "type": "paragraph",
-            "text": "Begin with intent. Ordinary actions may need no special purchase. For unusual behavior, inspect owned permissions; agree scope, resolution, stakes and any Cost before rolling."
+            "text": "Anyone can improvise within their permissions. Check reach and die access. Agree scale, targets, timing, stakes and Cost before rolling. Offer a smaller attempt."
           },
           {
             "type": "field",
-            "text": "Who acts, what do they want, and what access applies?",
+            "text": "Who acts? What result, permissions, range and die apply?",
             "lines": 2
           },
           {
             "type": "field",
-            "text": "Agreed scope, timing, roll / threshold, success and failure",
+            "text": "Track and help / check or save / agreed outcomes / reaction trigger and available slot",
             "lines": 2
           },
           {
             "type": "field",
-            "text": "Agreed use Cost / supplies / duration and continuation point",
+            "text": "Agreed Cost, if any / supplies / timing / what ends the effect",
             "lines": 2
           },
           {
@@ -138,21 +140,21 @@
           },
           {
             "type": "paragraph",
-            "text": "Use the displayed total once. In combat, coordinate Council and Fast / Measured / Heavy. Movement shares the round's allowance; reactions need their own valid trigger and available slot."
+            "text": "With permission, use one Main Intent for two attacks (Multiattack) or a count rolled once (Scaling Multiattack). Agree the whole sequence first. Check each attack separately. Each ordinary hit uses current PB dice for players and monsters. Healing and saves follow their own rules."
           },
           {
             "type": "field",
-            "text": "Actual dice + displayed bonus = total; what happened?",
+            "text": "Roll + displayed bonus once / hits and misses / damage per hit after defenses",
             "lines": 2
           },
           {
             "type": "field",
-            "text": "Vitality before / after; supplies spent; ongoing effects and their endings",
+            "text": "Vitality before and after / optional supplies spent or regained / consequences and recovery",
             "lines": 2
           },
           {
             "type": "field",
-            "text": "The new situation and the next decision",
+            "text": "What changed? Whose sheet needs an update?",
             "lines": 1
           },
           {
@@ -161,7 +163,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Record the rule / page or tool step, what you expected, what happened and any temporary ruling. Leave out other players' private information when sharing feedback."
+            "text": "Record the rule or tool, any temporary ruling and what surprised you. Keep private details out of shared feedback."
           },
           {
             "type": "field",
@@ -171,7 +173,7 @@
           {
             "type": "checks",
             "items": [
-              "Changed values and spent supplies recorded",
+              "Changed values and optional resources recorded on each affected copy",
               "Ongoing effects have clear timing and ending terms",
               "Open questions saved with the version we used"
             ]
@@ -193,10 +195,12 @@
   {
     "slug": "swordweave-build-with-neris",
     "title": "Build with Neris Cinderthread",
-    "description": "A source-checked construction trail, unique-acquisition ledger and resolved use, with prompts for a personal variation.",
+    "description": "Trace one medic’s 19 acquisitions, compare an encounter budget and resolve a treatment. Plan a variation of your own.",
     "pageCount": 3,
-    "pdf": "/press/materials/swordweave-build-with-neris.pdf",
-    "markdown": "/press/materials/swordweave-build-with-neris.md",
+    "pdf": "/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+    "markdown": "/press/materials/playtest-2026-12-16/swordweave-build-with-neris.md",
+    "revision": "16 December 2026",
+    "fieldCount": 4,
     "pages": [
       {
         "title": "Build with Neris Cinderthread",
@@ -207,7 +211,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Checked public level-8 demonstration, 20 October 2026. This is a reading and construction companion, not a new level-1 template or evidence of independent playtesting. Use your GM's starting point."
+            "text": "This public example was checked on 20 October 2026. Agree your own starting level and budget with the GM."
           },
           {
             "type": "heading",
@@ -219,7 +223,7 @@
           },
           {
             "type": "paragraph",
-            "text": "One way to read these choices: trained hands and knowledge support treatment; smoke filtration makes an ordinary smoky route possible; saved recipes keep a bounded use ready. The foundations support the concept without becoming fixed classes."
+            "text": "Which patients can the medic reach? Smoke filtration helps on a smoky route. Knowledge and practiced hands help with care. Each saved treatment names its own limits."
           },
           {
             "type": "table",
@@ -279,7 +283,7 @@
           },
           {
             "type": "paragraph",
-            "text": "No separate Domain acquisition is stored in this snapshot. Read its bounded authored physical treatments; do not infer unrestricted magical healing. When you fork or build a new character, review the current required access, foundation and budget before applying changes."
+            "text": "Neris has Touch and no named Domain acquisition here. For a new build, choose the Verb tier, Domain, range and die type. Close costs 2 BU and reaches about 10 ft. Reach alone cannot replace physical contact."
           },
           {
             "type": "field",
@@ -347,7 +351,7 @@
           },
           {
             "type": "paragraph",
-            "text": "These are new costs in this reading order, not the displayed price of each whole bundle. A later foundation can reference pieces acquired earlier. Count the saved acquisition identity once; a same-name entry alone does not establish that it is the same purchase."
+            "text": "Each row adds the acquisitions first seen here. Count each saved identity once, even when several origins or capabilities use it. Similar names can still refer to distinct purchases."
           },
           {
             "type": "heading",
@@ -434,7 +438,11 @@
           },
           {
             "type": "paragraph",
-            "text": "Boundary Marker Satchel: 2 Item BU; Patchplate Vest: 8 Item BU; Patchsmith Roll: 4 Item BU. Total: 14 Item BU. Item-supplied ingredients are not extra character acquisitions."
+            "text": "Boundary Marker Satchel (2), Patchplate Vest (8), Patchsmith Roll (4). For an encounter with only Neris and this gear, count 100 base BU + 14 Item BU = 114 BU and one independent actor. The equipment is the whole External BU here. Neris keeps PB +3 and 104 maximum Vitality."
+          },
+          {
+            "type": "paragraph",
+            "text": "Imagine a crossing. Add an independent 50-BU companion and a crewed 75-BU skiff with no further gear. That gives 139 External BU, 239 total and two actors. The pilot spends their own action to steer."
           },
           {
             "type": "field",
@@ -466,11 +474,15 @@
           },
           {
             "type": "paragraph",
-            "text": "Gentle Treatment uses Patient Reassurance Influence +2 and Mended Vitality, whose stored output is Minor Die Block (1d4). The reassurance applies only with a willing patient during the named treatment; end that condition when treatment ends or consent is withdrawn."
+            "text": "Gentle Treatment uses Patient Reassurance Influence +2 and Mended Vitality, which binds Minor Die Block (1d4). Apply the bonus only when speaking with a willing patient during treatment. End it when care ends or consent is withdrawn."
           },
           {
             "type": "paragraph",
-            "text": "Neris also owns a d8. It does not silently replace the saved 1d4 recipe. Changing a recipe requires reviewing its access, scope and Cost; owning an ingredient is different from resolving a use."
+            "text": "Gentle Treatment restores 1d4 on success. Neris’s +1d8 adds damage and grants no die type. An attacker with d8 access deals 3d8 per hit at PB +3."
+          },
+          {
+            "type": "paragraph",
+            "text": "Buying d8 access leaves d4 available. Check each recipe. Before retraining, check whether you are changing one reference or removing the last source of a die. Review affected abilities and BU together."
           },
           {
             "type": "heading",
@@ -478,7 +490,7 @@
           },
           {
             "type": "paragraph",
-            "text": "A willing, reachable patient has 6 of 12 Vitality, with time outside immediate danger. A suitable clean dressing is available. The table agrees a bounded treatment, an Influence check against DC 12, 1d4 recovery on success, and one dressing spent. No extra Vitality Cost is chosen for this attempt; these are scene agreements, not universal treatment rules."
+            "text": "A willing patient within Touch has 6 of 12 Vitality. Outside immediate danger, the table agrees on one clean dressing and an Influence check against DC 12. Success restores 1d4. Failure spends the time and dressing without healing. These terms apply to this attempt."
           },
           {
             "type": "table",
@@ -507,7 +519,15 @@
           },
           {
             "type": "paragraph",
-            "text": "Roll and apply the agreed changes manually. Saving or triggering the capability does not automatically heal a different sheet. Record the supply spent and the new situation; further treatment needs its own fiction and agreement."
+            "text": "Update the patient’s sheet manually. A second patient changes the request. Agree reach, timing, supplies and stakes again. Neris could reassure them while a helper fetches a fresh dressing."
+          },
+          {
+            "type": "heading",
+            "text": "Optional supply record"
+          },
+          {
+            "type": "paragraph",
+            "text": "A dressing can be the entire agreed Cost. To track it, record one available, spend it when treatment begins and replace it only when resupplied. A rest adds nothing here. Do not use these counters as spell slots."
           },
           {
             "type": "heading",
@@ -525,7 +545,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Open the public sheet to inspect it; Fork requires an account and creates your own copy. Review the fork before editing. For a fresh character, use the existing character builder and your table's agreed foundation."
+            "text": "Inspect the public sheet. To adapt it, sign in, choose Fork and check the new copy. To start fresh, build from the permissions your concept needs."
           }
         ],
         "links": [
@@ -536,6 +556,10 @@
           {
             "title": "Inspect the public sheet",
             "url": "https://www.swordweave.quest/characters/1662962b-14c5-4433-994e-6273b3f7ca57?view=public"
+          },
+          {
+            "title": "Optional resources",
+            "url": "https://www.swordweave.quest/books/players-handbook#lesson-a-custom-resource-needs-a-real-procedure"
           }
         ]
       }

@@ -1,32 +1,36 @@
-# SwordWeave compact core / 21 October 2026
+# SwordWeave compact core / 16 December 2026 candidate
 
-Four free PDFs, selected for website publication by the creator. Play and
-Create are the player packet. DMs also use Run. Create & Publish explains reuse
-and distribution; it adds no gameplay rule or storefront agreement.
+Four free PDFs prepared for local review. Players use Play and Create. DMs
+also use Run. Create & Publish explains reuse and distribution. The original
+21 October PDFs and their release manifest stay intact. This revision needs
+approval before upload or activation of its new download paths.
 
 | Editable source | PDF pages | Purpose |
 | --- | ---: | --- |
-| `play.md` | 4 | Intent, resolution, timing, targeting, Cost, damage and recovery. |
-| `run.md` | 4 | Preparation, rulings, creature construction, encounters and advancement. |
-| `create.md` | 5 | Characters, all 29 primitive families, price anchors, equipment and accounting. |
+| `play.md` | 5 | Resolution, shared timing, six action permissions, scaling, consequences, optional resources and recovery. |
+| `run.md` | 5 | Rulings, creature and vehicle operation, independent companions, External BU and advancement. |
+| `create.md` | 5 | Characters, all 29 primitive families, reach and output, retraining and acquisition accounting. |
 | `create-and-publish.md` | 4 | Compatible products, rights, attribution, selling, asset scope and approved creator note. |
 
-The first three together carry the practical rules framework without required
-website/catalogue lookups. Long books provide extended explanations and examples.
-The incoming-damage Vitality-upkeep repayment/reset scheme remains explicitly
-pending. The creator approved this compact treatment for publication. Independent
-newcomer playtesting remains pending; publication does not claim it already happened.
+The first three guides support paper play. The longer books provide more
+examples and reference detail. The rule for additional Vitality upkeep after
+incoming damage is still open. No independent newcomer test is claimed.
 
 ## Editing and reproduction
 
-Edit the Markdown sources directly. Page/column comments retain editorial source
-groups; the renderer flows them in reading order and generates actual pagination.
-It keeps readable type, complete tables and headings with following content.
-The first three PDFs fail the build if they exceed five readable pages.
+Edit the Markdown directly. Page and column comments preserve editorial
+groups. The renderer flows the copy in reading order, holds headings with
+following text, and keeps the existing A4 format, font sizes and complete
+tables. The first three PDFs fail the build if they exceed five pages.
 
-In the original publication working checkout, use the bundled Python returned by
-`load_workspace_dependencies` (these generation scripts and their font caches are
-maintained there):
+Use Python 3 with ReportLab, pypdf, pdfplumber, Pillow and Poppler's
+`pdftoppm`. The book build supplies `Body.ttf`, `Bold.ttf` and `Display.ttf`
+in `tmp/pdfs/books/`. The edition also uses the approved print workspace
+fonts `output/publications/full-phb-v6/fonts/{semibold,oblique}.ttf` and
+`output/publications/equation-lettering/fonts/syne-600-lining.ttf`. In an
+isolated checkout, copy these three derivative fonts to
+`tmp/pdfs/quick-core/fonts/` under their existing filenames. The build
+records each font's digest in its local log.
 
 ```sh
 python3 scripts/build-swordweave-quick-core.py --release
@@ -34,19 +38,35 @@ python3 scripts/render-swordweave-quick-core.py --release
 python3 scripts/verify-swordweave-quick-core.py --release
 ```
 
-PDFs go to `output/pdf/swordweave-{play,run,create,create-and-publish}-v0.1-alpha.pdf`.
-The manifest, source hashes, cell geometry, review renders and verification live
-in `output/publications/quick-core-release/`. Publication-generation scripts and font caches live in the original publication working checkout. The versioned public PDFs are copied byte-for-byte from that checked release output; the website release manifest pins their hashes and sources. Website handoffs are in Books, Rules, Creating, character creation, Combat and Press.
+The commands write the candidate PDFs under `output/pdf/quick-core/`.
+Review renders, source hashes, cell geometry and verification live under
+`output/publications/quick-core-release/`. The verifier checks the closed
+files against the manuscript, worked examples, bookmarks, links and font
+notices. On success it writes `docs/publications/playtest-quick-core-manifest.json`.
+Keep the byte counts, pages and hrefs in `src/lib/publications/quick-core.ts`
+in sync. Its focused tests compare the manifest, original PDF checksums,
+guide links, analytics and search-readable exports.
+
+For publication, the four files have reserved keys under
+`documents/swordweave/v0.1-alpha/playtest-2026-12-16/quick-core/`.
+The matching public paths start at
+`/books/v0.1-alpha/playtest-2026-12-16/quick-core/`. The commands above
+perform no uploads. After approval, verify the served bytes against the
+candidate hashes before announcing availability. Website links appear in
+Books, Rules, Creating, character creation, Combat and Press.
 
 ## Source and coverage ledger
 
-Paths below are relative to the repository. The approved creator rulings take
-precedence over older advice. Source text is condensed and reorganized; every
-long-book paragraph is not reproduced. Numerical anchors and scope boundaries
-are retained independently of page count.
+Paths below are relative to the repository. The 16 December decisions in
+`docs/implementation/playtest-update-plan.md` and the revised manuscripts
+supersede conflicting earlier guidance. This packet preserves numerical
+anchors, examples and scope boundaries in a condensed format.
 
 | Area in the compact packet | Source |
 | --- | --- |
+| Ordinary damage, attack sequences, action prices and range tiers | Revised SRD manuscript, Resolution, Combat and movement, Scope and targeting. Verified catalogue IDs in the implementation plan. |
+| Optional resources and a prepared seal | Expanded Handbook, A custom resource needs a real procedure. |
+| Independent, crewed and mixed operation, External BU and copies | Revised GM Guide and expanded SRD, creature and encounter guidance. |
 | Intent, Rule of Cool, distinction between rule/default/example | `docs/publications/manuscripts/system-reference-document.md`, Core procedure |
 | Attributes, practices, positive owned Verb/Domain foundation | Same source, Character foundation; `docs/publications/expanded/srd-reference.md`, Character construction in full |
 | Selected DC attribute eligibility | `src/lib/rules/play-guide.ts`, DC explanation: eligible proficient attribute |

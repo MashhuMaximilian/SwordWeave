@@ -130,8 +130,8 @@ export const OP_VALUE_TYPE_MATRIX: Readonly<
   // Phase 7.5 v4-rev: min/max also accept "dice" so authors
   // can write "min 1d6 damage" or "max 2d10 healing" — useful
   // for capped random ranges. The dice type carries just the
-  // die type (e.g. d6, d10); the count is decided by scaling
-  // at runtime.
+  // die type (e.g. d6, d10). Ordinary attack damage uses current PB.
+  // An authored modifier or exception retains its own count.
   add:      ["number", "dice", "equation"],
   subtract: ["number", "dice", "equation"],
   multiply: ["number", "dice", "equation"],

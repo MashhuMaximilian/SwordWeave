@@ -15,7 +15,7 @@ const NERIS_SHEET = "/characters/1662962b-14c5-4433-994e-6273b3f7ca57?view=publi
 const CHOICES = [
   {icon:Compass,title:"Give them a life.",body:"Give them a name and a short idea of who they are. Quickbuild offers ready lineage, upbringing and manifest choices. Complete character offers more space for their story. Both produce a sheet you can keep developing."},
   {icon:Gem,title:"Choose a foundation.",body:"Distribute 10 points across Physical, Mental, and Magical. Each score can range from −1 to 5. Choose a specialty, then review the related practices and saves on your sheet."},
-  {icon:Layers3,title:"Buy the pieces you need.",body:"Choose your character’s domain and verb access through a heritage or starting package. Touch range and 1d4 are free baselines when that category is absent. Optional drawbacks give credit with a real consequence; items have a separate allowance. Leave some BU for discoveries during play."},
+  {icon:Layers3,title:"Buy the pieces you need.",body:"Choose your character’s domain and verb access through a heritage or starting package. Touch range and the d4 die type are free baselines when that category is absent. Optional drawbacks give credit with a real consequence; items have a separate allowance. Leave some BU for discoveries during play."},
   {icon:Swords,title:"Compose something memorable.",body:"Ready capabilities are convenient saved ideas. You can also assemble an action from owned primitives during play and save it later. Purchase or invent a missing piece using spare BU when it fits the scene and the DM agrees, even during combat."},
 ];
 

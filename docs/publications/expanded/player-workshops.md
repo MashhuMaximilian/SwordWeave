@@ -102,7 +102,7 @@ The last two 4-BU entries are table-reviewed choices. Steady Hands is the author
 
 **Gate Crew Upbringing** organizes Awareness proficiency and Steady Hands: 8 BU already counted. **Iron Hand Manifest** organizes Verb I, Metal I, and d8: 12 BU already counted. Mental save training remains another acquisition. Torren can describe a lineage without assigning it mechanics; the absence of a purchased lineage does not leave his character incomplete.
 
-**Iron Knock, authored capability.** At Touch, use eligible direct force through existing metal to strike a located target. Example expression: one attack using Physical training, +7, against the target's DC; on a hit, 1d8 Physical Metal damage. This direct expression does not reshape an entire gate, create metal, gain reach, or automatically disarm the recipient. The table appraises unusual output or extra recipients separately. It has no ongoing upkeep in this example.
+**Iron Knock, authored capability.** At Touch, use eligible direct force through existing metal to strike a located target. Roll one trained Physical attack at +7 against the target's DC. A hit deals 2d8 Physical Metal damage at PB +2. This direct expression does not reshape an entire gate, create metal, gain reach, or automatically disarm the recipient. The table appraises unusual output or extra recipients separately. It has no ongoing upkeep in this example.
 
 **Working gear.** A Medium two-handed canal hook has Item BU 0, Load 2, and two equipped slots. A Medium rope bundle has Item BU 0, Load 2, and one slot when actively equipped. If the table treats a worn working coat as an equipped item, it has Item BU 0, Load 2, and one slot. These are three explicit ordinary item records, not grants of armor or damage reduction. Total Load 6; equipped use four of six slots. Capacity is 40 + 5 × Physical 5 = 65. Tools have setting availability or prices separately from Item BU.
 
@@ -114,7 +114,7 @@ Mira's full record appears in Worked records. Here the important construction de
 
 Her attributes are Physical 3, Mental 3, Magical 4, with Magical proficient. Maximum Vitality 12; short-rest allowance 6; Magical-selected DC 11. Her Physical practices are +3. Mental practices are +3 except trained Knowledge +5. Magical practices are +6. Saves are Physical +3, Mental +3, Magical +6.
 
-She arranges Water, Verb II, and Near into Guided Water, then River Hand. She can also define **Canal Impact**, a separate authored example using those same acquisitions plus d8: drive existing located water along an actual projected path up to 30 ft, attack +6 against DC, and deal 1d8 Magical Water damage on a hit. A projected path is affected by its actual obstruction; direct manifestation requires a separately supported delivery arrangement.
+She arranges Water, Verb II, and Near into Guided Water, then River Hand. She can also define **Canal Impact**, a separate authored example using those same acquisitions plus d8: drive existing located water along an actual projected path up to 30 ft, attack +6 against DC, and deal 2d8 Magical Water damage on a hit at PB +2. A projected path is affected by its actual obstruction; direct manifestation requires a separately supported delivery arrangement.
 
 Both capabilities reuse the same acquisitions: River Hand uses Water, Verb II and Near, while Canal Impact also uses d8. Her ledger stays 24. She does not gain two Water purchases or two simultaneous outputs because Water appears in two capability descriptions. Whether she can maintain one channel while launching another working depends on their agreed requirements and actual scope; there is no universal one-concentration limit.
 
@@ -147,9 +147,9 @@ Maximum Vitality 12; allowance 6; Mental-selected DC 12. Prowess and ordinary Fi
 
 ### Check the three ledgers together
 
-Each character has 24 positive acquired BU, 1 ordinary BU left, no mirror credit, and separately recorded equipment. The party's default progression reference is 3 × 25 = **75 Party BU**, not 72 because three points are unspent. Spent acquisitions describe builds; Party BU represents their progression budgets for encounter comparison. Add actual resolved Item BU separately.
+Each character has 24 positive acquired BU, 1 ordinary BU left, no mirror credit, and separately recorded equipment. The party's default progression reference is 3 × 25 = **75 Party BU**, not 72 because three points are unspent. Spent acquisitions describe builds; Party BU represents their progression budgets for encounter comparison. Here the only External BU is the actual Item BU of the equipment. Add it once.
 
-Torren and Mira can deal d8 output through their recorded expressions. Ilex can be useful without an extraordinary damage capability. Ordinary actions, resources, and relevant senses remain available to everyone. These records demonstrate a varied party rather than a mandatory frontline/healer/damage roster.
+Torren and Mira each use d8 as their type and deal 2d8 on an ordinary hit. Ilex can be useful without an extraordinary damage capability. Ordinary actions, resources, and relevant senses remain available to everyone. These records demonstrate a varied party rather than a mandatory frontline/healer/damage roster.
 
 Before using them, ask each player to name one thing they can do, one limit, one relevant combined bonus, and one reason to cooperate. If someone cannot explain a capability, simplify its prose. A longer list is not automatically a better character.
 
@@ -178,7 +178,7 @@ Use a direct primitive when one readable grant is enough. Use an effect when a g
 | “Water is an eligible subject” | Bound domain permission | Every grounded domain; healing; automatic success |
 | “Reshape existing states” | A kind of change within owned subject access | Infinite quantities; every causal rewrite |
 | “Up to 30 ft” | Maximum permitted reach | Sight; passage through barriers; target knowledge |
-| “Use d8 output” | Eligible output die type | A compulsory attack; dice count; extra recipients |
+| “Use d8 output” | Eligible die type. Current PB sets ordinary damage dice per hit. | A compulsory attack, extra attacks or extra recipients |
 | “While singing” | A condition or continuation requirement | Automatic action economy; immunity to silence |
 
 When a sentence mixes several categories, split it into readable clauses. “Sing to all allies, reveal hidden enemies, and restore everyone” might combine targeting, information, healing, recipients, and persistence. Review each contribution, rather than assigning one broad word a package of powers.

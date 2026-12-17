@@ -5,11 +5,13 @@ import { sourceDisplayLabel } from "@/lib/publishing/source-display";
 import type { ReactNode } from "react";
 import { IconDisplay } from "@/components/icons/icon-display";
 import { Markdown } from "@/components/ui/markdown";
+import { PrimitivePlayNote } from "@/components/play/primitive-play-note";
 import { dispatchOpenPreview } from "@/lib/sandbox/slot-events";
 import { PhonePieceDetails } from "./phone-piece-details";
 
 export type LivePrimitive = {
   id: number; name: string; category: string; buCost: number;
+  mechanicalRule?: unknown;
   mechanicalOutputText?: string | null; narrativeRule?: string | null;
 };
 export type LivePrimitiveSlot = {
@@ -51,6 +53,10 @@ export function LivePrimitiveRules({ slots }: { slots: LivePrimitiveSlot[] }) {
   >
     <div className="v12-live-rule-head"><strong>{slot.primitive.name}</strong><span>{Math.abs(slot.primitive.buCost * (slot.quantity ?? 1))} BU <span aria-hidden="true">↗</span></span></div>
     {slot.primitive.mechanicalOutputText || slot.primitive.narrativeRule ? <div data-readable-rule><Markdown copyRole={slot.primitive.mechanicalOutputText ? "mechanical" : "narrative"}>{slot.primitive.mechanicalOutputText || slot.primitive.narrativeRule || ""}</Markdown></div> : null}
+    {slot.primitive.mechanicalOutputText && slot.primitive.narrativeRule &&
+      slot.primitive.narrativeRule.trim() !== slot.primitive.mechanicalOutputText.trim() &&
+      <div data-readable-rule><Markdown copyRole="narrative">{slot.primitive.narrativeRule}</Markdown></div>}
+    <PrimitivePlayNote rule={slot.primitive} mirrored={slot.isMirrored} />
     <div className="v12-live-rule-meta">{slot.role ? <span>{slot.role.replaceAll("_", " ").toLowerCase()}</span> : null}{slot.quantity !== undefined ? <span>×{slot.quantity}</span> : null}{slot.isMirrored ? <span>Mirrored</span> : null}{slot.slotLabel && slot.slotLabel !== slot.primitive.name ? <span>{slot.slotLabel}</span> : null}</div>
     {slot.notes ? <p className="v12-live-note">{slot.notes}</p> : null}
   </article>)}</div>;
@@ -59,7 +65,8 @@ export function LivePrimitiveRules({ slots }: { slots: LivePrimitiveSlot[] }) {
 export function LiveEffectRules({ effects }: { effects: LiveEffect[] }) {
   return <div className="v12-live-effects">{effects.map((effect, index) => {
     const effectBu = (effect.primitiveLinks ?? []).reduce((sum, slot) => sum + Math.abs(slot.primitive.buCost * (slot.quantity ?? 1)), 0);
-    return <article className="v12-live-effect" key={`${effect.id}:${index}`}><button type="button" className="v12-live-effect-open" onClick={() => dispatchOpenPreview({targetType:"EFFECT",targetId:effect.id,label:effect.name})}><span className="v12-kicker">Nested effect</span><strong>{effect.name}</strong>{effect.primitiveLinks ? <small>{effectBu} BU · {effect.primitiveLinks.length} primitive {effect.primitiveLinks.length === 1 ? "rule" : "rules"}</small> : null}<span aria-hidden="true">↗</span></button>
+    return <article className="v12-live-effect" key={`${effect.id}:${index}`}><button type="button" className="v12-live-effect-open" title="Inspect effect and provenance" onClick={() => dispatchOpenPreview({targetType:"EFFECT",targetId:effect.id,label:effect.name})}><span className="v12-kicker">Nested effect</span><strong>{effect.name}</strong>{effect.primitiveLinks ? <small>{effectBu} BU · {effect.primitiveLinks.length} primitive {effect.primitiveLinks.length === 1 ? "rule" : "rules"}</small> : null}<span aria-hidden="true">↗</span></button>
+    {effect.narrativeDescription && <Markdown copyRole="narrative">{effect.narrativeDescription}</Markdown>}
     {effect.primitiveLinks ? <PhonePieceDetails><LivePrimitiveRules slots={effect.primitiveLinks} /></PhonePieceDetails> : null}
   </article>;})}</div>;
 }

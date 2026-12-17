@@ -1,6 +1,8 @@
 import { checkReadCancelled } from "@/lib/operations/route-usage";
 import { publicSummary } from "./public-summary-cache";
 import { collections } from "@/db/schema/collections";
+import { bestiaryConditions } from "@/lib/monsters/profile-filters";
+import type { BestiaryFilters } from "@/lib/monsters/profile";
 import { monsters } from "@/db/schema/monsters";
 import {
   monsterLibraryColumns,
@@ -110,7 +112,7 @@ export type LibraryTargetType =
   // pattern. Display label is normalised to "Build" in the toolbar.
   | "BUILD_TEMPLATE";
 
-export interface LibraryQuery {
+export interface LibraryQuery extends BestiaryFilters {
   atelierGroup?: "mechanics" | "heritages" | "all";
   collectionId?: string;
   origin?: "all" | "system" | "community";
@@ -950,7 +952,21 @@ async function fetchEncounters(q: LibraryFetchQuery): Promise<LibraryItem[]> {
   const ids=await readLibraryCandidates(db.select({id:encounters.id}).from(encounters).where(and(...gates)),q);
   const entries=[];
   for(let offset=0;offset<ids.length;offset+=100)entries.push(...await listEncounterDirectory(q.viewerClerkId??null,{ids:ids.slice(offset,offset+100).map(row=>row.id),limit:100}));
-  return entries.map(row=>({id:`ENCOUNTER:${row.id}`,targetType:"ENCOUNTER",targetId:row.id,name:row.name,description:row.note,mechanicalDescription:`${row.creatureCount} creatures · ${row.enemyBu} creature BU${row.enemyItemBu===null ? "" : ` + ${row.enemyItemBu} Item BU`}`,category:"Encounter",buCost:row.enemyBu,authorId:row.ownerId,authorUsername:null,authorDisplayName:null,authorAvatarUrl:null,authorIsAdmin:false,publishedAt:new Date(row.updatedAt),visibility:row.visibility,likesCount:0,dislikesCount:0,forkCount:0,tags:[],sourceOrigin:null,iconSource:"GAME_ICONS",iconKey:"lorc/crossed-swords",iconUrl:null,iconColor:"#ffffff",encounter:row}));
+  return entries.map(row => {
+    // Older encounter cards carry just the equipment total. Preserve an
+    // unknown subtotal, which is distinct from a known zero.
+    const extra = row.opposition ? row.opposition.externalBu : row.enemyItemBu;
+    const count = row.creatureCount === 1 ? "1 entry" : `${row.creatureCount} entries`;
+    const cost = [`${row.enemyBu} base BU`, extra == null ? null : `${extra} External BU`].filter(Boolean).join(" + ");
+    return {
+      id: `ENCOUNTER:${row.id}`, targetType: "ENCOUNTER", targetId: row.id, name: row.name,
+      description: row.note, mechanicalDescription: `${count} · ${cost}`, category: "Encounter",
+      buCost: row.enemyBu, authorId: row.ownerId, authorUsername: null, authorDisplayName: null,
+      authorAvatarUrl: null, authorIsAdmin: false, publishedAt: new Date(row.updatedAt),
+      visibility: row.visibility, likesCount: 0, dislikesCount: 0, forkCount: 0, tags: [], sourceOrigin: null,
+      iconSource: "GAME_ICONS", iconKey: "lorc/crossed-swords", iconUrl: null, iconColor: "#ffffff", encounter: row,
+    };
+  });
 }
 
 function monsterConditions(q: LibraryFetchQuery) {
@@ -958,6 +974,7 @@ function monsterConditions(q: LibraryFetchQuery) {
  const conditions = [
   candidateCondition(q, "MONSTER", sql`${monsters.id}`),
   monsterLibraryAccess(viewer),
+  ...bestiaryConditions(monsters.definition, q),
  ];
  if(q.collectionId)conditions.push(collectionMembershipCondition(q,"MONSTER",sql`${monsters.id}`,sql`${monsters.userId}`,sql`CASE WHEN ${monsters.forkedFromId} IS NOT NULL THEN 'fork:' || ${monsters.forkedFromId}::text ELSE NULL END`));
  if(q.authorClerkId)conditions.push(eq(monsters.userId,q.authorClerkId));

@@ -4,9 +4,10 @@ import { Shuffle, Check, Eye, Crown } from "lucide-react";
 import { CatalogueQuickLook } from "@/components/library/catalogue-quick-look";
 import { MonsterQuickDetails } from "@/components/monsters/monster-quick-details";
 import { MonsterPortrait } from "@/components/monsters/monster-portrait";
-import type {
-  EncounterDefinition,
-  CreatureSummary,
+import { BestiaryFilterFields } from "@/components/monsters/bestiary-filter-fields";
+import { bestiaryFilterParams, bestiaryLabel, type BestiaryFilterValues } from "@/lib/monsters/profile";
+import {
+  appraiseRoster, type EncounterDefinition, type CreatureSummary,
 } from "@/lib/encounters/model";
 import { groupBudgetLimit, type EncounterGroup } from "@/lib/encounters/groups";
 
@@ -26,6 +27,9 @@ export function EncounterGroupPicker({
   onPreview: (creature: CreatureSummary) => void;
 }) {
   const id = useId();
+  const [filters, setFilters] = useState<BestiaryFilterValues>({});
+  const identity = bestiaryFilterParams(filters);
+  const restricting = Object.values(identity).map(bestiaryLabel).join(" · ");
   const [mode, setMode] = useState<"total" | "perCreature">("total");
   const [customBudget, setCustomBudget] = useState("100"),
     [usePartyBudget, setUsePartyBudget] = useState(true);
@@ -52,6 +56,7 @@ export function EncounterGroupPicker({
       .join("|");
   const chosen = signature(selected),
     group = groups[active];
+  const suggestion = group && appraiseRoster(group, group.creatures).opposition;
   const total = groupBudgetLimit(Number(budget), Number(count), {
     mode,
     bossBudget: boss === "" ? null : Number(boss),
@@ -79,7 +84,7 @@ export function EncounterGroupPicker({
           bossLimit > 10_000_000))
     ) {
       setError(
-        "Use whole numbers: a positive creature budget, 1–20 creatures, and optional positive boss / non-negative equipment limits.",
+        "Choose a positive whole-number budget and 1–20 copies. An optional boss limit must be positive. The equipment limit can be zero.",
       );
       return;
     }
@@ -95,6 +100,7 @@ export function EncounterGroupPicker({
         signal: request.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...identity,
           budget: limit,
           count: size,
           mode,
@@ -110,7 +116,7 @@ export function EncounterGroupPicker({
       setGroups(data.groups);
       setActive(0);
       setLastLimits(
-        `${size} creatures · ${mode === "total" ? `${limit} BU total` : `${limit} BU per regular creature`}${bossLimit === null ? "" : ` · boss ≤ ${bossLimit} BU`}${itemLimit === null ? "" : " · equipment ≤ " + itemLimit + " BU"}`,
+        `${size} ${size === 1 ? "copy" : "copies"} · ${mode === "total" ? `${limit} BU total` : `${limit} BU per regular entry`}${bossLimit === null ? "" : ` · boss ≤ ${bossLimit} BU`}${itemLimit === null ? "" : " · equipment ≤ " + itemLimit + " BU"}${restricting ? " · " + restricting : ""}`,
       );
     } catch (reason) {
       if (!request.signal.aborted)
@@ -153,12 +159,12 @@ export function EncounterGroupPicker({
               setUsePartyBudget(false);
             }}
           >
-            Per creature
+            Per copy
           </button>
         </div>
         <div className="sw-encounter-shuffle-controls">
           <label>
-            {mode === "total" ? "Total creature BU" : "BU per regular creature"}
+            {mode === "total" ? "Total Bestiary BU" : "BU per regular copy"}
             <input
               type="number"
               min="1"
@@ -172,7 +178,7 @@ export function EncounterGroupPicker({
             />
           </label>
           <label>
-            Creatures
+            Copies
             <input
               type="number"
               min="1"
@@ -210,7 +216,7 @@ export function EncounterGroupPicker({
         <div className="sw-encounter-shuffle-summary">
           <span>
             {Number.isSafeInteger(total) && total > 0
-              ? `Up to ${total} creature BU`
+              ? `Up to ${total} Bestiary BU`
               : "Enter your limits"}
             {boss !== "" ? " · includes one boss" : ""}
           </span>
@@ -223,18 +229,26 @@ export function EncounterGroupPicker({
                 setUsePartyBudget(true);
               }}
             >
-              Use party BU · {partyBu}
+              Use party base BU · {partyBu}
             </button>
           )}
         </div>
         {boss !== "" && (
           <p className="sw-encounter-help">
-            The boss replaces one regular creature.
+            The boss replaces one regular copy.
             {mode === "total"
               ? " Its BU is included in the whole-group limit."
-              : " The other creatures each use the regular limit."}
+              : " The other copies each use the regular limit."}
           </p>
         )}
+        <details>
+          <summary>Bestiary filters{restricting ? " · " + restricting : ""}</summary>
+          <div className="sw-bestiary-filters"><BestiaryFilterFields values={filters}
+            onChange={(field, value) => setFilters(current => ({ ...current, [field]: value }))}/></div>
+          {restricting && <button type="button" className="sw-encounter-text-action" onClick={() => setFilters({})}>
+            Clear Bestiary filters
+          </button>}
+        </details>
         <button
           type="button"
           className="sw-metal-button sw-encounter-shuffle-action"
@@ -290,8 +304,7 @@ export function EncounterGroupPicker({
               >
                 <span>Group {index + 1}</span>
                 <small>
-                  {option.creatureBu} BU
-                  {option.itemBu ? ` + ${option.itemBu} Item` : ""}
+                  {option.creatureBu + option.itemBu} combined BU
                 </small>
                 {chosen === signature(option.entries) && (
                   <Check size={14} aria-label="Chosen" />
@@ -304,7 +317,7 @@ export function EncounterGroupPicker({
           </p>
         </>
       )}
-      {group ? (
+      {group && suggestion ? (
         <section
           className={`sw-encounter-group-card${chosen === signature(group.entries) ? " is-chosen" : ""}`}
           role="tabpanel"
@@ -315,8 +328,9 @@ export function EncounterGroupPicker({
             <div>
               <h3>Group {active + 1}</h3>
               <small>
-                {group.count} creatures · {group.creatureBu} BU + {group.itemBu}{" "}
-                Item BU
+                {group.count} {group.count === 1 ? "copy" : "copies"} · {suggestion.actors} independent {suggestion.actors === 1 ? "actor" : "actors"}<br/>
+                {suggestion.baseBu} base BU + {suggestion.externalBu} External BU
+                {" "}({group.itemBu} Item BU included)
               </small>
             </div>
             <button
@@ -368,7 +382,7 @@ export function EncounterGroupPicker({
                     )}
                   </strong>
                   <small>
-                    {creature.role || "Creature"} · {creature.budget} BU each
+                    {creature.classification || creature.role || "Bestiary entry"} · {creature.budget} BU each
                     {creature.itemBu ? ` + ${creature.itemBu} Item BU` : ""}
                   </small>
                 </button>
@@ -396,15 +410,14 @@ export function EncounterGroupPicker({
           <div className="sw-encounter-group-empty">
             <Shuffle size={22} />
             <p>
-              Shuffle up to three groups, inspect their creatures, then choose a
+              Shuffle up to three groups, inspect their entries, then choose a
               roster.
             </p>
           </div>
         )
       )}
       <p className="sw-encounter-help">
-        Creature and equipment BU stay separate. Similar totals do not guarantee
-        similar difficulty.
+        The generator limits Bestiary budgets and equipment separately. Check independent actions and External BU in the roster before deciding how difficult the encounter will be.
       </p>
     </div>
   );

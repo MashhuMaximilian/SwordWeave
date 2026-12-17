@@ -1,0 +1,647 @@
+{
+  "public_example": "Orren Vaultwright",
+  "color": false,
+  "source_sha256": "7e3009e44769c35cd57f89bcec5ff58b5146633935091aafce99340715a3060e",
+  "renderer_sha256": "2ab1c827cb729b090f17a0e9c3ec044be5fdc226cb701d6d5dea2eeef79138eb",
+  "layout_sha256": {
+    "__init__.py": "51074e26309d9368e1acbf1cfc31c52dcced617354d0d82d60a391a0305f8fed",
+    "adaptive_columns.py": "55b1d7e6fc341d3417d6be7c8d5f236ab7fb876c7343598b705a818021096d43",
+    "column_fit.py": "f4f411eee51e6cc3b9cbf2ee653b1694b70a58dbc1212336e9486afaee6b9593",
+    "design.py": "7bba5d44d01883bc3a61cd4b42aca696c2758bbd39c5720acec491ccecb7a494",
+    "folio.py": "2189e8ebd034b76ed861f6c73fc2b34453bd95f6b37ee20f08794fd3ca97621c",
+    "folio_leaves.py": "a7ef25a5813eef41cb10334c345778fe3df2c255e0a931d8c6b6a1265eb5b6fb",
+    "markdown.py": "265c01cf7643b72970ed8cbc7edf28af77f2d7bebafd7f881db35a922524e53d",
+    "permissions.py": "2efb2718f8679941e9fff38cc74e887ff7d962719b59042abf62abda9ec9fc3e",
+    "reference_pages.py": "bcbdb2d040866ac8cab5b4f304e2289dd04f031e8dce70939564625207230b40",
+    "render_progression.py": "a6ae00a4761a8270d84f3c345cc7cb6717aab89b981a84421ff5555354dd6d61",
+    "renderer.py": "2ab1c827cb729b090f17a0e9c3ec044be5fdc226cb701d6d5dea2eeef79138eb",
+    "theme.py": "13d3e5d03d05ccaca0fb7e11cf00e4de39b60d838d5c88063df1d13e8e51e31c",
+    "transport_http.py": "6da1722330e4d92ac56ccffdad53a1123c8cdc8b8ce3ab064d2d1b9681de849c"
+  },
+  "images": [
+    {
+      "style": "aegis",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "aegis-portrait-normal.webp",
+      "sha256": "024fbf3e769d7ee9906d38c02081336487525347dcf7f5a0c26aea2ad1457af7",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 138692
+    },
+    {
+      "style": "aegis",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "aegis-portrait-compact.webp",
+      "sha256": "b83c674d19e5c59dad8f30120eb2e875143f66a17f0abf24c34bef816c7de88d",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 138164
+    },
+    {
+      "style": "aegis",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "aegis-landscape-normal.webp",
+      "sha256": "08a6b6b2848a5a5134c9ac24fba9e98ca1f59bbe7b87ab59c36626ed99929d06",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 146816
+    },
+    {
+      "style": "aegis",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "aegis-landscape-compact.webp",
+      "sha256": "c832a8473aa830a988e1f58a01fd6ca91bec0270d9662d46b9542f71c3a51e2c",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 146658
+    },
+    {
+      "style": "vesper",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "vesper-portrait-normal.webp",
+      "sha256": "b405081318efb55a075ef9fb6b8911a339f87e464fdae19da833c6b3082bb927",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 147746
+    },
+    {
+      "style": "vesper",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "vesper-portrait-compact.webp",
+      "sha256": "2c2ebdd45a572d83c8c59125498fa2d9882da53790f54dd69612d27002f90d9a",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 146380
+    },
+    {
+      "style": "vesper",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "vesper-landscape-normal.webp",
+      "sha256": "08f8bafc0da9a15fa3813cdb3696707a1b7977cdde80054fdcd3883b4711a9aa",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 161168
+    },
+    {
+      "style": "vesper",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "vesper-landscape-compact.webp",
+      "sha256": "a3764ba9bd4103d9828cb125d1f64ad5ee14322b31ecfc79fc5b830c04a94f98",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 160908
+    },
+    {
+      "style": "orrery",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "orrery-portrait-normal.webp",
+      "sha256": "30ae1b6f6b67d6ffea91472a42dddce8eac016a19e8544a191dd2242adeb7547",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 145960
+    },
+    {
+      "style": "orrery",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "orrery-portrait-compact.webp",
+      "sha256": "fbfb6fe3e365568867ccea07d54292168edc348652e57cc441bfa21f88318097",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 144540
+    },
+    {
+      "style": "orrery",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "orrery-landscape-normal.webp",
+      "sha256": "4b2d250a0222f52d97bb3f5f0c19b32f4779ebb37ee832c87c75735a88d5b6f3",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 157658
+    },
+    {
+      "style": "orrery",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "orrery-landscape-compact.webp",
+      "sha256": "502a3aaaeede39e418e2296cfdf0d6411ce1a41be74026bc4ecbee9b9e2e68a9",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 157380
+    },
+    {
+      "style": "moire",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "moire-portrait-normal.webp",
+      "sha256": "b5c0bf56b21ac25cee1381a7d670e8cb8371793edaa6631bd2d7bbefbcdc2109",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 149462
+    },
+    {
+      "style": "moire",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "moire-portrait-compact.webp",
+      "sha256": "55e3d8935aa8244bc04bb1cd6cc4736da9840d24045d67d1d98a66a39950fca2",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 148848
+    },
+    {
+      "style": "moire",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "moire-landscape-normal.webp",
+      "sha256": "f0011dd0f1d2ba14819bb6f1c16eda127f6b832eec482a4562f90b853dd0809a",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 162388
+    },
+    {
+      "style": "moire",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "moire-landscape-compact.webp",
+      "sha256": "9a960daee9e13545be36a6a4ab9f165e21612f8485b8f61b75f2a441aff26c9b",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 162218
+    },
+    {
+      "style": "serein",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "serein-portrait-normal.webp",
+      "sha256": "2d9e32692e01e9365b6d66c25cb88aecfa9dd870df1658d260267b5e747aaa11",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 140878
+    },
+    {
+      "style": "serein",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "serein-portrait-compact.webp",
+      "sha256": "df01e28f9ff4be20ebd1419134036e0ac446db1f8af926274d14370b7ef0f475",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 139484
+    },
+    {
+      "style": "serein",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "serein-landscape-normal.webp",
+      "sha256": "d7435f5c6e0ec5d2e11fa9b3d5f412d3ed67deb3a49e781a537018887d058dfc",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 151596
+    },
+    {
+      "style": "serein",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "serein-landscape-compact.webp",
+      "sha256": "f68836e7e2b16744a633619d1126f1051a977b885bd4923afc0f000ecb46c39a",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 151298
+    },
+    {
+      "style": "prism",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "prism-portrait-normal.webp",
+      "sha256": "7bbeee1c8408d98d1f6841e6d62f290e664e6679abebf7e15774b11e977a12cd",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 142856
+    },
+    {
+      "style": "prism",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "prism-portrait-compact.webp",
+      "sha256": "92834d8a469df54a919cdbb92640d5df0677ab7c4605bdfede686b157d206860",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 141632
+    },
+    {
+      "style": "prism",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "prism-landscape-normal.webp",
+      "sha256": "2d1cb9b4d3282cf89e02c13d78dd9fc1f98a49d44ef4d1327b3636cf55c325a2",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 154130
+    },
+    {
+      "style": "prism",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "prism-landscape-compact.webp",
+      "sha256": "7484afd296c01744ced9e378cbbc30bf98d6cff4d2f5e5ef379d60fbcdb0ad00",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 153734
+    },
+    {
+      "style": "cipher",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "cipher-portrait-normal.webp",
+      "sha256": "19c8384698bccf9748f5353c7ba622529dd17b67720053e368ef7203d348b05e",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 145084
+    },
+    {
+      "style": "cipher",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "cipher-portrait-compact.webp",
+      "sha256": "557cc1ea4b37959f92b484ed6846a7e064f142fd08e064191dee27bcd442df6a",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 144678
+    },
+    {
+      "style": "cipher",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "cipher-landscape-normal.webp",
+      "sha256": "6834ff1d08c4f7abeba6809901ee8095351d88d6bc17734cc75ba0f279ab3e01",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 157754
+    },
+    {
+      "style": "cipher",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "cipher-landscape-compact.webp",
+      "sha256": "2e27ad92ba88fff5b781af726c1e320b0bf2ef2f5c9ea4779a583a24fc7f5b30",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 157366
+    },
+    {
+      "style": "helix",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "helix-portrait-normal.webp",
+      "sha256": "4c7120344e96290dbaa5e0b00769716a39a49602bdbdb781c317dc95df9f81ce",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 155704
+    },
+    {
+      "style": "helix",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "helix-portrait-compact.webp",
+      "sha256": "9a60b06a3aa1c181758750f9c515e082182bf9bd082553df0dc0811e43ed54ca",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 154946
+    },
+    {
+      "style": "helix",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "helix-landscape-normal.webp",
+      "sha256": "9ad6df6ceb3f55a30a18795142f5f08157dace3627def8f28c06740be9327f8d",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 171666
+    },
+    {
+      "style": "helix",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "helix-landscape-compact.webp",
+      "sha256": "2e009ea1633066530a2b6e7ec8a6efe67004ee9a27612691d34961c1c51a7789",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 171428
+    },
+    {
+      "style": "cinder",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "cinder-portrait-normal.webp",
+      "sha256": "73f61d3ba77b8248da236e8561f6cbc7f51d118dcf3eac7a904a4d8e7888496c",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 146888
+    },
+    {
+      "style": "cinder",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "cinder-portrait-compact.webp",
+      "sha256": "813de9060bad0fca9aca27a784db0e2dd57414de6fef0111365ed3b1e8bd255a",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 146376
+    },
+    {
+      "style": "cinder",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "cinder-landscape-normal.webp",
+      "sha256": "ff04e315546398705ad13331d6c11711a4df72237f94f9987e4b963ed77a2103",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 158504
+    },
+    {
+      "style": "cinder",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "cinder-landscape-compact.webp",
+      "sha256": "e6f1bd35aa1fcd1e2b433c7245b020fa6b2ba96d156b55b3bd95f6c1fa55f5cb",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 158290
+    },
+    {
+      "style": "nocturne",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "nocturne-portrait-normal.webp",
+      "sha256": "41bb7e3c3be21d0b7c4279389c303fec02dc819319b95d800208d0640471b559",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 147616
+    },
+    {
+      "style": "nocturne",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "nocturne-portrait-compact.webp",
+      "sha256": "f7d79eb2789e3636b9b01f9ff52b5e65ca1b84974adb318e6db4949e4c05d265",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 147300
+    },
+    {
+      "style": "nocturne",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "nocturne-landscape-normal.webp",
+      "sha256": "80b68742270c155236e05153a637d79d6dedad39d157c1788c8d7de22417de1b",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 160006
+    },
+    {
+      "style": "nocturne",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "nocturne-landscape-compact.webp",
+      "sha256": "c1448ce01f1293373dab97bb3ed5a48d34f275dcb6497746c998eb3849324258",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 159772
+    },
+    {
+      "style": "tidal",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "tidal-portrait-normal.webp",
+      "sha256": "b30bcc396b0736ac591894ad4c89fc6f4b139d25511640eadc535bca05602d5f",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 151578
+    },
+    {
+      "style": "tidal",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "tidal-portrait-compact.webp",
+      "sha256": "5895f0e537e1ab97f84b3e36a47cfa4ce8fcf70f0a17b4ca75b92249bd797eab",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 151210
+    },
+    {
+      "style": "tidal",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "tidal-landscape-normal.webp",
+      "sha256": "72d7523b53a8318175df22455bb0399ce0d33bd3d02b03c9a81ccd11e4674575",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 164660
+    },
+    {
+      "style": "tidal",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "tidal-landscape-compact.webp",
+      "sha256": "2ed433fc96e288a13b49ab3a5d1e5e3b2ae69f5704e68b01765a75eda2374b85",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 164334
+    },
+    {
+      "style": "solstice",
+      "orientation": "portrait",
+      "density": "normal",
+      "color": false,
+      "path": "solstice-portrait-normal.webp",
+      "sha256": "de678bbd0a675c64fb750ecebc25d94adff06cf9cb3767244bda7d02570ca8bc",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 140064
+    },
+    {
+      "style": "solstice",
+      "orientation": "portrait",
+      "density": "compact",
+      "color": false,
+      "path": "solstice-portrait-compact.webp",
+      "sha256": "28cafd961a94794577f1f7a64026287f55e64153b4dc466d3b51d7ec82e36bf8",
+      "size": [
+        840,
+        1188
+      ],
+      "bytes": 138860
+    },
+    {
+      "style": "solstice",
+      "orientation": "landscape",
+      "density": "normal",
+      "color": false,
+      "path": "solstice-landscape-normal.webp",
+      "sha256": "a0df7cd00e333eaa23d51792acbb8c30c234167e7310f1d4b9704824c27b9fb4",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 149032
+    },
+    {
+      "style": "solstice",
+      "orientation": "landscape",
+      "density": "compact",
+      "color": false,
+      "path": "solstice-landscape-compact.webp",
+      "sha256": "2c46ce09a5274b80a887d69ca84950e30443e28a942b9881752d5aa192743b32",
+      "size": [
+        1188,
+        841
+      ],
+      "bytes": 148902
+    }
+  ]
+}

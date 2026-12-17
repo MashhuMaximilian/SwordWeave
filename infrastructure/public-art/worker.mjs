@@ -15,13 +15,22 @@ export default {
       || /^documents\/swordweave\/v0\.1-alpha\/print-r2\/(players-handbook|game-masters-guide)(-dark)?\.pdf$/.test(key)
       || /^documents\/swordweave\/v0\.1-alpha\/interwoven-2026-10-19\/players-handbook(-full)?\.pdf$/.test(key)
       || /^documents\/swordweave\/v0\.1-alpha\/organic-2026-10-20\/game-masters-guide(-full)?\.pdf$/.test(key)
-      || key === 'documents/swordweave/v0.1-alpha/reference-2026-10-21/srd.pdf';
+      || key === 'documents/swordweave/v0.1-alpha/reference-2026-10-21/srd.pdf'
+      || /^documents\/swordweave\/v0\.1-alpha\/playtest-2026-12-16\/((players-handbook|game-masters-guide)(-dark|-full)?|srd(-dark)?|quick-core\/(play|run|create|create-and-publish))\.pdf$/.test(key);
     if ((!isImage && !isBookArt && !isBook)
         || key.split('/').some(segment => segment === '..' || segment === '.')) {
       return new Response('Not found', { status: 404 });
     }
     const object = await env.ART.get(key);
-    if (!object) return new Response('Not found', { status: 404 });
+    if (!object) {
+      // The publisher must distinguish an empty destination from an older
+      // worker rejecting the versioned URL before it reaches the bucket.
+      const awaitingBook = isBook && key.startsWith('documents/swordweave/v0.1-alpha/playtest-2026-12-16/');
+      return new Response('Not found', {
+        status: 404,
+        headers: awaitingBook ? { 'Cache-Control': 'no-store', 'X-SwordWeave-Missing': 'playtest-2026-12-16' } : {},
+      });
+    }
     const headers = new Headers();
     object.writeHttpMetadata(headers);
     headers.set('Content-Type', isBook ? 'application/pdf' : key.endsWith('.webp') ? 'image/webp' : 'image/png');

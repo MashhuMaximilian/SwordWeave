@@ -37,6 +37,21 @@ beforeEach(() => {
 });
 
 describe("character PDF snapshot", () => {
+  it("uses the condition editor's labels without crossing occurrence boundaries", () => {
+    const primitive = { id: 8, name: "Chime", category: "HERITAGE_AUGMENT" };
+    const row = { ...character, primitiveLinks: [
+      { primitiveId: 8, primitive: { ...primitive, hardModifiers: [{ condition: {
+        kind: "narrative", text: "While the bell is ringing",
+      } }] } },
+      { primitiveId: 8, primitive: { ...primitive, mechanicalRule: { condition: { kind: "old" } } } },
+      { primitiveId: 8, primitive: { ...primitive, pdfConditionLabels: ["Ignore this stale label"] } },
+    ] };
+    const result = createCharacterPdfSnapshot(row, graph, sheet, "VIEWER");
+    expect(result.primitiveLinks.map(link => link.primitive["pdfConditionLabels"])).toEqual([
+      ["While the bell is ringing"], [], [],
+    ]);
+  });
+
   it("derives actual modifiers and controls without example-character constants", () => {
     const changedSheet = { ...sheet, attributes: { physical: -2, mental: 7, magical: 9 }, dc: 23,
       proficiencyBonus: 6, vitality: { ...sheet.vitality, max: 331 }, speedByType: { WALKING_SPEED: 45, FLYING_SPEED: 90 },
@@ -48,6 +63,36 @@ describe("character PDF snapshot", () => {
     expect(snapshot.conditionContext.character.attributes).toEqual(changedSheet.attributes);
     expect(snapshot.pdfDerived.rollMarkers).toEqual(changedSheet.rollMarkers ?? {});
     expect(snapshot.primitiveLinks).toHaveLength(character.primitiveLinks.length);
+  });
+
+  it("uses saved capability and effect toggles only in authorized play exports", () => {
+    const primitive = { id: 8, name: "Chime", category: "INTENSITY_DICE",
+      mechanicalRule: { family: "DICE", bindings: { dice: "1d8" } }, mechanicalOutputText: "Unlock [1d8] damage or healing output." };
+    const sourceRow = { ...character, primitiveLinks: [{ primitiveId: 8, primitive,
+      originCapabilityId: "chime", originEffectId: "echo", instanceId: "echo" }],
+      capabilityLinks: [], heritageLinks: [], itemLinks: [] };
+    const fixture: WorkspaceGraph = {
+      characterId: character.id, revision: 1,
+      nodes: [
+        { ...graph.nodes[0]!, key: "capability:chime", kind: "capability", id: "chime", data: {} },
+        { ...graph.nodes[0]!, key: "effect:echo", kind: "effect", id: "echo", data: {} },
+        { ...graph.nodes[0]!, key: "primitive:8", kind: "primitive", id: "8", data: primitive },
+      ],
+      edges: [
+        { id: "a", order: 0, parent: null, child: "capability:chime", category: "MANIFEST", isMirrored: false },
+        { id: "b", order: 0, parent: "capability:chime", child: "effect:echo", category: "MANIFEST", isMirrored: false },
+        { id: "c", order: 0, parent: "effect:echo", child: "primitive:8", category: "MANIFEST", isMirrored: false },
+      ],
+    };
+    for (const field of ["cap:chime", "eff:echo"]) {
+      const state = { [field]: true };
+      const sheetProps = { ...sheet, proficiencyBonus: 4 };
+      const build = (role: "VIEWER" | "OWNER" | "EDITOR") =>
+        createCharacterPdfSnapshot(sourceRow, fixture, sheetProps, role, [], new Map(), state);
+      expect(build("OWNER").attacks?.summary).not.toContain("4d8");
+      expect(build("EDITOR").attacks?.summary).not.toContain("4d8");
+      expect(build("VIEWER").attacks?.summary).toContain("4d8");
+    }
   });
 
   it("copies resolved training rather than guessing from a primitive's other grants", () => {
@@ -164,7 +209,7 @@ describe("character PDF snapshot", () => {
     expect(snapshot.viewerPermission).toBe("VIEWER");
     expect(snapshot.notes).toBeNull();
     expect(snapshot.dmNotes).toBeNull();
-    expect(mocks.sheet).toHaveBeenCalledWith(character.id, graph);
+    expect(mocks.sheet).toHaveBeenCalledWith(character.id, graph, undefined, undefined, undefined, undefined, true);
   });
 
   it("does not turn an unpublished legacy public flag into access", async () => {

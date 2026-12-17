@@ -12,7 +12,7 @@ The expanded Player's Handbook and Game Master's Guide teach the DIY framework t
 | GM Guide | `../manuscripts/game-masters-guide.md` | `gm-workshops.md`, then `gm-depth.md` | Before Public sample encounters |
 | SRD | `../manuscripts/system-reference-document.md` | `srd-reference.md` | Before The primitive reference |
 
-The build adds PHB and GM worksheets before their topic indexes. It asserts that the PHB/SRD primitive reference is identical and that all three books retain identical complete worked records. The creator's [rulings register](../creator-rulings-2026-10-10.md) remains the rule authority for clarifications; the [approved production plan](../full-edition-production-plan.md) describes the teaching and design goals.
+The build adds PHB and GM worksheets before their topic indexes. It checks the shared primitive reference and complete worked records. The [December release notes](../playtest-release.md) cover the current rules. Keep the [October rulings](../creator-rulings-2026-10-10.md) and [production plan](../full-edition-production-plan.md) as historical records.
 
 The manuscript format supports second/third-level headings, paragraphs, lists, tables, blockquotes, links, and explicit `:::figure`, `:::art`, `:::map`, `:::worksheet`, and `:::index` markers. Use unique heading titles so generated section anchors remain unambiguous. Figures and maps need identifiers already defined by the renderer. Expansion files contain teaching text and examples, not an additional set of mandatory rules.
 
@@ -22,7 +22,7 @@ The manuscript format supports second/third-level headings, paragraphs, lists, t
 
 The renderer registers five local app fonts from `src/app/fonts`: Unica One for display headings, Aubrey for prose, Syne for emphasis, Oxanium for the italic role, and IBM Plex Mono for technical labels. The four faces used in these final PDFs are embedded. Their licenses remain separate from the game text. Gold, silver, teal, and teal-to-gold gradients reproduce the platform's material language. These are printed color simulations; actual metallic foil would require a separately specified manufacturing process.
 
-One assembled manuscript generates light and dark PDFs. PHB and GM light interiors use a 6.5 × 9-inch trim, alternating 0.70-inch inner and 0.55-inch outer margins, white paper backgrounds, and contained illustrations without required bleed. The dark PDFs are screen-reading editions. The SRD's primary destination is its searchable web reader; its PDF exports are useful downloads and archives, with no illustrated-print length target.
+Assembled manuscripts produce the digital readers and dark screen editions. The separately composed illustrated editions use the [master-preserving build](../../../scripts/build-illustrated-books.py). Compare these lines of production before publishing either one.
 
 Current output is RGB. A light interior is prepared for a digital-print workflow, subject to a chosen printer's requirements. That is not a claim of printer-specific PDF/X certification, approved CMYK conversion, or a finished wraparound cover.
 
@@ -40,25 +40,9 @@ Keep the art provenance and separate asset rights notices when publishing. AI ge
 
 ## Rebuild locally
 
-Use the bundled Codex Python runtime for ReportLab, pypdf, and Pillow. The current builder's font-conversion subprocess invokes `python3` on the shell path, which must provide fontTools and Brotli. In the preparation environment these are separate runtimes: bundled Python supplies PDF packages, while the local Python 3.12 supplies font conversion. Do not assume fontTools is included in the bundle.
+Use the Python environment described in the [release checklist](../playtest-release.md). The builder calls the same interpreter for font conversion. Converted fonts are cached in `tmp/pdfs/books/`. From the repository root, run `python scripts/build-books.py --dark-only`.
 
-From the repository root:
-
-```sh
-BOOK_PY=/Users/max/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3
-python3 -c 'import fontTools, brotli'
-"$BOOK_PY" -c 'import reportlab, pypdf, PIL'
-"$BOOK_PY" scripts/build-books.py
-```
-
-If the bundled runtime moves, obtain its current path through the workspace dependency loader. No terminal LaTeX installation is required. Converted font files are cached under `tmp/pdfs/books/`.
-
-A normal build produces:
-
-- Six PDFs under `output/pdf/`, copied to `public/books/v0.1-alpha/`.
-- Website reader data under `src/lib/publications/`, including the assembled books, catalogue, artwork, figures, maps, and worksheets.
-- Generated SVG figures under `public/books/figures/`.
-- `../release-manifest.json`, containing PDF byte counts, hashes, page counts, link counts, and section-page maps.
+The complete build produces three dark PDFs in `output/pdf/`, reader data under `src/lib/publications/`, figures under `public/books/figures/` and the [December dark manifest](../playtest-dark-manifest.json). Use `--web-only` for reader work. A separate verified build supplies the five light files.
 
 The builder checks shared rule sections, duplicate headings, missing PDF heading anchors, and empty extracted pages. Those checks supplement visual inspection; they do not establish that every page is free of collisions or that a new player can learn unaided. Review actual-size representative pages and the complete rendered page set after changes. PDF producer timestamps can change hashes across rebuilds, so the release manifest must describe the actual final files.
 
@@ -67,7 +51,7 @@ The builder checks shared rule sections, duplicate headings, missing PDF heading
 Run the shorter proof with:
 
 ```sh
-"$BOOK_PY" scripts/build-books.py --proof
+python scripts/build-books.py --proof
 ```
 
 This assembles the original manuscripts with `player-workshops.md` and `gm-workshops.md`, excluding both depth files and the SRD reference expansion. It writes PDFs and reader data under `tmp/pdfs/full-edition-proof/`, with reader JSON in its `data/` directory. It does not overwrite the final static PDFs, published reader JSON, or release manifest. It still regenerates the shared SVG figure assets and can populate the shared converted-font cache.
@@ -105,7 +89,7 @@ PY
 
 A missing remote object or hash mismatch should stop restoration. Do not substitute a resized WebP as a print master. If the archive has not been uploaded, recover the original generated/source image listed in the manifest and verify it against the same hash instead.
 
-`scripts/publish-books.mjs` validates all six final PDFs and both formats of all seven artwork assets in a dry run. Its `--apply` mode uploads them and deploys the read-only delivery worker; `--verify-existing` checks remote byte/hash/MIME results without uploading. PDF object keys use `documents/swordweave/v0.1-alpha/`; artwork keys use `images/books/v0.1-alpha/`. The presence of these scripts or keys does not prove that upload or deployment has completed. Use actual successful release verification for that claim.
+The [current publication procedure](../playtest-release.md) has separate local checks, worker deployment, object upload, website activation and itch.io verification. The default `node scripts/publish-books.mjs` only checks the local candidate. The existing artwork keys stay in place.
 
 ## Remaining publication limits
 

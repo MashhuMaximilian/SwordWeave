@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build original, interactive alpha companions from their checked public sources.
 
-Run scripts/export-companion-source.ts with tsx first. Use the bundled Python
+The local tsx loader refreshes the pinned Neris source before each run. Use the Python
 runtime (reportlab/pypdf). For uncached OFL WOFF2 conversion, use fontTools in
 the current interpreter or, if available, the system PATH python3. This supports
 the bundled PDF runtime and separately installed fontTools without installs.
@@ -27,7 +27,9 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'output/pdf'
+REVISION = 'playtest-2026-12-16'
+OUTPUT = ROOT / 'output/pdf/materials' / REVISION
+PUBLIC = ROOT / 'public/press/materials' / REVISION
 # Separate cache version preserves legacy companions' fonts for comparison.
 FONT_DIR = ROOT / 'tmp/pdfs/companion-fonts-source-time-v1'
 WIDTH, HEIGHT = A4
@@ -115,6 +117,8 @@ class Page:
         self.companion = companion
         self.blocks = []
         self.title = title
+        self.c.bookmarkPage(f'page-{number}')
+        self.c.addOutlineEntry(title, f'page-{number}', level=0)
         self.c.setFillColor(PAPER)
         self.c.rect(0, 0, WIDTH, HEIGHT, fill=1, stroke=0)
         self.c.setFillColor(DEEP_TEAL)
@@ -169,8 +173,8 @@ class Page:
         self.c.acroForm.textfield(name=name, tooltip=clean(label), x=x, y=self.y-height,
             width=width, height=height, value='', fontName='Helvetica', fontSize=10,
             textColor=INK, fillColor=FIELD, borderColor=RULE, borderWidth=.5,
-            borderStyle='underlined', forceBorder=True, fieldFlags='multiline' if lines > 1 else '',
-            maxlen=1200 if lines > 1 else 300)
+            borderStyle='underlined', forceBorder=True, fieldFlags='multiline doNotScroll' if lines > 1 else 'doNotScroll',
+            maxlen=90 * lines)
         self.y -= height + 6
 
     def checks(self, prefix, labels):
@@ -178,7 +182,7 @@ class Page:
         self.y -= 3
         for index, label in enumerate(labels):
             self.c.acroForm.checkbox(name=f'{prefix}_check_{index+1}', tooltip=clean(label),
-                x=MARGIN, y=self.y-9, size=10, checked=False, buttonStyle='check',
+                x=MARGIN, y=self.y-9, size=10, checked=False, buttonStyle='check', fieldFlags='',
                 borderWidth=.6, borderColor=TEAL, fillColor=FIELD, textColor=INK,
                 forceBorder=True)
             self.p(label, size=9.5, leading=12, after=5, x=MARGIN+17, width=CONTENT-17, record=False)
@@ -235,7 +239,7 @@ class Page:
         terminal(self.c, WIDTH-MARGIN, 53.35)
         self.c.setFillColor(INK)
         self.c.setFont('SwordLabel', 7)
-        self.c.drawString(MARGIN, 39, 'Marius Ion / SwordWeave | CC BY 4.0 original companion text | 20 Oct 2026')
+        self.c.drawString(MARGIN, 39, 'Marius Ion / SwordWeave | CC BY 4.0 original companion text | 16 Dec 2026')
         self.c.linkURL('https://creativecommons.org/licenses/by/4.0/', (MARGIN, 34, WIDTH-MARGIN-40, 47), relative=0, thickness=0)
         self.c.setFillColor(GOLD)
         self.c.drawRightString(WIDTH-MARGIN, 39, f'{self.number} / {self.total}')
@@ -266,17 +270,20 @@ READABLE = []
 
 def readable(document, slug, title, description):
     record = {'slug':slug,'title':title,'description':description,'pageCount':len(document.companion_pages),
-              'pdf':f'/press/materials/{slug}.pdf','markdown':f'/press/materials/{slug}.md',
+              'pdf':f'/press/materials/{REVISION}/{slug}.pdf','markdown':f'/press/materials/{REVISION}/{slug}.md',
+              'revision':'16 December 2026', 'fieldCount':sum(
+                  len(b['items']) if b['type']=='checks' else int(b['type']=='field')
+                  for page in document.companion_pages for b in page['blocks']),
               'pages':document.companion_pages}
     READABLE.append(record)
-    text=[f'# {title}', 'SwordWeave v0.1 alpha / 20 October 2026', description]
+    text=[f'# {title}', 'SwordWeave v0.1 alpha / 16 December 2026', description]
     for page in record['pages']:
         text.append(f"## {page['title']}")
         for block in page['blocks']:
             kind=block['type']
             if kind=='heading': text.append('### '+block['text'])
             elif kind=='paragraph': text.append(block['text'])
-            elif kind=='field': text.append('**Write:** '+block['text']+f" ({block['lines']} writing lines in the fillable PDF.)")
+            elif kind=='field': text.append('**Write:** '+block['text']+f" ({block['lines']} writing {'line' if block['lines']==1 else 'lines'} in the fillable PDF.)")
             elif kind=='checks': text.append('\n'.join('- [ ] '+item for item in block['items']))
             elif kind=='table':
                 rows=[block['headers'],['---']*len(block['headers']),*block['rows']]
@@ -289,6 +296,8 @@ def readable(document, slug, title, description):
 
 def session_sheet():
     data = json.loads((ROOT / 'src/lib/marketing/first-session-run-sheet.json').read_text())
+    if REVISION != 'playtest-' + data['updated']:
+        raise ValueError('Run sheet and material revision differ.')
     path = OUTPUT / 'swordweave-first-session-run-sheet.pdf'
     c = new_document(path, data['title'])
     for number, source in enumerate(data['pages'], 1):
@@ -308,6 +317,7 @@ def session_sheet():
 
 def neris_companion():
     data = json.loads((ROOT / 'tmp/pdfs/neris-source.json').read_text())
+    comparisons = data['comparisons']
     art_sources = json.loads((ASSET_DIR / 'sources.json').read_text())
     for art in art_sources['assets']:
         if sha256((ASSET_DIR / art['file']).read_bytes()).hexdigest() != art['exportSha256']:
@@ -319,10 +329,10 @@ def neris_companion():
              {'title':'Inspect the public sheet','url':SITE+e['url']}]
     page = Page(c, 1, 3, 'Build with Neris Cinderthread',
                 'Read an existing build as a chain of decisions, then plan a variation of your own.', 'Neris')
-    page.p('Checked public level-8 demonstration, 20 October 2026. This is a reading and construction companion, not a new level-1 template or evidence of independent playtesting. Use your GM\'s starting point.')
+    page.p('This public example was checked on 20 October 2026. Agree your own starting level and budget with the GM.')
     page.section('Begin with the person')
     page.p(e['concept'])
-    page.p('One way to read these choices: trained hands and knowledge support treatment; smoke filtration makes an ordinary smoky route possible; saved recipes keep a bounded use ready. The foundations support the concept without becoming fixed classes.')
+    page.p('Which patients can the medic reach? Smoke filtration helps on a smoky route. Knowledge and practiced hands help with care. Each saved treatment names its own limits.')
     page.table(['Physical','Mental','Magical','Proficiency','Vitality'],
                [[str(e['attributes']['physical']),str(e['attributes']['mental']),str(e['attributes']['magical']),f"+{e['pb']} / Mental",f"{e['maxVitality']} maximum"]], [80,80,80,139,CONTENT-379])
     page.section('Read the three foundations')
@@ -333,7 +343,7 @@ def neris_companion():
     ])
     page.section('Keep access and budgets distinct')
     page.p(f"Level 8 contributes {e['progressionBu']} BU. This saved demo adds {e['dmBonusBu']} DM BU: {e['budgetBu']} total. Its {e['uniqueCharacterAcquisitions']} unique character acquisitions cost {e['spentBu']} BU, leaving {e['remainingBu']}. Items cost {e['itemBu']} Item BU separately.")
-    page.p('No separate Domain acquisition is stored in this snapshot. Read its bounded authored physical treatments; do not infer unrestricted magical healing. When you fork or build a new character, review the current required access, foundation and budget before applying changes.',size=10.5,leading=13.5)
+    page.p('Neris has Touch and no named Domain acquisition here. For a new build, choose the Verb tier, Domain, range and die type. Close costs 2 BU and reaches about 10 ft. Reach alone cannot replace physical contact.',size=10.5,leading=13.5)
     page.field('neris_concept','Your person: what do they do, and what do they want?',2)
     page.footer(links)
 
@@ -342,7 +352,7 @@ def neris_companion():
     page.table(['Read in this order','New BU','Running BU'],
                [[row['name'],str(row['addedBu']),str(row['runningBu'])] for row in stages],
                [CONTENT-135,65,70],size=10.5)
-    page.p('These are new costs in this reading order, not the displayed price of each whole bundle. A later foundation can reference pieces acquired earlier. Count the saved acquisition identity once; a same-name entry alone does not establish that it is the same purchase.',size=10.5,leading=13.5)
+    page.p('Each row adds the acquisitions first seen here. Count each saved identity once, even when several origins or capabilities use it. Similar names can still refer to distinct purchases.',size=10.5,leading=13.5)
     page.section('The complete unique character ledger')
     # Two compact lists retain every named acquisition without shrinking body text.
     left, right = acquisitions[:10], acquisitions[10:]
@@ -355,31 +365,35 @@ def neris_companion():
     page.table(['Acquisition','BU','Acquisition','BU'],rows,[CONTENT/2-27,27,CONTENT/2-27,27],size=9.5,leading=12)
     page.p(f"Character total: {e['spentBu']} BU. Remaining: {e['budgetBu']} - {e['spentBu']} = {e['remainingBu']} BU. Touch and the stored d4 cost zero here; their presence does not buy extra range or a different behavior.",size=10.5,leading=13.5)
     page.section('Items stay on their own ledger')
-    page.p('; '.join(f"{item['name']}: {item['itemBu']} Item BU" for item in data['items'])+'. Total: '+str(e['itemBu'])+' Item BU. Item-supplied ingredients are not extra character acquisitions.',size=10.5,leading=13.5)
+    page.p(', '.join(f"{item['name']} ({item['itemBu']})" for item in data['items'])+'. '+comparisons['budget'],size=10.5,leading=13.5)
+    page.p('Imagine a crossing. '+comparisons['convoy'],size=10.5,leading=13.5)
     page.field('neris_reuse','Which owned acquisition would your next idea reuse? What genuinely new access would it need?',2)
     page.footer(links)
 
     page = Page(c, 3, 3, 'Resolve Gentle Treatment',
                 'A bounded worked use, followed by room to plan your own variation.', 'Neris')
     page.section('Read the saved recipe before rolling')
-    page.p('Gentle Treatment uses Patient Reassurance Influence +2 and Mended Vitality, whose stored output is Minor Die Block (1d4). The reassurance applies only with a willing patient during the named treatment; end that condition when treatment ends or consent is withdrawn.')
-    page.p('Neris also owns a d8. It does not silently replace the saved 1d4 recipe. Changing a recipe requires reviewing its access, scope and Cost; owning an ingredient is different from resolving a use.')
+    page.p('Gentle Treatment uses Patient Reassurance Influence +2 and Mended Vitality, which binds Minor Die Block (1d4). Apply the bonus only when speaking with a willing patient during treatment. End it when care ends or consent is withdrawn.')
+    page.p(comparisons['damage'])
+    page.p('Buying d8 access leaves d4 available. Check each recipe. Before retraining, check whether you are changing one reference or removing the last source of a die. Review affected abilities and BU together.',size=10.5,leading=13.5)
     page.section('One illustrative table agreement')
-    page.p(f"A willing, reachable patient has {treatment['patientBefore']} of {treatment['patientMaximum']} Vitality, with time outside immediate danger. A suitable clean dressing is available. The table agrees a bounded treatment, an Influence check against DC {treatment['difficulty']}, {treatment['outputDie']} recovery on success, and one dressing spent. No extra Vitality Cost is chosen for this attempt; these are scene agreements, not universal treatment rules.")
+    page.p(f"A willing patient within Touch has {treatment['patientBefore']} of {treatment['patientMaximum']} Vitality. Outside immediate danger, the table agrees on one clean dressing and an Influence check against DC {treatment['difficulty']}. Success restores {treatment['outputDie']}. Failure spends the time and dressing without healing. These terms apply to this attempt.")
     page.table(['Decision','Calculation / state'],[
         ['Check the active scope',f"Ordinary Influence +{e['ordinaryInfluence']}; applicable reassurance +2 gives +{e['treatmentInfluence']}."],
         ['Resolve the check',f"d20 shows {treatment['d20']}; {treatment['d20']} + {treatment['checkBonus']} = {treatment['checkTotal']}, meeting DC {treatment['difficulty']}. Do not add PB again."],
         ['Resolve recovery',f"The authored {treatment['outputDie']} shows {treatment['rolledHealing']}. The patient moves from {treatment['patientBefore']}/{treatment['patientMaximum']} to {treatment['patientAfter']}/{treatment['patientMaximum']} Vitality."],
         ['Record the Cost',f"Dressing: {treatment['dressingBefore']} to {treatment['dressingAfter']}. Neris stays at {treatment['nerisAfter']}/{e['maxVitality']} Vitality. End the treatment-only reassurance condition."],
     ],[138,CONTENT-138],size=10.5)
-    page.p('Roll and apply the agreed changes manually. Saving or triggering the capability does not automatically heal a different sheet. Record the supply spent and the new situation; further treatment needs its own fiction and agreement.',size=10.5,leading=13.5)
+    page.p('Update the patient’s sheet manually. A second patient changes the request. Agree reach, timing, supplies and stakes again. Neris could reassure them while a helper fetches a fresh dressing.',size=10.5,leading=13.5)
+    page.section('Optional supply record')
+    page.p(comparisons['supply'], size=10.5, leading=13.5)
     page.section('Plan a personal variation')
     page.field('neris_variation','What result do you want? Which owned ingredients permit it?',2)
     page.field('neris_agreement','Scope, target, resolution, Cost, ending and exact values to update',2)
-    page.p('Open the public sheet to inspect it; Fork requires an account and creates your own copy. Review the fork before editing. For a fresh character, use the existing character builder and your table\'s agreed foundation.',size=10.5,leading=13.5)
-    page.footer(links)
+    page.p('Inspect the public sheet. To adapt it, sign in, choose Fork and check the new copy. To start fresh, build from the permissions your concept needs.',size=10.5,leading=13.5)
+    page.footer([*links, {'title':'Optional resources','url':SITE+'/books/players-handbook#lesson-a-custom-resource-needs-a-real-procedure'}])
     c.save()
-    readable(c,'swordweave-build-with-neris','Build with Neris Cinderthread','A source-checked construction trail, unique-acquisition ledger and resolved use, with prompts for a personal variation.')
+    readable(c,'swordweave-build-with-neris','Build with Neris Cinderthread','Trace one medic’s 19 acquisitions, compare an encounter budget and resolve a treatment. Plan a variation of your own.')
     return path
 
 
@@ -390,14 +404,17 @@ def main():
     parser.add_argument('--font-dir', type=Path, default=FONT_DIR,
                         help='TTF cache directory; an empty temporary directory verifies fresh font conversion.')
     args = parser.parse_args()
+    subprocess.run(['node', '--import', 'tsx', 'scripts/export-companion-source.ts'], cwd=ROOT, check=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     prepare_fonts(args.font_dir)
-    paths=[session_sheet()]
-    if (ROOT / 'tmp/pdfs/neris-source.json').exists():
-        paths.append(neris_companion())
+    paths=[session_sheet(), neris_companion()]
     for path in paths:
         print(path.relative_to(ROOT))
     if not args.no_site_data:
+        PUBLIC.mkdir(parents=True, exist_ok=True)
+        for path in paths:
+            for file in (path, path.with_suffix('.md')):
+                shutil.copyfile(file, PUBLIC / file.name)
         (ROOT/'src/lib/marketing/companion-content.json').write_text(json.dumps(READABLE,ensure_ascii=False,indent=2)+'\n')
 
 

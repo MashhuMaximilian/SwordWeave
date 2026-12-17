@@ -28,6 +28,7 @@ import { Swords } from "lucide-react";
 import { CatalogueViewToggle } from "@/components/library/catalogue-view-toggle";
 import { EncounterArchive } from "@/components/encounters/encounter-archive";
 import { MonsterTemplatePreview } from "@/components/monsters/monster-template-preview";
+import { BestiaryFilterFields } from "@/components/monsters/bestiary-filter-fields";
 import { useModalStack } from "@/components/ui/modal-stack";
 import { CollectionsClient } from "@/components/collections/collections-client";
 import "./creations-tabs.css";
@@ -82,7 +83,7 @@ const TYPE_CHIPS: Array<{ key: TypeFilter; label: string }> = [
   { key: "item", label: "Items" },
   { key: "character", label: "Characters" },
   { key: "build", label: "Builds" },
-  { key: "monster", label: "Monsters & NPCs" },
+  { key: "monster", label: "Bestiary" },
 ];
 
 // Map LibraryItem.targetType to TypeFilter.
@@ -109,6 +110,7 @@ export function CreationsClient({
   const {isGameMaster}=useAccount();
   const [filters, setFilters] = useState(initialFilters);
   const { type, tab, status, kind, visibility, search, collectionFilter, heritageKind } = filters;
+  const { bestiaryNature, bestiaryRole, bestiaryOperation } = filters;
   const update = useCallback((patch: Partial<ArchiveFilters>) =>
     setFilters(current => ({ ...current, page: 1, ...patch })), []);
   const [reload, setReload] = useState(0);
@@ -202,6 +204,10 @@ export function CreationsClient({
             })}
           </div>
         </div>
+        {tab === "monsters" && <div className="sw-bestiary-filters">
+          <BestiaryFilterFields values={{ bestiaryNature, bestiaryRole, bestiaryOperation }}
+            onChange={(field, value) => update({ [field]: value || undefined })}/>
+        </div>}
         <div>
           <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
             Status
@@ -309,7 +315,7 @@ export function CreationsClient({
         </p>
       </div>
     ),
-    [tab, type, status, kind, visibility, counts, update],
+    [tab, type, status, kind, visibility, counts, update, bestiaryNature, bestiaryRole, bestiaryOperation],
   );
   useFilterSlot(tab === "encounters" || tab === "collections" ? null : filterSlot);
 
@@ -325,6 +331,7 @@ export function CreationsClient({
     return () => { controller.abort(); window.removeEventListener("sw-collections-changed", changed); };
   }, [collectionFilter]);
   const hasActiveFilters =
+    (tab === "monsters" && Boolean(bestiaryNature || bestiaryRole || bestiaryOperation)) ||
     type !== "all" ||
     status !== "all" ||
     kind !== "all" ||
@@ -344,7 +351,7 @@ export function CreationsClient({
       count: counts.character + counts.build,
     },
     monsters: {
-      description: "Your monster and NPC templates",
+      description: "Your Bestiary templates",
       count: counts.monster,
     },
     encounters: { description: "Private encounter preparations and saved runs", count: encounterCount },
@@ -372,13 +379,13 @@ export function CreationsClient({
     template: "Heritage templates",
     character: "Living character sheets",
     build: "Reusable character builds",
-    monster:"Monster and NPC templates",
+    monster:"Bestiary templates",
   };
 
   return (
     <div className="v12-creations-browser">
       <div ref={tabListRef} role="tablist" aria-label="My creations" className="v12-creations-tabs v12-creations-tabs--with-collections">
-        {([['mechanics', 'Mechanics'], ['heritages', 'Heritages'], ['characters', 'Characters'], ['monsters', 'Monsters'], ['encounters', 'Encounters'], ['collections', 'Collections']] as const).filter(([key])=>isGameMaster||!["monsters","encounters"].includes(key)).map(([key, label]) => {
+        {([['mechanics', 'Mechanics'], ['heritages', 'Heritages'], ['characters', 'Characters'], ['monsters', 'Bestiary'], ['encounters', 'Encounters'], ['collections', 'Collections']] as const).filter(([key])=>isGameMaster||!["monsters","encounters"].includes(key)).map(([key, label]) => {
           const iconType = tabIcon[key];
           return (
             <button key={key} type="button" role="tab" aria-selected={tab === key}

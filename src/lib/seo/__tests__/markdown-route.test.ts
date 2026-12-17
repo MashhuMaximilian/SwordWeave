@@ -104,13 +104,13 @@ describe('public Markdown delivery', () => {
       block.details?.forEach(checkBlock);
     };
     NERIS_GUIDE.forEach(topic => topic.blocks.forEach(checkBlock));
-    expect(markdown).toContain('https://www.swordweave.quest/press/materials/swordweave-build-with-neris.pdf');
-    expect(markdown).toContain('https://www.swordweave.quest/press/materials/swordweave-first-session-run-sheet.pdf');
+    expect(markdown).toContain('https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf');
+    expect(markdown).toContain('https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf');
   });
 
   it('preserves the complete rendered hostile branch and the linked preparation companion', async () => {
     const prep = await (await requestMarkdown('/rules.md')).text();
-    expect(prep).toContain('https://www.swordweave.quest/press/materials/swordweave-first-session-run-sheet.pdf');
+    expect(prep).toContain('https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf');
     vi.stubGlobal('fetch', vi.fn(async () => new Response(`<div class="sw-public-site"><h1>Combat guide</h1><section id="rooted-ford-hostile">${ROOTED_FORD_HOSTILE.steps.map(step => `<h2>${step.title}</h2><p>${step.body}</p>`).join('')}</section></div>`)));
     const combat = await (await requestMarkdown('/combat.md')).text();
     for (const step of ROOTED_FORD_HOSTILE.steps) {

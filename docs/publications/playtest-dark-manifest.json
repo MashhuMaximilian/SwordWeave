@@ -1,0 +1,3719 @@
+{
+  "edition": "v0.1 alpha",
+  "revisionDate": "2026-12-16",
+  "production": {
+    "dark": "Screen reading edition",
+    "printerSpecificPdfX": false
+  },
+  "pdfs": [
+    {
+      "filename": "players-handbook-dark.pdf",
+      "theme": "dark",
+      "pages": 185,
+      "bytes": 52711886,
+      "sha256": "78aa3a02c335b8937a19be4e5b31b89315b1fdbad0f5fcf4d8887f2ecc1cb52a",
+      "anchors": {
+        "publication": 2,
+        "contents": 3,
+        "a-note-from-the-creator-ai-and-this-alpha": 5,
+        "read-make-play": 6,
+        "begin-a-shared-story": 8,
+        "agree-what-you-are-playing": 8,
+        "describe-what-you-want-to-accomplish": 9,
+        "give-exciting-ideas-a-chance": 9,
+        "agree-the-attempt-before-rolling": 9,
+        "read-a-die-roll": 10,
+        "carry-the-result-forward": 10,
+        "recognize-the-kinds-of-guidance": 10,
+        "make-someone-you-want-to-play": 11,
+        "begin-with-a-person-and-a-purpose": 11,
+        "choose-the-foundation": 11,
+        "buy-useful-permissions": 11,
+        "organize-your-history-and-abilities": 12,
+        "keep-items-separate": 12,
+        "check-that-the-character-is-ready": 13,
+        "read-and-compose-your-abilities": 14,
+        "start-with-the-intended-result": 14,
+        "read-the-main-building-blocks": 14,
+        "make-an-effect-then-a-capability-when-useful": 17,
+        "keep-one-purchase-ledger": 17,
+        "build-a-heritage-around-the-person": 17,
+        "write-a-new-primitive-when-your-idea-needs-one": 18,
+        "agree-consequences-as-part-of-the-working": 18,
+        "improvise-with-what-you-own": 19,
+        "try-the-construction-in-a-scene": 19,
+        "resolve-uncertainty": 19,
+        "ten-practices-many-approaches": 20,
+        "attacks-saves-and-your-dc": 20,
+        "read-the-attack-and-the-hit-separately": 21,
+        "advantage-can-stack": 22,
+        "act-together-in-combat": 23,
+        "council-make-the-plan-understandable": 24,
+        "clashes-and-contests": 24,
+        "one-independent-reaction": 24,
+        "one-intent-can-contain-several-attacks": 25,
+        "move-across-the-round": 27,
+        "a-bridge-round": 28,
+        "push-the-limits": 29,
+        "scale-impact-and-complexity": 31,
+        "agree-a-cost-before-committing": 31,
+        "keep-a-working-alive": 31,
+        "ongoing-consequences": 31,
+        "interfere-with-unfinished-work": 32,
+        "survive-and-carry-consequences": 32,
+        "damage-has-a-source-and-domain": 32,
+        "collapse-is-a-rescue-problem": 33,
+        "recovery-is-agreed-not-automatic": 35,
+        "equipment-and-growth": 37,
+        "how-an-attack-reaches-a-target": 38,
+        "spend-develop-and-mirror-deliberately": 38,
+        "bring-a-companion-or-vehicle": 40,
+        "your-first-scene-step-by-step": 41,
+        "the-situation-before-the-dice": 41,
+        "identify-the-extraordinary-part": 42,
+        "let-support-change-the-next-question": 42,
+        "propose-a-narrower-success": 43,
+        "record-what-survived-the-scene": 43,
+        "learn-from-a-different-approach": 43,
+        "three-people-three-starting-builds": 44,
+        "torren-the-gatekeeper": 44,
+        "mira-the-river-courier": 46,
+        "ilex-the-records-keeper": 46,
+        "check-the-three-ledgers-together": 47,
+        "adapt-a-workshop-without-losing-its-accounting": 48,
+        "a-construction-workshop": 49,
+        "choose-the-smallest-useful-record": 49,
+        "separate-five-kinds-of-statement": 50,
+        "write-a-useful-condition": 50,
+        "choose-an-operation-at-the-right-level": 51,
+        "make-stacking-legible": 51,
+        "test-a-trigger-without-inventing-an-extra-action": 51,
+        "give-a-transformation-boundaries": 52,
+        "turn-the-construction-into-a-heritage": 52,
+        "the-three-use-review": 52,
+        "adventures-beyond-a-fight": 53,
+        "investigate-through-evidence": 53,
+        "negotiate-with-a-person": 53,
+        "travel-through-a-changing-place": 53,
+        "work-with-ordinary-tools": 54,
+        "share-the-spotlight-deliberately": 54,
+        "consequences-you-can-understand": 54,
+        "record-a-mechanical-consequence": 54,
+        "record-a-restriction": 55,
+        "record-lost-access": 55,
+        "record-an-environmental-change": 55,
+        "record-a-narrative-obligation": 56,
+        "several-consequences-can-coexist": 56,
+        "use-your-remaining-recovery": 56,
+        "ask-to-revise-an-unclear-record": 56,
+        "keep-your-character-growing": 57,
+        "spend-a-reward-with-a-purpose": 57,
+        "rework-a-character-transparently": 57,
+        "use-mirrors-as-real-drawbacks": 57,
+        "arrive-at-the-next-session-ready": 58,
+        "questions-players-often-ask": 59,
+        "do-i-need-a-class-or-a-complete-heritage": 59,
+        "can-i-invent-a-working-during-play": 59,
+        "must-i-roll-for-using-a-capability": 59,
+        "is-every-consequence-damage": 59,
+        "does-more-bu-mean-more-actions": 59,
+        "can-i-affect-someone-i-cannot-see": 59,
+        "does-a-long-rest-solve-every-problem": 60,
+        "can-we-change-a-default": 60,
+        "follow-a-whole-encounter": 61,
+        "put-the-problem-where-everyone-can-understand-it": 61,
+        "first-council-connect-the-intentions": 62,
+        "first-fast-danger-arrives-before-the-setup": 62,
+        "first-measured-resolve-the-dependencies-in-order": 63,
+        "first-heavy-evidence-can-change-an-opponent": 63,
+        "second-council-make-a-plan-from-the-changed-scene": 64,
+        "second-fast-a-lost-clash-leaves-choices": 64,
+        "second-measured-pivot-without-pretending-nothing-happened": 65,
+        "second-heavy-resolve-the-offer-that-actually-exists": 65,
+        "third-council-recognize-that-the-problem-has-changed": 66,
+        "third-fast-and-measured-the-right-person-can-respond": 66,
+        "end-with-the-actual-victory": 66,
+        "take-useful-lessons-from-the-transcript": 67,
+        "translate-a-fantasy-into-purchases": 68,
+        "sella-protect-a-route-rather-than-buy-a-class": 69,
+        "nami-make-supernatural-versatility-readable": 71,
+        "eren-build-a-specialist-who-matters-without-blasting": 73,
+        "carry-only-the-promises-you-can-explain": 75,
+        "learn-the-families-by-making-decisions": 76,
+        "lesson-choose-the-kind-of-change-before-its-scale": 76,
+        "lesson-an-arrangement-is-not-a-subject": 76,
+        "lesson-reach-and-a-route-solve-different-problems": 77,
+        "lesson-output-permission-is-not-an-output-promise": 77,
+        "lesson-improve-the-sheet-at-the-narrowest-useful-level": 78,
+        "lesson-distinguish-durable-capacity-from-current-state": 78,
+        "lesson-give-mobility-a-mode-and-a-boundary": 78,
+        "lesson-know-what-a-defense-covers": 79,
+        "lesson-ask-a-sense-what-information-it-provides": 79,
+        "lesson-state-changes-need-an-end-as-well-as-a-name": 80,
+        "lesson-triggers-and-quickening-do-not-erase-dependencies": 80,
+        "lesson-change-a-form-without-copying-an-entire-creature": 80,
+        "lesson-a-custom-resource-needs-a-real-procedure": 81,
+        "test-targeting-and-conditions-at-the-table": 82,
+        "the-shutter-located-does-not-mean-reachable": 82,
+        "the-blind-corner-an-area-is-an-honest-uncertainty": 82,
+        "the-shared-floor-a-sense-can-be-enough": 83,
+        "the-ally-only-field-selection-must-mean-something": 83,
+        "the-conditional-bonus-eligibility-comes-first": 83,
+        "the-two-badges-source-identity-is-not-card-count": 84,
+        "the-interrupted-song-interfere-with-the-requirement": 84,
+        "the-visible-mark-declare-when-a-condition-starts": 84,
+        "follow-advancement-through-the-ledger": 85,
+        "a-reward-can-change-the-foundation-before-the-purchases": 85,
+        "a-proficiency-bracket-changes-several-formulas": 86,
+        "a-mirror-offers-credit-only-with-a-real-rule": 86,
+        "reversing-a-number-is-not-reversing-its-subject": 87,
+        "rewrite-without-losing-the-history-of-play": 87,
+        "choose-advancement-from-a-remembered-scene": 88,
+        "play-a-day-without-a-battle": 88,
+        "begin-with-a-decision-rather-than-a-compulsory-check": 88,
+        "separate-material-repair-from-authentication": 89,
+        "let-a-clue-open-a-new-approach": 89,
+        "make-an-offer-a-person-could-accept": 89,
+        "read-a-map-for-the-problem-it-can-answer": 90,
+        "use-travel-tools-without-importing-a-secret-schedule": 90,
+        "decide-which-uncertainty-deserves-a-roll": 90,
+        "record-success-that-does-not-look-like-treasure": 90,
+        "bring-this-approach-to-a-different-genre": 91,
+        "practice-with-answers": 92,
+        "exercise-choose-the-combined-bonus": 92,
+        "exercise-cancel-the-bias-before-rolling": 92,
+        "exercise-inspect-a-missing-permission": 92,
+        "exercise-pay-for-acquisitions-only-once": 93,
+        "exercise-keep-equipment-outside-the-character-ledger": 93,
+        "exercise-check-slots-and-carrying-separately": 93,
+        "exercise-follow-movement-through-tracks": 93,
+        "exercise-distinguish-a-target-from-a-guessed-area": 93,
+        "exercise-calculate-covered-damage": 94,
+        "exercise-preserve-the-rest-allowance": 94,
+        "exercise-inspect-used-debt": 94,
+        "exercise-read-an-ongoing-requirement": 94,
+        "exercise-distinguish-stabilization-from-recovery": 94,
+        "exercise-check-the-next-proficiency-bracket": 95,
+        "carry-a-useful-table-record": 96,
+        "write-one-ready-intent-on-a-small-card": 96,
+        "keep-a-round-line-rather-than-a-second-character-sheet": 96,
+        "give-a-consequence-its-own-readable-line": 97,
+        "finish-the-session-in-five-minutes": 97,
+        "the-primitive-reference": 97,
+        "three-access-families": 98,
+        "reach-and-output": 99,
+        "resolution-and-expression-families": 100,
+        "character-foundation-families": 100,
+        "system-and-reality-families": 101,
+        "action-economy-permissions": 103,
+        "additional-families": 103,
+        "write-a-primitive-people-can-read": 104,
+        "worked-records-and-table-references": 105,
+        "mira-a-complete-starting-character": 105,
+        "a-complete-ordinary-item": 106,
+        "read-a-creature-canal-watcher": 107,
+        "progress-beyond-level-21": 108,
+        "mirror-credit-without-erasing-the-drawback": 109,
+        "at-the-table-a-quick-reference": 109,
+        "glossary": 110,
+        "credits-rights-and-edition": 111,
+        "table-sheet-your-character-at-a-glance": 113,
+        "table-sheet-acquisitions-and-references": 114,
+        "table-sheet-write-a-working-people-can-use": 115,
+        "table-sheet-record-a-companion-or-vehicle": 116,
+        "table-sheet-track-a-named-resource": 117,
+        "table-sheet-consequences-and-continuing-work": 118,
+        "table-sheet-one-shared-round": 119,
+        "table-sheet-return-to-the-shared-story": 120,
+        "field-atlas-phb-field-01": 121,
+        "field-atlas-phb-field-01-section-1": 121,
+        "field-atlas-phb-field-01-section-2": 121,
+        "field-atlas-phb-field-01-section-3": 122,
+        "field-atlas-phb-field-01-section-4": 122,
+        "field-atlas-phb-field-01-section-5": 122,
+        "field-atlas-phb-field-01-section-6": 122,
+        "field-atlas-phb-field-01-section-7": 122,
+        "field-atlas-phb-field-02": 123,
+        "field-atlas-phb-field-02-section-1": 123,
+        "field-atlas-phb-field-02-section-2": 123,
+        "field-atlas-phb-field-02-section-3": 124,
+        "field-atlas-phb-field-02-section-4": 124,
+        "field-atlas-phb-field-02-section-5": 124,
+        "field-atlas-phb-field-02-section-6": 124,
+        "field-atlas-phb-field-02-section-7": 124,
+        "field-atlas-phb-field-03": 125,
+        "field-atlas-phb-field-03-section-1": 125,
+        "field-atlas-phb-field-03-section-2": 125,
+        "field-atlas-phb-field-03-section-3": 126,
+        "field-atlas-phb-field-03-section-4": 126,
+        "field-atlas-phb-field-03-section-5": 126,
+        "field-atlas-phb-field-03-section-6": 126,
+        "field-atlas-phb-field-03-section-7": 126,
+        "field-atlas-phb-field-04": 127,
+        "field-atlas-phb-field-04-section-1": 127,
+        "field-atlas-phb-field-04-section-2": 127,
+        "field-atlas-phb-field-04-section-3": 128,
+        "field-atlas-phb-field-04-section-4": 128,
+        "field-atlas-phb-field-04-section-5": 128,
+        "field-atlas-phb-field-04-section-6": 128,
+        "field-atlas-phb-field-04-section-7": 128,
+        "field-atlas-phb-field-05": 129,
+        "field-atlas-phb-field-05-section-1": 129,
+        "field-atlas-phb-field-05-section-2": 129,
+        "field-atlas-phb-field-05-section-3": 130,
+        "field-atlas-phb-field-05-section-4": 130,
+        "field-atlas-phb-field-05-section-5": 130,
+        "field-atlas-phb-field-05-section-6": 130,
+        "field-atlas-phb-field-05-section-7": 130,
+        "field-atlas-phb-field-06": 131,
+        "field-atlas-phb-field-06-section-1": 131,
+        "field-atlas-phb-field-06-section-2": 131,
+        "field-atlas-phb-field-06-section-3": 132,
+        "field-atlas-phb-field-06-section-4": 132,
+        "field-atlas-phb-field-06-section-5": 132,
+        "field-atlas-phb-field-06-section-6": 132,
+        "field-atlas-phb-field-06-section-7": 132,
+        "field-atlas-phb-field-07": 133,
+        "field-atlas-phb-field-07-section-1": 133,
+        "field-atlas-phb-field-07-section-2": 133,
+        "field-atlas-phb-field-07-section-3": 134,
+        "field-atlas-phb-field-07-section-4": 134,
+        "field-atlas-phb-field-07-section-5": 134,
+        "field-atlas-phb-field-07-section-6": 134,
+        "field-atlas-phb-field-07-section-7": 134,
+        "field-atlas-phb-field-08": 135,
+        "field-atlas-phb-field-08-section-1": 135,
+        "field-atlas-phb-field-08-section-2": 135,
+        "field-atlas-phb-field-08-section-3": 136,
+        "field-atlas-phb-field-08-section-4": 136,
+        "field-atlas-phb-field-08-section-5": 136,
+        "field-atlas-phb-field-08-section-6": 136,
+        "field-atlas-phb-field-08-section-7": 136,
+        "field-atlas-phb-field-09": 137,
+        "field-atlas-phb-field-09-section-1": 137,
+        "field-atlas-phb-field-09-section-2": 137,
+        "field-atlas-phb-field-09-section-3": 138,
+        "field-atlas-phb-field-09-section-4": 138,
+        "field-atlas-phb-field-09-section-5": 138,
+        "field-atlas-phb-field-09-section-6": 138,
+        "field-atlas-phb-field-09-section-7": 138,
+        "field-atlas-phb-field-10": 139,
+        "field-atlas-phb-field-10-section-1": 139,
+        "field-atlas-phb-field-10-section-2": 139,
+        "field-atlas-phb-field-10-section-3": 140,
+        "field-atlas-phb-field-10-section-4": 140,
+        "field-atlas-phb-field-10-section-5": 140,
+        "field-atlas-phb-field-10-section-6": 140,
+        "field-atlas-phb-field-10-section-7": 140,
+        "field-atlas-phb-field-11": 141,
+        "field-atlas-phb-field-11-section-1": 141,
+        "field-atlas-phb-field-11-section-2": 141,
+        "field-atlas-phb-field-11-section-3": 142,
+        "field-atlas-phb-field-11-section-4": 142,
+        "field-atlas-phb-field-11-section-5": 142,
+        "field-atlas-phb-field-11-section-6": 142,
+        "field-atlas-phb-field-11-section-7": 142,
+        "field-atlas-phb-field-12": 143,
+        "field-atlas-phb-field-12-section-1": 143,
+        "field-atlas-phb-field-12-section-2": 143,
+        "field-atlas-phb-field-12-section-3": 144,
+        "field-atlas-phb-field-12-section-4": 144,
+        "field-atlas-phb-field-12-section-5": 144,
+        "field-atlas-phb-field-12-section-6": 144,
+        "field-atlas-phb-field-12-section-7": 144,
+        "field-atlas-phb-field-13": 145,
+        "field-atlas-phb-field-13-section-1": 145,
+        "field-atlas-phb-field-13-section-2": 145,
+        "field-atlas-phb-field-13-section-3": 146,
+        "field-atlas-phb-field-13-section-4": 146,
+        "field-atlas-phb-field-13-section-5": 146,
+        "field-atlas-phb-field-13-section-6": 146,
+        "field-atlas-phb-field-13-section-7": 146,
+        "field-atlas-phb-field-14": 147,
+        "field-atlas-phb-field-14-section-1": 147,
+        "field-atlas-phb-field-14-section-2": 147,
+        "field-atlas-phb-field-14-section-3": 148,
+        "field-atlas-phb-field-14-section-4": 148,
+        "field-atlas-phb-field-14-section-5": 148,
+        "field-atlas-phb-field-14-section-6": 148,
+        "field-atlas-phb-field-14-section-7": 148,
+        "field-atlas-phb-field-15": 149,
+        "field-atlas-phb-field-15-section-1": 149,
+        "field-atlas-phb-field-15-section-2": 149,
+        "field-atlas-phb-field-15-section-3": 150,
+        "field-atlas-phb-field-15-section-4": 150,
+        "field-atlas-phb-field-15-section-5": 150,
+        "field-atlas-phb-field-15-section-6": 150,
+        "field-atlas-phb-field-15-section-7": 150,
+        "field-atlas-phb-field-16": 151,
+        "field-atlas-phb-field-16-section-1": 151,
+        "field-atlas-phb-field-16-section-2": 151,
+        "field-atlas-phb-field-16-section-3": 152,
+        "field-atlas-phb-field-16-section-4": 152,
+        "field-atlas-phb-field-16-section-5": 152,
+        "field-atlas-phb-field-16-section-6": 152,
+        "field-atlas-phb-field-16-section-7": 152,
+        "field-atlas-phb-field-17": 153,
+        "field-atlas-phb-field-17-section-1": 153,
+        "field-atlas-phb-field-17-section-2": 153,
+        "field-atlas-phb-field-17-section-3": 154,
+        "field-atlas-phb-field-17-section-4": 154,
+        "field-atlas-phb-field-17-section-5": 154,
+        "field-atlas-phb-field-17-section-6": 154,
+        "field-atlas-phb-field-17-section-7": 154,
+        "field-atlas-phb-field-18": 155,
+        "field-atlas-phb-field-18-section-1": 155,
+        "field-atlas-phb-field-18-section-2": 155,
+        "field-atlas-phb-field-18-section-3": 156,
+        "field-atlas-phb-field-18-section-4": 156,
+        "field-atlas-phb-field-18-section-5": 156,
+        "field-atlas-phb-field-18-section-6": 156,
+        "field-atlas-phb-field-18-section-7": 156,
+        "field-atlas-phb-field-19": 157,
+        "field-atlas-phb-field-19-section-1": 157,
+        "field-atlas-phb-field-19-section-2": 157,
+        "field-atlas-phb-field-19-section-3": 158,
+        "field-atlas-phb-field-19-section-4": 158,
+        "field-atlas-phb-field-19-section-5": 158,
+        "field-atlas-phb-field-19-section-6": 158,
+        "field-atlas-phb-field-19-section-7": 158,
+        "field-atlas-phb-field-20": 159,
+        "field-atlas-phb-field-20-section-1": 159,
+        "field-atlas-phb-field-20-section-2": 159,
+        "field-atlas-phb-field-20-section-3": 160,
+        "field-atlas-phb-field-20-section-4": 160,
+        "field-atlas-phb-field-20-section-5": 160,
+        "field-atlas-phb-field-20-section-6": 160,
+        "field-atlas-phb-field-20-section-7": 160,
+        "field-atlas-phb-field-21": 161,
+        "field-atlas-phb-field-21-section-1": 161,
+        "field-atlas-phb-field-21-section-2": 161,
+        "field-atlas-phb-field-21-section-3": 162,
+        "field-atlas-phb-field-21-section-4": 162,
+        "field-atlas-phb-field-21-section-5": 162,
+        "field-atlas-phb-field-21-section-6": 162,
+        "field-atlas-phb-field-21-section-7": 162,
+        "field-atlas-phb-field-22": 163,
+        "field-atlas-phb-field-22-section-1": 163,
+        "field-atlas-phb-field-22-section-2": 163,
+        "field-atlas-phb-field-22-section-3": 164,
+        "field-atlas-phb-field-22-section-4": 164,
+        "field-atlas-phb-field-22-section-5": 164,
+        "field-atlas-phb-field-22-section-6": 164,
+        "field-atlas-phb-field-22-section-7": 164,
+        "field-atlas-phb-field-23": 165,
+        "field-atlas-phb-field-23-section-1": 165,
+        "field-atlas-phb-field-23-section-2": 165,
+        "field-atlas-phb-field-23-section-3": 166,
+        "field-atlas-phb-field-23-section-4": 166,
+        "field-atlas-phb-field-23-section-5": 166,
+        "field-atlas-phb-field-23-section-6": 166,
+        "field-atlas-phb-field-23-section-7": 166,
+        "field-atlas-phb-field-24": 167,
+        "field-atlas-phb-field-24-section-1": 167,
+        "field-atlas-phb-field-24-section-2": 167,
+        "field-atlas-phb-field-24-section-3": 168,
+        "field-atlas-phb-field-24-section-4": 168,
+        "field-atlas-phb-field-24-section-5": 168,
+        "field-atlas-phb-field-24-section-6": 168,
+        "field-atlas-phb-field-24-section-7": 168,
+        "field-atlas-phb-field-25": 169,
+        "field-atlas-phb-field-25-section-1": 169,
+        "field-atlas-phb-field-25-section-2": 169,
+        "field-atlas-phb-field-25-section-3": 170,
+        "field-atlas-phb-field-25-section-4": 170,
+        "field-atlas-phb-field-25-section-5": 170,
+        "field-atlas-phb-field-25-section-6": 170,
+        "field-atlas-phb-field-25-section-7": 170,
+        "field-atlas-phb-field-26": 171,
+        "field-atlas-phb-field-26-section-1": 171,
+        "field-atlas-phb-field-26-section-2": 171,
+        "field-atlas-phb-field-26-section-3": 172,
+        "field-atlas-phb-field-26-section-4": 172,
+        "field-atlas-phb-field-26-section-5": 172,
+        "field-atlas-phb-field-26-section-6": 172,
+        "field-atlas-phb-field-26-section-7": 172,
+        "field-atlas-phb-field-27": 173,
+        "field-atlas-phb-field-27-section-1": 173,
+        "field-atlas-phb-field-27-section-2": 173,
+        "field-atlas-phb-field-27-section-3": 174,
+        "field-atlas-phb-field-27-section-4": 174,
+        "field-atlas-phb-field-27-section-5": 174,
+        "field-atlas-phb-field-27-section-6": 174,
+        "field-atlas-phb-field-27-section-7": 174,
+        "field-atlas-phb-field-28": 175,
+        "field-atlas-phb-field-28-section-1": 175,
+        "field-atlas-phb-field-28-section-2": 175,
+        "field-atlas-phb-field-28-section-3": 176,
+        "field-atlas-phb-field-28-section-4": 176,
+        "field-atlas-phb-field-28-section-5": 176,
+        "field-atlas-phb-field-28-section-6": 176,
+        "field-atlas-phb-field-28-section-7": 176,
+        "topic-index": 177
+      },
+      "links": 696,
+      "words": 55088,
+      "extractedTextChars": 406232,
+      "printRevision": 3,
+      "trimInches": [
+        7.75,
+        10.5
+      ],
+      "artPlacements": [
+        {
+          "page": 1,
+          "key": "phb-cover",
+          "role": "cover",
+          "nativePixels": [
+            1086,
+            1448
+          ],
+          "sizePoints": [
+            522.0,
+            696.0
+          ],
+          "effectivePpi": 149.8,
+          "transparent": false
+        },
+        {
+          "page": 2,
+          "key": "tools",
+          "role": "colophon tools",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            155.0,
+            155.0
+          ],
+          "effectivePpi": 582.5,
+          "transparent": true
+        },
+        {
+          "page": 5,
+          "key": "workshop",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            464.4,
+            261.36
+          ],
+          "effectivePpi": 259.2,
+          "transparent": false
+        },
+        {
+          "page": 6,
+          "key": "party-cutout",
+          "role": "chapter subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            221.2,
+            147.47
+          ],
+          "effectivePpi": 500.0,
+          "transparent": true
+        },
+        {
+          "page": 7,
+          "key": "bridge",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            208.98,
+            139.32
+          ],
+          "effectivePpi": 529.2,
+          "transparent": false
+        },
+        {
+          "page": 8,
+          "key": "bridge",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            435.0,
+            290.0
+          ],
+          "effectivePpi": 254.2,
+          "transparent": false
+        },
+        {
+          "page": 11,
+          "key": "party-cutout",
+          "role": "chapter subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            221.2,
+            147.47
+          ],
+          "effectivePpi": 500.0,
+          "transparent": true
+        },
+        {
+          "page": 13,
+          "key": "skyborn-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 14,
+          "key": "workshop",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            464.4,
+            261.36
+          ],
+          "effectivePpi": 259.2,
+          "transparent": false
+        },
+        {
+          "page": 15,
+          "key": "artificer-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 16,
+          "key": "artificer-cutout",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            137.8,
+            137.8
+          ],
+          "effectivePpi": 655.2,
+          "transparent": true
+        },
+        {
+          "page": 21,
+          "key": "village-mediator",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 23,
+          "key": "party-cutout",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            208.98,
+            139.32
+          ],
+          "effectivePpi": 529.2,
+          "transparent": true
+        },
+        {
+          "page": 25,
+          "key": "signal-captain",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 26,
+          "key": "watcher",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            155.0,
+            155.0
+          ],
+          "effectivePpi": 582.5,
+          "transparent": true
+        },
+        {
+          "page": 27,
+          "key": "signal-captain",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 29,
+          "key": "watcher",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 29,
+          "key": "elemental-shaper",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 30,
+          "key": "elemental-shaper",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            152.8,
+            152.8
+          ],
+          "effectivePpi": 590.9,
+          "transparent": false
+        },
+        {
+          "page": 33,
+          "key": "surgeon-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 34,
+          "key": "surgeon-cutout",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            152.8,
+            152.8
+          ],
+          "effectivePpi": 590.9,
+          "transparent": true
+        },
+        {
+          "page": 35,
+          "key": "surgeon-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 37,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 41,
+          "key": "bridge",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            435.0,
+            290.0
+          ],
+          "effectivePpi": 254.2,
+          "transparent": false
+        },
+        {
+          "page": 44,
+          "key": "party-cutout",
+          "role": "chapter subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            221.2,
+            147.47
+          ],
+          "effectivePpi": 500.0,
+          "transparent": true
+        },
+        {
+          "page": 44,
+          "key": "workshop",
+          "role": "inline subject",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            221.2,
+            124.49
+          ],
+          "effectivePpi": 544.2,
+          "transparent": false
+        },
+        {
+          "page": 44,
+          "key": "human",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 48,
+          "key": "human",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 49,
+          "key": "workshop",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            464.4,
+            261.36
+          ],
+          "effectivePpi": 259.2,
+          "transparent": false
+        },
+        {
+          "page": 52,
+          "key": "terrain-architect",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            148.0,
+            148.0
+          ],
+          "effectivePpi": 610.1,
+          "transparent": false
+        },
+        {
+          "page": 53,
+          "key": "mossback-grazer",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 54,
+          "key": "camp",
+          "role": "inline subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            221.2,
+            147.47
+          ],
+          "effectivePpi": 500.0,
+          "transparent": false
+        },
+        {
+          "page": 57,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 58,
+          "key": "ironborn",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 59,
+          "key": "party-cutout",
+          "role": "chapter subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            221.2,
+            147.47
+          ],
+          "effectivePpi": 500.0,
+          "transparent": true
+        },
+        {
+          "page": 61,
+          "key": "watcher",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 68,
+          "key": "workshop",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            464.4,
+            261.36
+          ],
+          "effectivePpi": 259.2,
+          "transparent": false
+        },
+        {
+          "page": 68,
+          "key": "tools",
+          "role": "inline subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            220.0,
+            220.0
+          ],
+          "effectivePpi": 410.4,
+          "transparent": true
+        },
+        {
+          "page": 69,
+          "key": "toneweft",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 71,
+          "key": "toneweft",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 73,
+          "key": "toneweft",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 75,
+          "key": "toneweft",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 76,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 82,
+          "key": "lanternblind-mole",
+          "role": "chapter subject",
+          "nativePixels": [
+            1024,
+            1024
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 333.3,
+          "transparent": false
+        },
+        {
+          "page": 85,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 85,
+          "key": "archive-conservator",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 91,
+          "key": "cartographer-s-apprentice",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 92,
+          "key": "party-cutout",
+          "role": "chapter subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            221.2,
+            147.47
+          ],
+          "effectivePpi": 500.0,
+          "transparent": true
+        },
+        {
+          "page": 96,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 121,
+          "key": "workshop",
+          "role": "Show companions making different useful contributions at the same table. The illustration supports the choices in the prose; it is not a set of prescribed classes.",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            276.0,
+            155.33
+          ],
+          "effectivePpi": 436.2,
+          "transparent": false
+        },
+        {
+          "page": 123,
+          "key": "tools",
+          "role": "Place the transparent rope, hook, flask, map, and lantern beside the task sequence. Each object is explicitly used by the example, so the spot art functions as an equipment inventory.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": true
+        },
+        {
+          "page": 125,
+          "key": "candlebone-porter",
+          "role": "The porter\u2019s preserved delivery evokes duty carried across generations. Use it beside the example of inherited work and chosen obligation, without implying that undead appearance grants mechanics.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 127,
+          "key": "bridge",
+          "role": "Use the rescue scene to annotate visible resources, intended outcome, and two alternative routes. The image makes the players\u2019 questions concrete rather than decorating a generic introduction.",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            276.0,
+            184.0
+          ],
+          "effectivePpi": 400.7,
+          "transparent": false
+        },
+        {
+          "page": 129,
+          "key": "threshold-seedling",
+          "role": "The guardian at a narrow entrance provides a concrete distinction between ordinary passage, a granted exceptional method, and a permission that still has boundaries.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 131,
+          "key": "workshop",
+          "role": "Use the makers\u2019 table as a construction metaphor, then pair it with ingredient labels supplied by the layout. The picture supports assembly; the text explains reference identity.",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            276.0,
+            155.33
+          ],
+          "effectivePpi": 436.2,
+          "transparent": false
+        },
+        {
+          "page": 133,
+          "key": "tools",
+          "role": "Arrange the pictured tools beside a ledger-and-reference diagram. Each object is counted once while appearing in several uses, making the ownership distinction tangible.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": true
+        },
+        {
+          "page": 135,
+          "key": "latchjaw-maintenance-unit",
+          "role": "The maintenance unit and its work-order dispute anchor the distinction between noticing, reasoning, recalling, and persuading. Its appearance is evidence in the scene, not an automatic combat challenge.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 137,
+          "key": "waxseal-witness",
+          "role": "The civic witness protects testimony. Place its figure beside the comparison of a witnessed event, a recorded statement, and an interpretation; the portrait supplies no automatic truth-detection power.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 139,
+          "key": "hollowbark-listener",
+          "role": "The rooted listener illustrates a location learned through contact rather than sight. Mark the contacted surface in the composition, making the sense\u2019s actual medium and limits visible.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 141,
+          "key": "moonspoor-lynx",
+          "role": "The lynx\u2019s low posture and ruined-observatory setting support a scene about tracks, concealment, and changing lines of sight. The image must not imply an unlisted invisibility power.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 143,
+          "key": "prismline-surveyor",
+          "role": "Use the surveyor\u2019s beam geometry beside a plan of intervening surfaces. The illustration grounds delivery and obstacles without granting its abilities to the reader\u2019s character.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 145,
+          "key": "bridge",
+          "role": "The bridge rescue provides several recipients within one threatened space. Annotate people, structures, and water separately to show why choosing an area does not supply automatic selectivity.",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            276.0,
+            184.0
+          ],
+          "effectivePpi": 400.7,
+          "transparent": false
+        },
+        {
+          "page": 147,
+          "key": "tools",
+          "role": "The tools support two contrasting rescue methods with different practical burdens. Place the rope beside the ordinary route and the flask beside the extraordinary route, rather than illustrating Cost as damage alone.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": true
+        },
+        {
+          "page": 149,
+          "key": "camp",
+          "role": "A camp under temporary protection makes continuation meaningful: someone keeps watch, a working supports shelter, and the others need rest. Use the scene to contrast active maintenance with a completed physical task.",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            276.0,
+            184.0
+          ],
+          "effectivePpi": 400.7,
+          "transparent": false
+        },
+        {
+          "page": 151,
+          "key": "counterlift-atlas",
+          "role": "The loading machine supports failing freight above workers. Show its load and the party\u2019s different positions so cooperation reads as divided tasks, not a repeated bonus icon.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 153,
+          "key": "tinroof-duelist",
+          "role": "The rooftop challenger anchors a round about positioning, a contested banner, and a route to safety. The art should show ledges and a shared objective rather than present a static combat portrait.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 155,
+          "key": "wingstitch-chirurgeon",
+          "role": "The flying rescuer supports an example of responding to a perceived fall. Compose it near the ledge and rope so the reader sees the opportunity and the limits of reach.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 157,
+          "key": "bridge",
+          "role": "Return to the bridge from a lower viewpoint, emphasizing a caught rope and newly exposed route. The changed composition should make the useful aftermath of failure visible.",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            276.0,
+            184.0
+          ],
+          "effectivePpi": 400.7,
+          "transparent": false
+        },
+        {
+          "page": 159,
+          "key": "mossback-grazer",
+          "role": "The herd at the ford illustrates space, young animals, and a retreat route. Use a wider scene or annotated crop to teach passage and observation rather than presenting a creature as a compulsory enemy.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 161,
+          "key": "stone-script-reader",
+          "role": "The monument attendant and a marked stone support a scene about repairs, visitors, and trace evidence. Compose the portrait beside a sequence of three material clues; the art must not imply universal access to the past.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 163,
+          "key": "cinder-contractling",
+          "role": "The disputed-contract spirit illustrates words with consequences. Put the document and opposing parties in the composition, making terms and obligations the subject of the spread.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 165,
+          "key": "rivet-courier",
+          "role": "The urgent workshop courier supports route choices, information carried between settlements, and the need to protect a delivery. Place it with a map and visible cargo rather than a generic wilderness backdrop.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 167,
+          "key": "silkgear-patchwright",
+          "role": "The caravan repairer supports a task with spare parts, tools, carried supplies, and equipment actively in use. Show hands and objects clearly; do not turn the art into a list of free mechanical benefits.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 169,
+          "key": "camp",
+          "role": "The camp should show the conditions of rest: shelter, watch, bedding, and companions helping one another. Pair it with an actual-used recovery ledger, rather than portraying elapsed time as automatic healing.",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            276.0,
+            184.0
+          ],
+          "effectivePpi": 400.7,
+          "transparent": false
+        },
+        {
+          "page": 171,
+          "key": "gilded-recovery-hand",
+          "role": "The restoration guardian illustrates protection of an injured explorer. Compose the explorer, immediate hazard, and assisting companions so the reader sees distinct rescue tasks rather than a generic healer portrait.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 173,
+          "key": "workshop",
+          "role": "The makers\u2019 workshop becomes a scene of reflection and altered plans. Show a familiar working being revised, supporting continuity of concept rather than depicting advancement as an unrelated arsenal.",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            276.0,
+            155.33
+          ],
+          "effectivePpi": 436.2,
+          "transparent": false
+        },
+        {
+          "page": 175,
+          "key": "tools",
+          "role": "Use the transparent map, lantern, and writing objects as a small margin composition beside a paper-record example. The image reinforces practical offline play and must not become another required digital tool.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": true
+        }
+      ],
+      "fieldAteliers": 28,
+      "slug": "players-handbook",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/players-handbook-dark.pdf"
+    },
+    {
+      "filename": "game-masters-guide-dark.pdf",
+      "theme": "dark",
+      "pages": 177,
+      "bytes": 60297649,
+      "sha256": "ef0c7eb5c3f81d483bdb265ff86a04d2f78028af61ee2c12eb8d7538e675578f",
+      "anchors": {
+        "publication": 2,
+        "contents": 3,
+        "a-note-from-the-creator-ai-and-this-alpha": 5,
+        "begin-with-a-playable-situation": 6,
+        "what-to-bring-to-the-first-session": 6,
+        "a-first-session-the-gate-that-will-not-open": 6,
+        "teach-the-first-resolution-in-full": 7,
+        "end-with-changed-circumstances": 7,
+        "make-rulings-people-can-understand": 8,
+        "choose-the-resolution-question": 8,
+        "present-the-stakes-before-commitment": 9,
+        "ordinary-obstacles-and-unusual-powers": 9,
+        "social-scenes-are-encounters-too": 9,
+        "exploration-needs-observable-choices": 10,
+        "record-exceptions-without-building-a-trap": 10,
+        "direct-a-shared-round": 10,
+        "council-establish-the-moving-parts": 12,
+        "resolve-intersections-not-a-checklist-of-isolated-attacks": 12,
+        "reactions-interrupt-the-moment-not-the-whole-round": 12,
+        "movement-and-position-stay-continuous": 12,
+        "track-what-will-matter-next": 13,
+        "rescue-is-part-of-the-scene": 13,
+        "review-creations-and-choose-consequences": 14,
+        "a-review-you-can-use-at-the-table": 15,
+        "review-a-water-working": 16,
+        "write-a-consequence-people-can-use": 17,
+        "when-a-counter-earns-its-place": 18,
+        "build-creatures-that-change-the-scene": 20,
+        "choose-a-foundation-and-check-the-arithmetic": 20,
+        "give-the-creature-a-small-readable-repertoire": 21,
+        "decide-what-gets-another-action": 22,
+        "roles-suggest-behavior-not-hidden-bonuses": 23,
+        "test-three-situations": 23,
+        "decide-who-acts-in-the-bestiary": 23,
+        "prepare-encounters-around-choices": 24,
+        "write-a-one-screen-preparation": 26,
+        "read-the-budget-comparison-honestly": 26,
+        "choose-a-group-or-shuffle-one": 26,
+        "offer-pressure-that-can-be-seen": 27,
+        "start-resume-and-conclude": 27,
+        "consequences-recovery-and-continued-play": 28,
+        "match-the-consequence-to-the-attempt": 28,
+        "recovery-does-not-erase-every-story": 29,
+        "keep-maintained-work-understandable": 29,
+        "build-adventures-from-what-people-do": 29,
+        "a-compact-adventure-record": 29,
+        "reveal-information-through-several-approaches": 30,
+        "let-outcomes-leave-different-worlds": 30,
+        "rewards-and-long-campaigns": 30,
+        "publish-reusable-material-clearly": 30,
+        "prepare-a-first-session-people-can-enter": 31,
+        "before-anyone-makes-a-character": 31,
+        "prepare-facts-instead-of-a-sequence": 32,
+        "teach-the-first-roll-without-shorthand": 32,
+        "introduce-a-round-when-timing-matters": 32,
+        "end-with-a-playable-next-step": 32,
+        "a-workshop-in-understandable-rulings": 34,
+        "the-unseen-target-behind-a-wall": 34,
+        "a-flood-rather-than-a-bowl": 34,
+        "a-small-character-and-a-large-sword": 34,
+        "a-strong-argument-and-a-frightened-person": 35,
+        "a-moment-that-matters-more-than-a-formula": 35,
+        "a-lasting-injury-without-a-hidden-package": 35,
+        "an-ambiguous-new-primitive": 36,
+        "creatures-from-a-purpose-to-a-record": 37,
+        "the-foundation-arithmetic": 37,
+        "canal-watcher-a-small-guardian": 38,
+        "sluice-warden-a-sturdier-protector": 38,
+        "bellhouse-custodian-an-asymmetric-solo": 40,
+        "review-before-running": 42,
+        "run-an-encounter-through-its-whole-life": 43,
+        "prepare-the-choices": 43,
+        "use-comparisons-as-facts": 43,
+        "count-the-convoy-once": 44,
+        "start-with-independent-state": 44,
+        "council-is-a-coordination-point": 44,
+        "resolve-the-changed-scene": 45,
+        "end-without-erasing-history": 45,
+        "adventure-the-gate-that-will-not-open": 46,
+        "opening-and-immediate-facts": 48,
+        "people-with-understandable-motives": 48,
+        "area-a-the-western-landing": 48,
+        "area-b-the-wheel-platform": 48,
+        "area-c-the-maintenance-passage": 49,
+        "area-d-the-spawning-bed": 49,
+        "pressure-and-possible-escalation": 49,
+        "three-plausible-resolutions": 49,
+        "aftermath-and-rewards": 50,
+        "adventure-the-bellhouse-of-borrowed-names": 51,
+        "opening-and-what-is-wrong": 53,
+        "area-e-the-lower-landing": 53,
+        "area-f-the-archive-room": 53,
+        "area-g-the-bell-gallery": 53,
+        "area-h-the-counterweight-chamber": 54,
+        "a-confrontation-with-several-useful-jobs": 54,
+        "resolutions-and-what-they-leave-behind": 54,
+        "debrief-the-adventure": 55,
+        "build-a-campaign-that-can-respond": 56,
+        "make-factions-useful-at-the-table": 56,
+        "let-time-change-something-visible": 56,
+        "award-growth-transparently": 56,
+        "repair-a-rule-without-rewriting-trust": 57,
+        "preserve-useful-session-records": 57,
+        "prepare-what-you-will-actually-use": 57,
+        "watch-the-decisions-inside-a-whole-encounter": 57,
+        "carry-only-the-records-this-scene-will-use": 59,
+        "establish-space-before-introducing-timing": 60,
+        "first-council-say-what-depends-on-what": 61,
+        "first-fast-resolve-one-question-at-a-time": 62,
+        "first-measured-the-setup-makes-another-choice-secure": 62,
+        "read-the-first-round-state-aloud": 63,
+        "second-council-change-intentions-when-the-world-changes": 63,
+        "second-measured-a-failure-creates-a-response": 64,
+        "second-round-review-keep-a-consequence-separate-from-failure": 64,
+        "third-council-and-resolution-the-objective-decides-the-ending": 65,
+        "after-the-bridge-a-recovery-ledger-that-tells-the-truth": 65,
+        "what-this-encounter-would-reveal-in-a-review": 65,
+        "design-pressure-that-offers-useful-choices": 67,
+        "sketch-a-field-of-opportunities-rather-than-a-decorative-arena": 67,
+        "put-the-controllers-limitation-where-people-can-see-it": 68,
+        "make-support-change-an-understandable-relationship": 68,
+        "review-burst-before-the-first-damaging-expression": 69,
+        "rehearse-a-sequence-before-it-hits-the-table": 70,
+        "keep-area-effects-connected-to-target-information": 71,
+        "design-an-ambush-without-assigning-a-universal-surprise-package": 71,
+        "give-a-solo-more-than-one-practical-question": 72,
+        "build-groups-whose-members-have-different-reasons-to-act": 72,
+        "rehearse-a-scene-by-changing-one-important-fact": 72,
+        "from-an-idea-to-an-adventure-someone-else-can-run": 74,
+        "find-a-premise-with-an-immediate-human-use": 74,
+        "turn-the-premise-into-people-and-pressures": 74,
+        "write-conclusions-the-players-need-then-their-evidence": 75,
+        "connect-places-through-routes-the-players-can-choose": 76,
+        "make-the-first-description-actionable-in-several-directions": 77,
+        "prepare-outcomes-as-changes-rather-than-ending-labels": 77,
+        "write-encounters-as-reusable-situation-records": 77,
+        "prepare-a-handout-that-a-player-can-actually-use": 78,
+        "review-the-adventure-in-the-order-a-reader-might-use-it": 78,
+        "package-the-work-so-its-mechanics-remain-open-and-usable": 78,
+        "price-an-idea-by-reading-what-it-changes": 79,
+        "begin-a-review-with-a-testable-sentence": 81,
+        "compare-a-check-modifier-with-a-changed-attribute": 81,
+        "distinguish-training-from-repeated-numerical-benefit": 81,
+        "review-an-apparently-harmless-permanence-clause": 82,
+        "review-the-phrase-any-within-range": 82,
+        "ask-what-a-restriction-costs-the-author-in-practice": 82,
+        "review-a-mirror-without-rewarding-a-fictional-inconvenience-twice": 83,
+        "keep-an-item-proposal-in-its-actual-ledger": 83,
+        "reuse-a-component-without-multiplying-ownership": 83,
+        "test-the-ordinary-stretched-and-impossible-expressions": 84,
+        "finish-a-review-with-a-usable-decision": 84,
+        "give-consequences-a-shape-people-can-live-with": 85,
+        "separate-the-attempted-price-from-the-uncertain-result": 87,
+        "write-an-injury-without-importing-a-condition-package": 87,
+        "make-loss-of-access-bounded-and-visible": 87,
+        "let-a-narrative-cost-change-a-relationship": 88,
+        "administer-upkeep-at-the-agreed-maintenance-point": 88,
+        "compare-continuation-with-an-increased-instant-expression": 88,
+        "preserve-the-one-expressly-pending-upkeep-question": 89,
+        "offer-a-recovery-scene-rather-than-an-automatic-reset": 89,
+        "keep-rescue-urgency-separate-from-a-timer-puzzle": 89,
+        "revise-a-consequence-when-its-meaning-proves-unclear": 90,
+        "run-places-conversations-and-journeys-with-confidence": 91,
+        "describe-a-place-in-the-order-people-can-act": 91,
+        "make-incomplete-information-useful-instead-of-useless": 92,
+        "treat-a-negotiation-as-changing-proposals": 92,
+        "keep-a-lie-distinct-from-missing-knowledge": 92,
+        "share-spotlight-without-rationing-every-sentence": 93,
+        "give-journeys-decisions-at-a-useful-scale": 93,
+        "make-weather-a-circumstance-people-can-plan-around": 93,
+        "let-a-campaign-remember-people-rather-than-only-milestones": 94,
+        "negotiate-growth-before-it-changes-the-next-scene": 94,
+        "adjust-tone-when-the-groups-interests-change": 94,
+        "keep-a-small-reliable-record-at-the-table": 95,
+        "a-stance-can-summarize-behavior-without-granting-a-bonus": 95,
+        "keep-a-declaration-line-for-each-active-participant": 95,
+        "record-objective-advancement-as-changed-facts": 96,
+        "use-a-current-state-line-that-fits-on-one-card": 96,
+        "prepare-a-pause-summary-for-interrupted-sessions": 96,
+        "close-with-a-review-that-produces-the-next-preparation": 97,
+        "public-sample-encounters": 98,
+        "printable-preparation-tools": 99,
+        "encounter-worksheet": 99,
+        "consequence-worksheet": 101,
+        "between-session-review": 101,
+        "worked-records-and-table-references": 102,
+        "mira-a-complete-starting-character": 102,
+        "a-complete-ordinary-item": 103,
+        "read-a-creature-canal-watcher": 104,
+        "progress-beyond-level-21": 105,
+        "mirror-credit-without-erasing-the-drawback": 106,
+        "at-the-table-a-quick-reference": 106,
+        "glossary": 107,
+        "credits-rights-and-edition": 108,
+        "table-sheet-make-the-agreement-understandable": 110,
+        "table-sheet-build-an-opponent": 111,
+        "table-sheet-record-a-companion-or-vehicle": 112,
+        "table-sheet-track-a-named-resource": 113,
+        "table-sheet-prepare-an-encounter": 114,
+        "table-sheet-one-shared-round": 115,
+        "table-sheet-consequences-and-continuing-work": 116,
+        "table-sheet-prepare-a-situation-not-a-script": 117,
+        "table-sheet-return-to-the-shared-story": 118,
+        "field-atlas-porter-at-the-door": 119,
+        "field-atlas-porter-at-the-door-section-1": 119,
+        "field-atlas-porter-at-the-door-section-2": 119,
+        "field-atlas-porter-at-the-door-section-3": 120,
+        "field-atlas-porter-at-the-door-section-4": 120,
+        "field-atlas-porter-at-the-door-section-5": 120,
+        "field-atlas-ford-with-two-claims": 121,
+        "field-atlas-ford-with-two-claims-section-1": 121,
+        "field-atlas-ford-with-two-claims-section-2": 121,
+        "field-atlas-ford-with-two-claims-section-3": 122,
+        "field-atlas-ford-with-two-claims-section-4": 122,
+        "field-atlas-ford-with-two-claims-section-5": 122,
+        "field-atlas-listener-and-the-ground": 123,
+        "field-atlas-listener-and-the-ground-section-1": 123,
+        "field-atlas-listener-and-the-ground-section-2": 123,
+        "field-atlas-listener-and-the-ground-section-3": 124,
+        "field-atlas-listener-and-the-ground-section-4": 124,
+        "field-atlas-listener-and-the-ground-section-5": 124,
+        "field-atlas-lynx-behind-the-lens": 125,
+        "field-atlas-lynx-behind-the-lens-section-1": 125,
+        "field-atlas-lynx-behind-the-lens-section-2": 125,
+        "field-atlas-lynx-behind-the-lens-section-3": 126,
+        "field-atlas-lynx-behind-the-lens-section-4": 126,
+        "field-atlas-lynx-behind-the-lens-section-5": 126,
+        "field-atlas-tower-shot-and-cover": 127,
+        "field-atlas-tower-shot-and-cover-section-1": 127,
+        "field-atlas-tower-shot-and-cover-section-2": 127,
+        "field-atlas-tower-shot-and-cover-section-3": 128,
+        "field-atlas-tower-shot-and-cover-section-4": 128,
+        "field-atlas-tower-shot-and-cover-section-5": 128,
+        "field-atlas-platform-with-dependent-jobs": 129,
+        "field-atlas-platform-with-dependent-jobs-section-1": 129,
+        "field-atlas-platform-with-dependent-jobs-section-2": 129,
+        "field-atlas-platform-with-dependent-jobs-section-3": 130,
+        "field-atlas-platform-with-dependent-jobs-section-4": 130,
+        "field-atlas-platform-with-dependent-jobs-section-5": 130,
+        "field-atlas-boarding-line": 131,
+        "field-atlas-boarding-line-section-1": 131,
+        "field-atlas-boarding-line-section-2": 131,
+        "field-atlas-boarding-line-section-3": 132,
+        "field-atlas-boarding-line-section-4": 132,
+        "field-atlas-boarding-line-section-5": 132,
+        "field-atlas-catching-one-fall": 133,
+        "field-atlas-catching-one-fall-section-1": 133,
+        "field-atlas-catching-one-fall-section-2": 133,
+        "field-atlas-catching-one-fall-section-3": 134,
+        "field-atlas-catching-one-fall-section-4": 134,
+        "field-atlas-catching-one-fall-section-5": 134,
+        "field-atlas-maw-and-three-exits": 135,
+        "field-atlas-maw-and-three-exits-section-1": 135,
+        "field-atlas-maw-and-three-exits-section-2": 135,
+        "field-atlas-maw-and-three-exits-section-3": 136,
+        "field-atlas-maw-and-three-exits-section-4": 136,
+        "field-atlas-maw-and-three-exits-section-5": 136,
+        "field-atlas-tender-at-the-grove": 137,
+        "field-atlas-tender-at-the-grove-section-1": 137,
+        "field-atlas-tender-at-the-grove-section-2": 137,
+        "field-atlas-tender-at-the-grove-section-3": 138,
+        "field-atlas-tender-at-the-grove-section-4": 138,
+        "field-atlas-tender-at-the-grove-section-5": 138,
+        "field-atlas-harrier-on-the-ruin": 139,
+        "field-atlas-harrier-on-the-ruin-section-1": 139,
+        "field-atlas-harrier-on-the-ruin-section-2": 139,
+        "field-atlas-harrier-on-the-ruin-section-3": 140,
+        "field-atlas-harrier-on-the-ruin-section-4": 140,
+        "field-atlas-harrier-on-the-ruin-section-5": 140,
+        "field-atlas-foundry-with-a-route": 141,
+        "field-atlas-foundry-with-a-route-section-1": 141,
+        "field-atlas-foundry-with-a-route-section-2": 141,
+        "field-atlas-foundry-with-a-route-section-3": 142,
+        "field-atlas-foundry-with-a-route-section-4": 142,
+        "field-atlas-foundry-with-a-route-section-5": 142,
+        "field-atlas-borrowed-breath": 143,
+        "field-atlas-borrowed-breath-section-1": 143,
+        "field-atlas-borrowed-breath-section-2": 143,
+        "field-atlas-borrowed-breath-section-3": 144,
+        "field-atlas-borrowed-breath-section-4": 144,
+        "field-atlas-borrowed-breath-section-5": 144,
+        "field-atlas-hound-and-the-wrong-person": 145,
+        "field-atlas-hound-and-the-wrong-person-section-1": 145,
+        "field-atlas-hound-and-the-wrong-person-section-2": 145,
+        "field-atlas-hound-and-the-wrong-person-section-3": 146,
+        "field-atlas-hound-and-the-wrong-person-section-4": 146,
+        "field-atlas-hound-and-the-wrong-person-section-5": 146,
+        "field-atlas-song-in-the-black-room": 147,
+        "field-atlas-song-in-the-black-room-section-1": 147,
+        "field-atlas-song-in-the-black-room-section-2": 147,
+        "field-atlas-song-in-the-black-room-section-3": 148,
+        "field-atlas-song-in-the-black-room-section-4": 148,
+        "field-atlas-song-in-the-black-room-section-5": 148,
+        "field-atlas-surgeon-and-the-price": 149,
+        "field-atlas-surgeon-and-the-price-section-1": 149,
+        "field-atlas-surgeon-and-the-price-section-2": 149,
+        "field-atlas-surgeon-and-the-price-section-3": 150,
+        "field-atlas-surgeon-and-the-price-section-4": 150,
+        "field-atlas-surgeon-and-the-price-section-5": 150,
+        "field-atlas-patchwright-and-the-ledger": 151,
+        "field-atlas-patchwright-and-the-ledger-section-1": 151,
+        "field-atlas-patchwright-and-the-ledger-section-2": 151,
+        "field-atlas-patchwright-and-the-ledger-section-3": 152,
+        "field-atlas-patchwright-and-the-ledger-section-4": 152,
+        "field-atlas-patchwright-and-the-ledger-section-5": 152,
+        "field-atlas-wounded-leviathan": 153,
+        "field-atlas-wounded-leviathan-section-1": 153,
+        "field-atlas-wounded-leviathan-section-2": 153,
+        "field-atlas-wounded-leviathan-section-3": 154,
+        "field-atlas-wounded-leviathan-section-4": 154,
+        "field-atlas-wounded-leviathan-section-5": 154,
+        "field-atlas-orb-and-the-visible-boundary": 155,
+        "field-atlas-orb-and-the-visible-boundary-section-1": 155,
+        "field-atlas-orb-and-the-visible-boundary-section-2": 155,
+        "field-atlas-orb-and-the-visible-boundary-section-3": 156,
+        "field-atlas-orb-and-the-visible-boundary-section-4": 156,
+        "field-atlas-orb-and-the-visible-boundary-section-5": 156,
+        "field-atlas-witness-and-three-claims": 157,
+        "field-atlas-witness-and-three-claims-section-1": 157,
+        "field-atlas-witness-and-three-claims-section-2": 157,
+        "field-atlas-witness-and-three-claims-section-3": 158,
+        "field-atlas-witness-and-three-claims-section-4": 158,
+        "field-atlas-witness-and-three-claims-section-5": 158,
+        "field-atlas-broker-and-the-narrow-promise": 159,
+        "field-atlas-broker-and-the-narrow-promise-section-1": 159,
+        "field-atlas-broker-and-the-narrow-promise-section-2": 159,
+        "field-atlas-broker-and-the-narrow-promise-section-3": 160,
+        "field-atlas-broker-and-the-narrow-promise-section-4": 160,
+        "field-atlas-broker-and-the-narrow-promise-section-5": 160,
+        "field-atlas-reader-and-the-repair-trace": 161,
+        "field-atlas-reader-and-the-repair-trace-section-1": 161,
+        "field-atlas-reader-and-the-repair-trace-section-2": 161,
+        "field-atlas-reader-and-the-repair-trace-section-3": 162,
+        "field-atlas-reader-and-the-repair-trace-section-4": 162,
+        "field-atlas-reader-and-the-repair-trace-section-5": 162,
+        "field-atlas-jackals-and-the-food-trail": 163,
+        "field-atlas-jackals-and-the-food-trail-section-1": 163,
+        "field-atlas-jackals-and-the-food-trail-section-2": 163,
+        "field-atlas-jackals-and-the-food-trail-section-3": 164,
+        "field-atlas-jackals-and-the-food-trail-section-4": 164,
+        "field-atlas-jackals-and-the-food-trail-section-5": 164,
+        "field-atlas-sanctuary-and-the-waking-guard": 165,
+        "field-atlas-sanctuary-and-the-waking-guard-section-1": 165,
+        "field-atlas-sanctuary-and-the-waking-guard-section-2": 165,
+        "field-atlas-sanctuary-and-the-waking-guard-section-3": 166,
+        "field-atlas-sanctuary-and-the-waking-guard-section-4": 166,
+        "field-atlas-sanctuary-and-the-waking-guard-section-5": 166,
+        "field-atlas-imp-and-the-broken-route": 167,
+        "field-atlas-imp-and-the-broken-route-section-1": 167,
+        "field-atlas-imp-and-the-broken-route-section-2": 167,
+        "field-atlas-imp-and-the-broken-route-section-3": 168,
+        "field-atlas-imp-and-the-broken-route-section-4": 168,
+        "field-atlas-imp-and-the-broken-route-section-5": 168,
+        "field-atlas-mourner-and-the-last-five-minutes": 169,
+        "field-atlas-mourner-and-the-last-five-minutes-section-1": 169,
+        "field-atlas-mourner-and-the-last-five-minutes-section-2": 169,
+        "field-atlas-mourner-and-the-last-five-minutes-section-3": 170,
+        "field-atlas-mourner-and-the-last-five-minutes-section-4": 170,
+        "field-atlas-mourner-and-the-last-five-minutes-section-5": 170,
+        "topic-index": 171
+      },
+      "links": 596,
+      "words": 50333,
+      "extractedTextChars": 380294,
+      "printRevision": 3,
+      "trimInches": [
+        7.75,
+        10.5
+      ],
+      "artPlacements": [
+        {
+          "page": 1,
+          "key": "gm-cover",
+          "role": "cover",
+          "nativePixels": [
+            1086,
+            1448
+          ],
+          "sizePoints": [
+            522.0,
+            696.0
+          ],
+          "effectivePpi": 149.8,
+          "transparent": false
+        },
+        {
+          "page": 2,
+          "key": "tools",
+          "role": "colophon tools",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            155.0,
+            155.0
+          ],
+          "effectivePpi": 582.5,
+          "transparent": true
+        },
+        {
+          "page": 5,
+          "key": "workshop",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            464.4,
+            261.36
+          ],
+          "effectivePpi": 259.2,
+          "transparent": false
+        },
+        {
+          "page": 6,
+          "key": "gm-cover",
+          "role": "chapter subject",
+          "nativePixels": [
+            1086,
+            1448
+          ],
+          "sizePoints": [
+            180.0,
+            240.0
+          ],
+          "effectivePpi": 434.4,
+          "transparent": false
+        },
+        {
+          "page": 8,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 10,
+          "key": "signal-captain",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 11,
+          "key": "party-cutout",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            208.98,
+            139.32
+          ],
+          "effectivePpi": 529.2,
+          "transparent": true
+        },
+        {
+          "page": 13,
+          "key": "signal-captain",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            200.8,
+            200.8
+          ],
+          "effectivePpi": 449.6,
+          "transparent": false
+        },
+        {
+          "page": 14,
+          "key": "artificer-cutout",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            114.2,
+            114.2
+          ],
+          "effectivePpi": 790.6,
+          "transparent": true
+        },
+        {
+          "page": 15,
+          "key": "artificer-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 17,
+          "key": "artificer-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 19,
+          "key": "artificer-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 20,
+          "key": "custodian-cutout",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 20,
+          "key": "hollowbark-listener",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 24,
+          "key": "currentglass-ray",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 25,
+          "key": "tools",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            155.0,
+            155.0
+          ],
+          "effectivePpi": 582.5,
+          "transparent": true
+        },
+        {
+          "page": 27,
+          "key": "currentglass-ray",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 28,
+          "key": "camp",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            435.0,
+            290.0
+          ],
+          "effectivePpi": 254.2,
+          "transparent": false
+        },
+        {
+          "page": 31,
+          "key": "bridge",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            435.0,
+            290.0
+          ],
+          "effectivePpi": 254.2,
+          "transparent": false
+        },
+        {
+          "page": 34,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 36,
+          "key": "longshot",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 37,
+          "key": "custodian-cutout",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 37,
+          "key": "grazer",
+          "role": "inline subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            220.0,
+            220.0
+          ],
+          "effectivePpi": 410.4,
+          "transparent": false
+        },
+        {
+          "page": 40,
+          "key": "custodian-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 42,
+          "key": "custodian-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 43,
+          "key": "watcher",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 45,
+          "key": "velvet-oath-broker",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 46,
+          "key": "mossback-grazer",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 51,
+          "key": "custodian-cutout",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 51,
+          "key": "bell-foundry-worker",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 55,
+          "key": "bell-foundry-worker",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 56,
+          "key": "waxseal-witness",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 58,
+          "key": "bridge",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            208.98,
+            139.32
+          ],
+          "effectivePpi": 529.2,
+          "transparent": false
+        },
+        {
+          "page": 67,
+          "key": "tidegate-crab",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 67,
+          "key": "watcher",
+          "role": "inline subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            220.0,
+            220.0
+          ],
+          "effectivePpi": 410.4,
+          "transparent": true
+        },
+        {
+          "page": 69,
+          "key": "quarry-rigger",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 70,
+          "key": "watcher",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            129.2,
+            129.2
+          ],
+          "effectivePpi": 698.8,
+          "transparent": true
+        },
+        {
+          "page": 74,
+          "key": "gm-cover",
+          "role": "chapter subject",
+          "nativePixels": [
+            1086,
+            1448
+          ],
+          "sizePoints": [
+            180.0,
+            240.0
+          ],
+          "effectivePpi": 434.4,
+          "transparent": false
+        },
+        {
+          "page": 79,
+          "key": "workshop",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1672,
+            941
+          ],
+          "sizePoints": [
+            464.4,
+            261.36
+          ],
+          "effectivePpi": 259.2,
+          "transparent": false
+        },
+        {
+          "page": 79,
+          "key": "claymold",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            176.3,
+            176.3
+          ],
+          "effectivePpi": 512.1,
+          "transparent": false
+        },
+        {
+          "page": 80,
+          "key": "artificer-cutout",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            137.8,
+            137.8
+          ],
+          "effectivePpi": 655.2,
+          "transparent": true
+        },
+        {
+          "page": 84,
+          "key": "claymold",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            165.0,
+            165.0
+          ],
+          "effectivePpi": 547.2,
+          "transparent": false
+        },
+        {
+          "page": 85,
+          "key": "camp",
+          "role": "chapter narrative plate",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            435.0,
+            290.0
+          ],
+          "effectivePpi": 254.2,
+          "transparent": false
+        },
+        {
+          "page": 85,
+          "key": "surgeon-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            176.3,
+            176.3
+          ],
+          "effectivePpi": 512.1,
+          "transparent": true
+        },
+        {
+          "page": 86,
+          "key": "agreement-recorder",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            152.8,
+            152.8
+          ],
+          "effectivePpi": 590.9,
+          "transparent": false
+        },
+        {
+          "page": 90,
+          "key": "surgeon-cutout",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 91,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 91,
+          "key": "camp",
+          "role": "inline subject",
+          "nativePixels": [
+            1536,
+            1024
+          ],
+          "sizePoints": [
+            221.2,
+            147.47
+          ],
+          "effectivePpi": 500.0,
+          "transparent": false
+        },
+        {
+          "page": 95,
+          "key": "tools",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 97,
+          "key": "tools",
+          "role": "chapter closing subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": true
+        },
+        {
+          "page": 98,
+          "key": "mossback-grazer",
+          "role": "chapter subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            221.2,
+            221.2
+          ],
+          "effectivePpi": 408.2,
+          "transparent": false
+        },
+        {
+          "page": 100,
+          "key": "agreement-recorder",
+          "role": "diagram teaching subject",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            152.8,
+            152.8
+          ],
+          "effectivePpi": 590.9,
+          "transparent": false
+        },
+        {
+          "page": 119,
+          "key": "candlebone-porter",
+          "role": "Show the Candlebone Porter carrying its protected delivery; the parcel, destination and blocked route must remain visible. Its undead silhouette establishes a possible threat while the surrounding scene communicates a task that can be completed peacefully.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 120,
+          "key": "candlebone-porter",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            155.3,
+            155.3
+          ],
+          "effectivePpi": 581.4,
+          "transparent": false
+        },
+        {
+          "page": 121,
+          "key": "mossback-grazer",
+          "role": "Place the Mossback Grazer between the ford and its young, with the caravan\u2019s stranded cart visible on the facing page. The picture should explain its defensive motive and why a different route changes the encounter.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 122,
+          "key": "mossback-grazer",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 123,
+          "key": "hollowbark-listener",
+          "role": "Show the Hollowbark Listener touching rooted stone beside a shrine; distinguish the connected ground from a hanging walkway. Use the picture to support the question of where its published contact-based sense applies, without treating decorative rings as a new radius.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 124,
+          "key": "hollowbark-listener",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 125,
+          "key": "moonspoor-lynx",
+          "role": "Show the Moonspoor Lynx partly concealed among the observatory\u2019s broken lenses. Include readable disturbed dust and an empty nearby alcove so the image separates evidence of presence from certain target location.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 126,
+          "key": "moonspoor-lynx",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            155.3,
+            155.3
+          ],
+          "effectivePpi": 581.4,
+          "transparent": false
+        },
+        {
+          "page": 127,
+          "key": "rainspout-artillerist",
+          "role": "Place the Rainspout Artillerist on its drainage tower, with a wall, broken railing and exposed courtyard shown from one clear viewpoint. Overlay only labels for the actual projected paths discussed in the text; the illustration must teach why two routes have different cover.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 128,
+          "key": "rainspout-artillerist",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 129,
+          "key": "counterlift-atlas",
+          "role": "Show the Counterlift Atlas supporting a tilted freight platform while a trapped worker and reachable anchor point remain visible. The composition should let the reader trace a rescue dependency from support to tether to evacuation, rather than depict an unrelated fight.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 130,
+          "key": "counterlift-atlas",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 131,
+          "key": "skyhook-corsair",
+          "role": "Show the Skyhook Corsair approaching an airship by its carried hook, with landing rail and retreat route clearly separated. The facing sketch can label the player\u2019s 10-ft and 20-ft movements; the portrait does not substitute for either actor\u2019s actual movement record.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 132,
+          "key": "skyhook-corsair",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            155.3,
+            155.3
+          ],
+          "effectivePpi": 581.4,
+          "transparent": false
+        },
+        {
+          "page": 133,
+          "key": "wingstitch-chirurgeon",
+          "role": "Show the Wingstitch Chirurgeon close enough to catch one falling companion while a second person stands farther along the damaged span. This relationship makes eligible immediate scope visible; avoid depicting universal rescue of every airborne creature.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 134,
+          "key": "wingstitch-chirurgeon",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            140.2,
+            140.2
+          ],
+          "effectivePpi": 644.0,
+          "transparent": false
+        },
+        {
+          "page": 135,
+          "key": "sinkhole-maw",
+          "role": "Place the Sinkhole Maw below a cracked hunting floor, with three visibly different exits around its breach. The artwork should telegraph disturbance and likely approach; mark any actual trap boundary only from its saved definition, not from dramatic cracks.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 136,
+          "key": "sinkhole-maw",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 137,
+          "key": "briar-covenant-tender",
+          "role": "Show the Briar Covenant Tender attending an injured grove defender, with the threatened sapling between them and approaching visitors. The illustration explains a support relationship and a protection objective rather than treating the Tender as a generic magical healer.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 138,
+          "key": "briar-covenant-tender",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 139,
+          "key": "cloudglass-harrier",
+          "role": "Show the Cloudglass Harrier aligned with a clear gap between drifting ruin towers. The gap, shelter and moving platform should matter as much as the creature, making a beam\u2019s usable lane and an alternate crossing visible.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 140,
+          "key": "cloudglass-harrier",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 141,
+          "key": "the-walking-foundry",
+          "role": "Use the Walking Foundry at a scale that shows nearby occupied streets and a fuel route. Its body should dominate the spread while clear evacuation paths and the fuel destination remain visible, supporting a solo objective beyond reducing its Vitality.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 142,
+          "key": "the-walking-foundry",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 143,
+          "key": "airshare-nautilus",
+          "role": "Show the Airshare Nautilus beside a flooded stair and a conscious stranded person, with the breathing apparatus prominent. Use the facing situation diagram to distinguish reaching the person, sharing breath and reaching shelter; do not imply the creature restores Vitality by proximity.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 144,
+          "key": "airshare-nautilus",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 145,
+          "key": "bellwatch-hound",
+          "role": "Show the Bellwatch Hound following a worn coat through a crowded lane, with its handler visibly studying the same trail. The illustration should emphasize a physical scent source and the possibility of a transferred object, rather than supernatural detection of guilt.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 146,
+          "key": "bellwatch-hound",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 147,
+          "key": "null-choir-node",
+          "role": "Show the Null Choir Node\u2019s chamber with a visible performer maintaining a separate light source near an exit. Light, source and shelter should be visually distinguishable; the image illustrates competing continuing work, not an invented universal cancellation aura.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 148,
+          "key": "null-choir-node",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 149,
+          "key": "mnemonic-surgeon",
+          "role": "Show the Mnemonic Surgeon addressing one distressed subject across an ordinary workbench, with its tools set aside. The composition should make a bounded support exchange clear and avoid implying that the creature reads or rewrites every mind nearby.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 150,
+          "key": "mnemonic-surgeon",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 151,
+          "key": "silkgear-patchwright",
+          "role": "Show the Silkgear Patchwright repairing a caravan seam, with one identifiable tool and one repeated stitch motif. Beside it, the design can trace a single acquired ingredient into several organizations; the illustration\u2019s repeated marks must not look like multiple bought copies.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 152,
+          "key": "silkgear-patchwright",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 153,
+          "key": "saltwound-leviathan",
+          "role": "Use the Saltwound Leviathan\u2019s wounded silhouette beside small shipping craft, with a clear alternate channel. The scale conveys danger, while wound and route explain why treatment or diversion can matter. Do not add anatomical attack labels that the saved build does not contain.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 154,
+          "key": "saltwound-leviathan",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 155,
+          "key": "stillpoint-orb",
+          "role": "The Stillpoint Orb\u2019s nested rings and suspended fragments make the actual containment subject legible. Relate that portrait to a small plan showing the prepared boundary, its source and an accessible observation point; readers should see why inspecting the edge changes a decision.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 156,
+          "key": "stillpoint-orb",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 157,
+          "key": "waxseal-witness",
+          "role": "The Waxseal Witness\u2019s civic form belongs beside a hearing involving protected testimony. Its wax tools and careful posture should introduce the difference between preserving a statement and deciding whether that statement proves a wider claim.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            236.75,
+            236.75
+          ],
+          "effectivePpi": 381.4,
+          "transparent": false
+        },
+        {
+          "page": 158,
+          "key": "waxseal-witness",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 159,
+          "key": "velvet-oath-broker",
+          "role": "Use the Velvet Oath Broker\u2019s contract-bearing silhouette to frame a bounded negotiation. Place the entry being offered and the promise being requested together in the spread\u2019s composition, so the reader connects elegance and temptation to actual terms rather than assumed supernatural compulsion.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 160,
+          "key": "velvet-oath-broker",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 161,
+          "key": "stone-script-reader",
+          "role": "The Stone Script Reader\u2019s mosaic hands, worn slab and repair wheel explain evidence with physical provenance. Use the portrait beside a simple relationship of observation, maintenance record and authored recollection; the art supports material memory without implying omniscience.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 162,
+          "key": "stone-script-reader",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 163,
+          "key": "thornpath-jackal",
+          "role": "The Thornpath Jackal\u2019s wiry body and root-crossing pose should introduce a pack following a caravan through broken ground. Relate its portrait to food, roots and exposed travelers as actual subjects; do not use it as an unrelated wilderness ornament.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            237.0,
+            237.0
+          ],
+          "effectivePpi": 381.0,
+          "transparent": false
+        },
+        {
+          "page": 164,
+          "key": "thornpath-jackal",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 165,
+          "key": "rootbound-aegis",
+          "role": "The Rootbound Aegis\u2019s shield, roots and sanctuary threshold establish protection as a task performed in a particular place. Place its portrait near the shelter\u2019s entrance plan and rest record, connecting the guardian\u2019s role to what permits recovery rather than implying automatic healing.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 166,
+          "key": "rootbound-aegis",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 167,
+          "key": "ledger-eater-imp",
+          "role": "The Ledger-Eater Imp and its stolen records are the visual center of a practical preparation workshop. Use the contract, hiding place and repair need as related subjects around the portrait, demonstrating that a creature\u2019s nuisance can connect people and routes without copying a predetermined adventure sequence.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            229.2,
+            229.2
+          ],
+          "effectivePpi": 393.9,
+          "transparent": false
+        },
+        {
+          "page": 168,
+          "key": "ledger-eater-imp",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        },
+        {
+          "page": 169,
+          "key": "ashwake-mourner",
+          "role": "The Ashwake Mourner\u2019s attentive, protective figure should anchor an aftermath rather than a generic undead battle. Pair it with survivors, a recovered token or a quiet refuge only as the worked situation requires; the image\u2019s purpose is to make care and a changed relationship visible.",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            246.0,
+            246.0
+          ],
+          "effectivePpi": 367.0,
+          "transparent": false
+        },
+        {
+          "page": 170,
+          "key": "ashwake-mourner",
+          "role": "same-subject closing detail",
+          "nativePixels": [
+            1254,
+            1254
+          ],
+          "sizePoints": [
+            170.0,
+            170.0
+          ],
+          "effectivePpi": 531.1,
+          "transparent": false
+        }
+      ],
+      "fieldAteliers": 26,
+      "slug": "game-masters-guide",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/game-masters-guide-dark.pdf"
+    },
+    {
+      "filename": "srd-dark.pdf",
+      "theme": "dark",
+      "pages": 126,
+      "bytes": 3766723,
+      "sha256": "62370bc592822045a55664c8cf9faeea76dd3d6c9dfc2c5ee03a62888decf543",
+      "anchors": {
+        "a-note-from-the-creator-ai-and-this-alpha": 7,
+        "core-procedure": 9,
+        "participants-and-intent": 9,
+        "rule-of-cool": 9,
+        "rules-and-examples": 10,
+        "character-foundation-and-construction": 11,
+        "attributes-and-practices": 11,
+        "build-units-and-components": 11,
+        "authored-prices-and-stacking": 12,
+        "construction-reference": 13,
+        "component-records": 13,
+        "find-the-base-definitions": 13,
+        "construct-an-effect-or-capability": 13,
+        "construct-a-heritage-or-character": 14,
+        "construct-creatures-and-encounters": 15,
+        "resolution": 17,
+        "progression-and-mirrored-acquisitions": 17,
+        "checks-and-formulas": 19,
+        "advantage-and-disadvantage": 20,
+        "scope-and-targeting": 21,
+        "access-and-use": 21,
+        "sensory-location": 21,
+        "range-permissions": 22,
+        "combat-and-movement": 23,
+        "shared-rhythm": 23,
+        "movement-allowance": 24,
+        "surprise": 25,
+        "costs-and-persistence": 26,
+        "contextual-consequences": 26,
+        "optional-custom-resources": 27,
+        "upkeep": 27,
+        "recovery-and-equipment": 29,
+        "agreed-rests": 29,
+        "stabilization-and-healing": 30,
+        "damage-and-lethal-thresholds": 30,
+        "equipped-slots": 31,
+        "load-and-delivery-paths": 31,
+        "reference-conventions-and-rule-boundaries": 33,
+        "three-records-to-keep-distinct": 34,
+        "complete-does-not-mean-automated": 35,
+        "what-compatibility-requires": 35,
+        "readable-construction-record-formats": 36,
+        "primitive-definition-format": 37,
+        "effect-definition-format": 38,
+        "capability-definition-format": 39,
+        "heritage-definition-format": 40,
+        "item-definition-format": 41,
+        "actor-and-encounter-record-formats": 42,
+        "acquisitions-occurrences-and-dependency-accounting": 43,
+        "count-ownership-before-counting-appearances": 43,
+        "a-complete-reusable-ledger": 43,
+        "acquisition-and-active-contribution-are-separate": 45,
+        "ingredient-availability-and-adopted-versions": 45,
+        "quantity-belongs-to-a-real-occurrence": 46,
+        "numerical-operations-grants-and-scope": 47,
+        "operation-meanings": 47,
+        "grants-are-not-always-additions": 48,
+        "recipient-and-metric-matrix": 50,
+        "provenance-of-a-contribution": 51,
+        "conditions-stacking-and-rule-interactions": 52,
+        "define-conditions-that-can-be-answered": 52,
+        "conditions-do-not-import-recipients-or-triggers": 53,
+        "resolve-applicability-before-stacking": 53,
+        "probability-bias-calculation": 54,
+        "floors-ceilings-and-fixed-results": 55,
+        "character-construction-in-full": 56,
+        "foundation-procedure-for-a-new-character": 56,
+        "derived-character-calculations": 58,
+        "validation-example-for-a-complete-foundation": 59,
+        "changing-a-character-without-erasing-state": 60,
+        "creature-construction-and-allocation-reference": 61,
+        "budget-derived-foundation-table": 61,
+        "complete-creature-construction-procedure": 62,
+        "reproducible-example-the-gate-brace": 63,
+        "template-cost-and-encounter-cost": 65,
+        "independence-when-creatures-share-a-definition": 65,
+        "bestiary-identities-roles-and-operation": 65,
+        "item-accounting-load-and-equipped-use": 67,
+        "four-independent-measures": 67,
+        "quantity-calculations-for-ordinary-gear": 67,
+        "checked-mixed-equipment-ledger": 68,
+        "equipment-modifier-example": 69,
+        "execution-envelopes-and-contextual-appraisal": 70,
+        "record-the-actual-attempted-expression": 70,
+        "access-before-scale": 71,
+        "location-reach-and-path-separately": 72,
+        "complexity-strain-and-output-separately": 72,
+        "resolution-procedure-and-numerical-edge-cases": 74,
+        "select-the-actual-uncertainty": 74,
+        "calculation-sequence-for-a-check": 75,
+        "attack-and-save-outcomes": 75,
+        "derive-damage-from-the-current-attacker": 76,
+        "resolve-a-sequence": 77,
+        "damage-instances-and-rounding": 78,
+        "round-movement-arithmetic": 80,
+        "persistent-workings-and-consequence-state": 81,
+        "duration-and-upkeep-record": 81,
+        "interference-and-payment": 82,
+        "consequence-definition-and-state-format": 82,
+        "recovery-accounting-and-rescue-transitions": 84,
+        "rescue-states": 84,
+        "finite-short-rest-formula": 85,
+        "partial-long-rest-treatment": 85,
+        "encounter-preparation-appraisal-and-independent-runs": 87,
+        "preparation-procedure": 87,
+        "appraisal-equations": 88,
+        "checked-mixed-roster-appraisal": 89,
+        "count-the-convoy-once": 90,
+        "missing-information-and-incomplete-comparisons": 91,
+        "starting-and-replaying": 91,
+        "a-minimal-live-encounter-ledger": 92,
+        "mirror-accounting-and-creation-boundaries": 94,
+        "eligible-reversal": 94,
+        "distinct-budget-figures": 95,
+        "three-checked-credit-cases": 95,
+        "reference-validation-before-publication-or-play": 97,
+        "definition-checklist": 97,
+        "ledger-and-state-checklist": 97,
+        "reproducibility-checklist": 98,
+        "digital-and-tabletop-limits": 98,
+        "the-primitive-reference": 99,
+        "three-access-families": 100,
+        "reach-and-output": 101,
+        "resolution-and-expression-families": 102,
+        "character-foundation-families": 103,
+        "system-and-reality-families": 105,
+        "action-economy-permissions": 107,
+        "additional-families": 108,
+        "write-a-primitive-people-can-read": 108,
+        "worked-records-and-table-references": 110,
+        "mira-a-complete-starting-character": 110,
+        "a-complete-ordinary-item": 112,
+        "read-a-creature-canal-watcher": 113,
+        "progress-beyond-level-21": 115,
+        "mirror-credit-without-erasing-the-drawback": 116,
+        "at-the-table-a-quick-reference": 116,
+        "glossary": 118,
+        "credits-rights-and-edition": 121,
+        "topic-index": 123
+      },
+      "links": 561,
+      "words": 23311,
+      "extractedTextChars": 199051,
+      "slug": "srd",
+      "r2Key": "documents/swordweave/v0.1-alpha/playtest-2026-12-16/srd-dark.pdf"
+    }
+  ]
+}

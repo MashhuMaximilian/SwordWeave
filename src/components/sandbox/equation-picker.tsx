@@ -382,7 +382,7 @@ export function EquationPicker({
                 key={d}
                 type="button"
                 onClick={() => addOperand(pendingOp, { kind: "dice", expression: `1${d}` })}
-                title={`Add a 1${d} dice expression. The count X scales at runtime. Use as a multiplier: 5 × D6 = 5d6.`}
+                title={`Add a 1${d} dice expression. A formula uses its own count. An ordinary damaging hit uses current PB dice.`}
                 className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-xs text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
               >
                 + D{d.replace(/^d/, "")}
@@ -390,7 +390,7 @@ export function EquationPicker({
             ))}
           </div>
           <p className="mt-1 px-1 text-[9px] text-muted-foreground">
-            Die type only — count (1, 2, 3...) is decided at runtime. Try <code className="font-mono">5 × D6</code>.
+            For an ordinary damaging attack use PB dice per hit. Write a separate modifier or fixed roll only when the rule calls for it.
           </p>
         </CollapsibleSection>
 
@@ -791,7 +791,6 @@ function chipClass(value: OperandValue): string {
 function chipLabel(value: OperandValue): string {
   switch (value.kind) {
     case "number": return String(value.value);
-    case "dice": return value.expression;
     case "attribute": return value.attribute;
     case "practice": return value.practice;
     case "derived":

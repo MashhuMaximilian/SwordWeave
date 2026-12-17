@@ -1,353 +1,395 @@
 {
   "players-handbook": {
-    "sourcePdfSha256": "974a278a88f34ceb18670ec1688fa709ab5b7cdcee22d4c1cd0bb82276b700d9",
+    "sourcePdfSha256": "1296780fe81da1034e91287d88db07ed295bdefae4ab284b171b4a1cfa17e698",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/players-handbook-1.webp",
-        "width": 739,
+        "src": "/publications/previews/2026-12-16/players-handbook-1.webp",
+        "width": 738,
         "height": 1000,
         "page": 1,
-        "bytes": 115108
+        "bytes": 141846
       },
       {
-        "src": "/publications/previews/2026-10-23/players-handbook-18.webp",
-        "width": 739,
+        "src": "/publications/previews/2026-12-16/players-handbook-18.webp",
+        "width": 738,
         "height": 1000,
         "page": 18,
-        "bytes": 95356
+        "bytes": 124862
       },
       {
-        "src": "/publications/previews/2026-10-23/players-handbook-69.webp",
-        "width": 739,
+        "src": "/publications/previews/2026-12-16/players-handbook-270.webp",
+        "width": 738,
         "height": 1000,
-        "page": 69,
-        "bytes": 83882
+        "page": 270,
+        "bytes": 72840
       }
     ]
   },
   "game-masters-guide": {
-    "sourcePdfSha256": "2e039d0193d87235cebdc693acc3dbc8adf685fb44bd34977a54f8581b1651c7",
+    "sourcePdfSha256": "6c6cbe063220305aeaf6c47841fc77ba31deb6145e8c98cfcbb9792a29695fc7",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/game-masters-guide-1.webp",
-        "width": 745,
+        "src": "/publications/previews/2026-12-16/game-masters-guide-1.webp",
+        "width": 738,
         "height": 1000,
         "page": 1,
-        "bytes": 86358
+        "bytes": 109260
       },
       {
-        "src": "/publications/previews/2026-10-23/game-masters-guide-21.webp",
-        "width": 745,
+        "src": "/publications/previews/2026-12-16/game-masters-guide-21.webp",
+        "width": 738,
         "height": 1000,
         "page": 21,
-        "bytes": 197606
+        "bytes": 251354
       },
       {
-        "src": "/publications/previews/2026-10-23/game-masters-guide-65.webp",
-        "width": 745,
+        "src": "/publications/previews/2026-12-16/game-masters-guide-277.webp",
+        "width": 738,
         "height": 1000,
-        "page": 65,
-        "bytes": 106844
+        "page": 277,
+        "bytes": 69584
       }
     ]
   },
   "srd": {
-    "sourcePdfSha256": "f356c7bd603812781954a6fabe5cedff792f3f6ca97c446c81cc54425bca39a1",
+    "sourcePdfSha256": "7a704ff66ad21d007842af963d0d4b529b71ddf7547cbb5660f7f07a67d1c70d",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/srd-1.webp",
-        "width": 745,
+        "src": "/publications/previews/2026-12-16/srd-1.webp",
+        "width": 738,
         "height": 1000,
         "page": 1,
-        "bytes": 40448
+        "bytes": 55986
       },
       {
-        "src": "/publications/previews/2026-10-23/srd-12.webp",
-        "width": 745,
+        "src": "/publications/previews/2026-12-16/srd-12.webp",
+        "width": 738,
         "height": 1000,
         "page": 12,
-        "bytes": 63212
+        "bytes": 86736
       },
       {
-        "src": "/publications/previews/2026-10-23/srd-26.webp",
-        "width": 745,
+        "src": "/publications/previews/2026-12-16/srd-82.webp",
+        "width": 738,
         "height": 1000,
-        "page": 26,
-        "bytes": 60742
+        "page": 82,
+        "bytes": 70344
       }
     ]
   },
   "play": {
-    "sourcePdfSha256": "bd0dd178452f978cb6c8a991bf469a934ebae5c89b5a3878892a9f7f1031327c",
+    "sourcePdfSha256": "6b286908673bb5ddad2d96097919e63920bac1e87f20a3a032db5fdaf3d24891",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/play-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/play-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 100276
+        "bytes": 134870
       },
       {
-        "src": "/publications/previews/2026-10-23/play-2.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/play-2.webp",
+        "width": 707,
         "height": 1000,
         "page": 2,
-        "bytes": 109962
+        "bytes": 142538
       }
     ]
   },
   "run": {
-    "sourcePdfSha256": "7564a6d067c3d53bffe239ec68611e3ad7a262fbbf323060bd4dd3cef65b84e3",
+    "sourcePdfSha256": "df654f9c5f53d5acea422cf43ac6a361ad2a27c07bcee24a100c9afe45712932",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/run-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/run-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 122556
+        "bytes": 158396
       },
       {
-        "src": "/publications/previews/2026-10-23/run-2.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/run-2.webp",
+        "width": 707,
         "height": 1000,
         "page": 2,
-        "bytes": 85320
+        "bytes": 124276
       }
     ]
   },
   "create": {
-    "sourcePdfSha256": "c2f8ed259eda5e6ab854a562f139ae58f662a1ed5585559d2d586b187b337825",
+    "sourcePdfSha256": "c32af31657ee64fe682d06e75e8740bb83d428366d081af220498b2de44ddeca",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/create-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/create-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 97526
+        "bytes": 127618
       },
       {
-        "src": "/publications/previews/2026-10-23/create-2.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/create-2.webp",
+        "width": 707,
         "height": 1000,
         "page": 2,
-        "bytes": 100560
+        "bytes": 131720
       }
     ]
   },
   "create-and-publish": {
-    "sourcePdfSha256": "b7336d026057b2611d3efe7a05a5aa720368ab57348119c3bad7d06b284f84bb",
+    "sourcePdfSha256": "448271ea4b0a589667b35855a40fc1e69a0afbfde994efd30838f1a2d41fd978",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/create-and-publish-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/create-and-publish-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 109138
+        "bytes": 143460
       },
       {
-        "src": "/publications/previews/2026-10-23/create-and-publish-2.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/create-and-publish-2.webp",
+        "width": 707,
         "height": 1000,
         "page": 2,
-        "bytes": 117906
+        "bytes": 156992
       }
     ]
   },
   "first-session-run-sheet": {
-    "sourcePdfSha256": "7e5ee5497d7a21bdf8f5eaa12158bed053145f50845083952cbc7158e4281379",
+    "sourcePdfSha256": "85c33e055bbb534c2b9495949fa3a2290cd2656bf448d8b295f091c993fbf357",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/first-session-run-sheet-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/first-session-run-sheet-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 38218
+        "bytes": 54024
       },
       {
-        "src": "/publications/previews/2026-10-23/first-session-run-sheet-2.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/first-session-run-sheet-2.webp",
+        "width": 707,
         "height": 1000,
         "page": 2,
-        "bytes": 41730
+        "bytes": 58644
       }
     ]
   },
   "build-with-neris": {
-    "sourcePdfSha256": "a09bc03a8c11c625ff227a608fa8127262183ce8ac33f81244974eca357f719a",
+    "sourcePdfSha256": "223a977c8b5094afe2e34c8c576c0d24ad0fcbd7f40cf0e79f158004ac8a0694",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/build-with-neris-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/build-with-neris-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 68256
+        "bytes": 81592
       },
       {
-        "src": "/publications/previews/2026-10-23/build-with-neris-2.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/build-with-neris-2.webp",
+        "width": 707,
         "height": 1000,
         "page": 2,
-        "bytes": 48906
+        "bytes": 71138
       }
     ]
   },
   "aegis-blank-supporting-portrait": {
-    "sourcePdfSha256": "4c24da55410ca9205df9350428c88841e8268828b9137b60b6c36e7b6656a0a2",
+    "sourcePdfSha256": "fae337243c3c17e17262753b4c91e1de1e23402b82e9b09b701c3e72cc0a2bb3",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-27/aegis-blank-supporting-portrait-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/aegis-blank-supporting-portrait-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 39156
+        "bytes": 45706
       },
       {
-        "src": "/publications/previews/2026-10-27/aegis-blank-supporting-portrait-2.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/aegis-blank-supporting-portrait-2.webp",
+        "width": 707,
         "height": 1000,
         "page": 2,
-        "bytes": 36966
+        "bytes": 43912
+      },
+      {
+        "src": "/publications/previews/2026-12-16/aegis-blank-supporting-portrait-6.webp",
+        "width": 707,
+        "height": 1000,
+        "page": 6,
+        "bytes": 45250
+      },
+      {
+        "src": "/publications/previews/2026-12-16/aegis-blank-supporting-portrait-8.webp",
+        "width": 707,
+        "height": 1000,
+        "page": 8,
+        "bytes": 50734
       }
     ]
   },
   "aegis-blank-landscape-dense": {
-    "sourcePdfSha256": "cce922983c8ce40108b5fd1571923f75efe02c2ed781da2f3b9e62760b7fb8ac",
+    "sourcePdfSha256": "20719d89b83969001f683c9d1dbd5d0692c1c030a0201031042a081aa2341dae",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-27/aegis-blank-landscape-dense-1.webp",
+        "src": "/publications/previews/2026-12-16/aegis-blank-landscape-dense-1.webp",
         "width": 1000,
-        "height": 708,
+        "height": 707,
         "page": 1,
-        "bytes": 71608
+        "bytes": 92982
       }
     ]
   },
   "aegis-example-tarn": {
-    "sourcePdfSha256": "4e23b7789ce19937e7be91bb1668d7786a6e24ed078abdd2954825eb228c80ad",
+    "sourcePdfSha256": "9476eef19d617449e34afc2f55fc2efd0460ab478af54c16f55bcf7274d42c04",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-27/aegis-example-tarn-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/aegis-example-tarn-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 79276
+        "bytes": 95604
       },
       {
-        "src": "/publications/previews/2026-10-27/aegis-example-tarn-2.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/aegis-example-tarn-2.webp",
+        "width": 707,
         "height": 1000,
         "page": 2,
-        "bytes": 59700
+        "bytes": 95546
+      },
+      {
+        "src": "/publications/previews/2026-12-16/aegis-example-tarn-3.webp",
+        "width": 707,
+        "height": 1000,
+        "page": 3,
+        "bytes": 160694
       }
     ]
   },
   "aegis-example-orren": {
-    "sourcePdfSha256": "3c02e208ee1ae976833223903b4ed841d1d1495af80952d3cde8329562e091d9",
+    "sourcePdfSha256": "1e181eae70ce9e7d307e2ab1ec5c4b0c5f0efc66003edcf8c0163c5e1926aa79",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-27/aegis-example-orren-1.webp",
+        "src": "/publications/previews/2026-12-16/aegis-example-orren-1.webp",
         "width": 1000,
-        "height": 708,
+        "height": 707,
         "page": 1,
-        "bytes": 135672
+        "bytes": 154534
       },
       {
-        "src": "/publications/previews/2026-10-27/aegis-example-orren-2.webp",
+        "src": "/publications/previews/2026-12-16/aegis-example-orren-2.webp",
         "width": 1000,
-        "height": 708,
+        "height": 707,
         "page": 2,
-        "bytes": 85916
+        "bytes": 108202
+      },
+      {
+        "src": "/publications/previews/2026-12-16/aegis-example-orren-6.webp",
+        "width": 1000,
+        "height": 707,
+        "page": 6,
+        "bytes": 211090
       }
     ]
   },
   "aegis-blank-supporting-landscape": {
-    "sourcePdfSha256": "dd56cb44cb47959d3c84444ab9c025fa3e5e4e9342e30d7c9ef74607a8da035f",
+    "sourcePdfSha256": "b4489e7168a4a240ca46f9744068ca112efd855a55e00792f0798e3453fe4a7e",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-27/aegis-blank-supporting-landscape-1.webp",
+        "src": "/publications/previews/2026-12-16/aegis-blank-supporting-landscape-1.webp",
         "width": 1000,
-        "height": 708,
+        "height": 707,
         "page": 1,
-        "bytes": 46904
+        "bytes": 61286
       },
       {
-        "src": "/publications/previews/2026-10-27/aegis-blank-supporting-landscape-2.webp",
+        "src": "/publications/previews/2026-12-16/aegis-blank-supporting-landscape-2.webp",
         "width": 1000,
-        "height": 708,
+        "height": 707,
         "page": 2,
-        "bytes": 52762
+        "bytes": 60160
+      },
+      {
+        "src": "/publications/previews/2026-12-16/aegis-blank-supporting-landscape-7.webp",
+        "width": 1000,
+        "height": 707,
+        "page": 7,
+        "bytes": 58800
+      },
+      {
+        "src": "/publications/previews/2026-12-16/aegis-blank-supporting-landscape-11.webp",
+        "width": 1000,
+        "height": 707,
+        "page": 11,
+        "bytes": 61948
       }
     ]
   },
   "aegis-blank-portrait-normal": {
-    "sourcePdfSha256": "ed895758ef542422a2de16e39e174c23d7642cfdd6462cdbf51eec4f53ba8458",
+    "sourcePdfSha256": "95d081dc6481acd0e0b4f0fafdca50db7cc1660fc49feaaec17b5404faa4f962",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-27/aegis-blank-portrait-normal-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/aegis-blank-portrait-normal-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 63164
+        "bytes": 75738
       }
     ]
   },
   "aegis-blank-portrait-dense": {
-    "sourcePdfSha256": "040020287b9fd8609450adc927f27ab7ebd36055dad1ed6ed29fe93a00e260de",
+    "sourcePdfSha256": "dfa4584a072a8a7fea63f1ed50ab7901daef7a247ad6c1eb0049c6b9d6973abf",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-27/aegis-blank-portrait-dense-1.webp",
-        "width": 708,
+        "src": "/publications/previews/2026-12-16/aegis-blank-portrait-dense-1.webp",
+        "width": 707,
         "height": 1000,
         "page": 1,
-        "bytes": 61502
+        "bytes": 81954
       }
     ]
   },
   "aegis-blank-landscape-normal": {
-    "sourcePdfSha256": "4fc770118b9a1719d89bfc470875dc27019f1695d52dfc19b42a620ef8e936d6",
+    "sourcePdfSha256": "3ad3d202e649d33d55b7106afab9662e5cc9a37d721fc3db34eae353df59e60c",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-27/aegis-blank-landscape-normal-1.webp",
+        "src": "/publications/previews/2026-12-16/aegis-blank-landscape-normal-1.webp",
         "width": 1000,
-        "height": 708,
+        "height": 707,
         "page": 1,
-        "bytes": 71508
+        "bytes": 91098
       }
     ]
   },
   "players-handbook-dark": {
-    "sourcePdfSha256": "806bdd66aea9f313853942691d89ffda2e4a81f3f55676f1f954c9544a461d75",
+    "sourcePdfSha256": "78aa3a02c335b8937a19be4e5b31b89315b1fdbad0f5fcf4d8887f2ecc1cb52a",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/players-handbook-dark-1.webp",
-        "width": 739,
+        "src": "/publications/previews/2026-12-16/players-handbook-dark-1.webp",
+        "width": 738,
         "height": 1000,
         "page": 1,
-        "bytes": 261832
+        "bytes": 316362
       }
     ]
   },
   "game-masters-guide-dark": {
-    "sourcePdfSha256": "8f2b37de1dc321220b61859a1b1ec1520137221eae7d74dbf1bc663f7c50dadc",
+    "sourcePdfSha256": "ef0c7eb5c3f81d483bdb265ff86a04d2f78028af61ee2c12eb8d7538e675578f",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/game-masters-guide-dark-1.webp",
-        "width": 739,
+        "src": "/publications/previews/2026-12-16/game-masters-guide-dark-1.webp",
+        "width": 738,
         "height": 1000,
         "page": 1,
-        "bytes": 200952
+        "bytes": 250118
       }
     ]
   },
   "srd-dark": {
-    "sourcePdfSha256": "e37df17a7f32e6bd6076913c7b5ca4073dd2c574b02d48e501c3c0052ddcea0f",
+    "sourcePdfSha256": "62370bc592822045a55664c8cf9faeea76dd3d6c9dfc2c5ee03a62888decf543",
     "previews": [
       {
-        "src": "/publications/previews/2026-10-23/srd-dark-1.webp",
-        "width": 723,
+        "src": "/publications/previews/2026-12-16/srd-dark-1.webp",
+        "width": 722,
         "height": 1000,
         "page": 1,
-        "bytes": 41566
+        "bytes": 54130
       }
     ]
   }

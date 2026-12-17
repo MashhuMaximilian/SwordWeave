@@ -5,7 +5,7 @@ import { lexiconFamilies, primitives, primitiveVersions } from "@/db/schema";
 import { creationBudget } from "@/lib/character/creation-budget";
 import { creationDrawback } from "@/lib/character/creation-drawback";
 import { loadCreationCapabilities, maxCreationCapabilityMembers, prepareCreationCapabilityFork, preparePrivateCreationCapability, type CreationCapability, type PreparedCreationCapability } from "@/lib/character/creation-capability";
-import { adoptCreationPurchases, FREE_CREATION_FOUNDATIONS, missingCreationAccess, STARTER_CHARACTER_ATTRIBUTES } from "@/lib/character/creation-primitives";
+import { adoptCreationPurchases, creationDie, FREE_CREATION_FOUNDATIONS, missingCreationAccess, selectedCreationFoundations, STARTER_CHARACTER_ATTRIBUTES } from "@/lib/character/creation-primitives";
 import { parseBackstory } from "@/lib/character/character-backstory";
 import { directPrimitivePinCondition } from "@/lib/character/direct-primitive-pin";
 import { expandBundles, summarizeExpansionCost, type CharacterPrimitiveSource } from "@/lib/engine/bundle-expander";
@@ -209,7 +209,7 @@ export async function planCreation(input: DraftV1, actor: { id: string; clerkId:
     authored.push({ pieceKey, kind: "primitive", recipe });
     authoredNames.add(recipe.snapshot.name);
     const { snapshot, snapshotDigest, sourceOrigin } = recipe;
-    options.set(pieceKey, { id: -authored.length, versionId: null, snapshotDigest, sourceOrigin, freeFoundation: false,
+    options.set(pieceKey, { id: -authored.length, versionId: null, snapshot: { ...snapshot }, snapshotDigest, sourceOrigin, freeFoundation: false,
       userId: actor.clerkId, name: snapshot.name, category: recipe.category, buCost: snapshot.buCost,
       isMirrorable: false, mirrorBuCredit: 0, hardModifiers: snapshot.hardModifiers, authored: recipe });
   }
@@ -418,16 +418,15 @@ export async function planCreation(input: DraftV1, actor: { id: string; clerkId:
     range: "missing",
     dieType: "missing",
   };
-  // Die-size access is INTENSITY_DICE. OUTPUT and dice-count modifiers cannot fill it.
-  const positiveCategories = new Set(initialExpansion.primitives.filter(slot => !slot.isMirrored)
-    .map(slot => allDefinitions.get(slot.primitiveId)?.category));
+  const positiveCategories = selectedCreationFoundations(initialExpansion, [...allDefinitions.values()]);
   for (const foundation of FREE_CREATION_FOUNDATIONS) {
     if (positiveCategories.has(foundation.category)) {
       startingAccess[foundation.access] = "selected";
       continue;
     }
     const candidates = definitions.filter(definition => definition.freeFoundation &&
-      definition.name === foundation.name && definition.category === foundation.category);
+      definition.name === foundation.name && definition.category === foundation.category &&
+      (foundation.access !== "dieType" || creationDie(definition) === "d4"));
     const chosen = candidates.find(definition => definition.id === foundation.id) ??
       candidates.find(definition => definition.sourceOrigin === "SRD" || definition.userId === null);
     if (!chosen || definitions.filter(definition => definition.id === chosen.id).length !== 1) {

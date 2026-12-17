@@ -1,5 +1,6 @@
 "use client";
 import { EntityTypeIcon } from "@/components/icons/entity-type-icon";
+import { PrimitiveCategoryNote } from "@/components/library/primitive-category-note";
 
 import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { useInfiniteLibrary } from "@/lib/hooks/use-infinite-library";
@@ -83,6 +84,7 @@ export function BuildLibrary({ kinds, destination, heritageCategory, onAdd, onAd
       </div>}
     </section>}
     <section className="v12-source-entries" aria-label="Library entries">
+      {effectiveType === "PRIMITIVE" && <PrimitiveCategoryNote family={effectiveCategory} />}
       {(!phone || filtersOpen) && <div className="v12-tier-tabs" aria-label="Source tiers">{TIERS.map((value) => <button type="button" key={value} aria-pressed={tier === value} onClick={() => setTier(value)}>{value ? `Tier ${ROMAN_TIERS[Number(value)]}` : "All tiers"}</button>)}</div>}
       {(!phone || filtersOpen) && <div className="v12-origin-tabs" aria-label="Source origin">{["all", "system", "community"].map((value) => <button type="button" key={value} aria-pressed={origin === value} onClick={() => setOrigin(value)}>{value === "all" ? "All origins" : value === "system" ? "System" : "Community"}</button>)}</div>}
       <div className="v12-source-results-head"><p className="v12-kicker">Exact entries</p><span>{pending && !rows.length ? "…" : result.total}</span></div>

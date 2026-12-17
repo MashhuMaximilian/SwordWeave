@@ -122,6 +122,8 @@ export function EncounterCard({
   view?: LibraryView;
   onPreview: () => void;
 }) {
+  const enemyExternal = row.opposition ? row.opposition.externalBu : row.enemyItemBu;
+  const partyExternal = row.party ? row.party.externalBu : row.partyItemBu;
   const VisibilityIcon =
     row.visibility === "PUBLIC"
       ? Globe
@@ -144,8 +146,9 @@ export function EncounterCard({
         <CatalogueQuickLook name={row.name}>
           <p>
             {encounterVisibilityLabel(row.visibility)} · {row.creatureCount}{" "}
-            creatures · {row.enemyBu} creature BU
-            {row.enemyItemBu === null ? "" : ` + ${row.enemyItemBu} Item BU`}
+            {row.creatureCount === 1 ? "copy" : "copies"} · {row.enemyBu} base BU
+            {enemyExternal === null ? "" : ` + ${enemyExternal} External BU`}
+            {row.opposition?.actors != null && ` · ${row.opposition.actors} independent ${row.opposition.actors === 1 ? "actor" : "actors"}`}
           </p>
           {row.note && <Markdown copyRole="narrative">{row.note}</Markdown>}
           <ul className="sw-encounter-quick-roster">
@@ -167,8 +170,8 @@ export function EncounterCard({
           )}
           <p>
             Party: {row.partyBu === null ? "BU not set" : `${row.partyBu} BU`}
-            {row.partyItemBu === null ? "" : ` + ${row.partyItemBu} Item BU`}
-            {row.partySize ? ` · ${row.partySize} characters` : ""}.
+            {partyExternal === null ? "" : ` + ${partyExternal} External BU`}
+            {row.party?.actors != null ? ` · ${row.party.actors} independent ${row.party.actors === 1 ? "actor" : "actors"}` : ""}.
           </p>
         </CatalogueQuickLook>
         <span className="sw-encounter-entry-glyph">
@@ -187,7 +190,7 @@ export function EncounterCard({
             </span>
             <span>
               <Users size={12} />
-              {row.creatureCount} creatures
+              {row.creatureCount} {row.creatureCount === 1 ? "copy" : "copies"}
             </span>
             <span>
               {row.isOwner
@@ -212,9 +215,9 @@ export function EncounterCard({
             <small> BU</small>
           </strong>
           <span>
-            {row.enemyItemBu === null
-              ? "Item BU in preview"
-              : `+ ${row.enemyItemBu} Item BU`}
+            {enemyExternal === null || row.unavailable
+              ? "See budget preview"
+              : `+ ${enemyExternal} External BU`}
           </span>
           <Eye size={15} />
         </span>
@@ -222,7 +225,7 @@ export function EncounterCard({
       <div className="sw-encounter-entry-bottom">
         <span className="sw-encounter-entry-party">
           <Shield size={13} />
-          Party {row.partyBu ?? "—"} BU · items {row.partyItemBu ?? "—"}
+          Party {row.partyBu ?? "—"} + {partyExternal ?? "—"} External BU
         </span>
         <EncounterActions row={row} />
       </div>

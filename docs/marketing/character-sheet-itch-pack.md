@@ -1,6 +1,10 @@
 # Proposed character-sheet addition for itch.io / 23 October 2026
 
-## Latest refresh / 27 October 2026
+## Playtest revision / 16 December rules and 17 December 2026 folio
+
+The [December candidate](itch-playtest-2026-12-16.md) has eight PDFs and 46 pages in each of two editions. Tarn spans seven pages and Orren spans nine. Each set of supporting sheets spans 13 pages. The [release checklist](../publications/playtest-release.md) covers separate website and itch.io copies. The permissions below apply to earlier releases only.
+
+## Earlier refresh / 27 October 2026
 
 The creator approved updating Books, the creator kit and itch.io to the current
 renderer. See [the 27 October refresh](aegis-static-refresh-2026-10-27.md) for the

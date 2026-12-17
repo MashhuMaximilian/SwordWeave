@@ -12,6 +12,8 @@ import { parseOccurrence } from "@/lib/character/consequences/validation";
 import { PlayConflict, playMutationSchema } from "@/lib/play-state/model";
 import { appendCharacterLog } from "@/lib/character/character-log";
 import { validatePlayReferences } from "@/lib/play-state/references";
+import { characterResourceTargets } from "@/lib/play-state/resource-links";
+import { isResourceField } from "@/lib/play-state/resources";
 import { readWorkspace } from "@/lib/character/workspace/read";
 import { readPlayState, reconcilePlayState, mutatePlayState } from "@/lib/play-state/service";
 import { canonicalCharacterPlayValues, logCharacterPlayVitality, writeCharacterPlayVitality } from "@/lib/play-state/character";
@@ -39,7 +41,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return await withDatabaseTransaction(async () => {
       const state = await canonical(id, userId);
       const { max, graph } = await loadCharacterMaxVitality(id);
-      return privateJson({ state, buildRefs: buildRefs(graph), max, runtime: vitalityRuntimeUpdate(await readDraftSheet(id, graph)) });
+      return privateJson({ state, buildRefs: buildRefs(graph), resourceTargets: characterResourceTargets(graph), max, runtime: vitalityRuntimeUpdate(await readDraftSheet(id, graph)) });
     });
   } catch (error) { return failure(error); }
 }
@@ -48,9 +50,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { userId } = await auth(); if (!userId) return privateJson({error:"Unauthorized."},{status:401}); const { id } = await params;
     const mutation = playMutationSchema.parse(await readBoundedJson(request, 131072));
     if (mutation.changes.some(c => c.field === "baselineVitality")) throw new Error("Character baseline vitality is authored in the build.");
+    const resourceOnly = mutation.changes.every(change => isResourceField(change.field));
     await resolveCharacterAccess(userId, id, { require: "EDITOR" });
     const result = await withDatabaseTransaction(async () => {
       const previous = await canonical(id, userId);
+      // Resource links are local annotations, never dereferenced or used as permissions.
+      // No graph reload, Vitality clamp, rest or capability log on a manual adjustment.
+      if (resourceOnly) return mutatePlayState("CHARACTER", id, mutation);
       const graph = await readWorkspace(id);
       validatePlayReferences(graph, mutation);
       return mutatePlayState("CHARACTER", id, mutation, async (next, applied) => {
@@ -100,6 +106,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         }
       });
     });
+    if (resourceOnly) return privateJson({ state: result });
     bustResolverCache(id);
     const { max, graph } = await loadCharacterMaxVitality(id);
     return privateJson({ state: result, max, runtime: vitalityRuntimeUpdate(await readDraftSheet(id, graph)) });

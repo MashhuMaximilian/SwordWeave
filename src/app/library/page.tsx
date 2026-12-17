@@ -71,7 +71,7 @@ export default async function LibraryHubPage() {
     { name: "Upbringings", type: "UPBRINGING_TEMPLATE", icon: ScrollText, count: templateCount.get("UPBRINGING") ?? 0, description: "Their background, work, learning and early training." },
     { name: "Manifests", type: "MANIFEST_TEMPLATE", icon: Wand2, count: templateCount.get("MANIFEST") ?? 0, description: "Their main role and developing build." },
     { name: "Builds", type: "BUILD_TEMPLATE", icon: Crown, count: null, description: "Foundations shared by the community." },
-    { name: "Monsters & NPCs", type: "MONSTER", icon: Shield, count: shelfCounts.monstersCount, description: "Find creatures for your world and independent sheets for your table." },
+    { name: "Bestiary", type: "MONSTER", icon: Shield, count: shelfCounts.monstersCount, description: "Find monsters, NPCs, mounts, companions, constructs and vehicles." },
     { name: "Encounters", type: "ENCOUNTER", icon: Swords, count: shelfCounts.encountersCount, description: "Inspect prepared scenes and start your own private run." },
     { name: "Characters", type: "CHARACTER", icon: Swords, count: shelfCounts.charactersCount, description: "Meet a character. Make your own version." },
   ];

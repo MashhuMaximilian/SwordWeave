@@ -4,6 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Download, Expand, LoaderCircle, Printer, X, ZoomIn, ZoomOut } from "lucide-react";
 import { onCharacterLogAdded, onVitalityChanged } from "@/lib/character/character-events";
+import { useAppAuth } from "@/components/auth/app-auth-provider";
+import { PDF_PRESETS, storedModules, type PdfModule } from "@/lib/character-pdf/modules";
+import { PrintSections } from "./character-pdf-sections";
 import "./character-pdf-actions.css";
 
 export const CHARACTER_PDF_STYLES = [
@@ -16,6 +19,7 @@ export interface CharacterPdfOptions {
   density: "auto" | "normal" | "compact";
   orientation: "portrait" | "landscape";
   workbench: boolean;
+  modules?: PdfModule[];
   color: boolean;
 }
 
@@ -28,7 +32,7 @@ type PdfStyle = CharacterPdfOptions["style"];
 type PreviewVariant = { orientation: CharacterPdfOptions["orientation"]; density: "normal" | "compact"; color?: boolean };
 
 export function characterPdfStylePreview(style: PdfStyle, variant: PreviewVariant): string {
-  return `/character-sheet-styles/${style}-${variant.orientation}-${variant.density}${variant.color ? "-color" : ""}.webp`;
+  return `/character-sheet-styles/folio-2026-12-17/${style}-${variant.orientation}-${variant.density}${variant.color ? "-color" : ""}.webp`;
 }
 
 export function nextCharacterPdfStyle(style: PdfStyle, key: string): PdfStyle | null {
@@ -141,7 +145,9 @@ function CharacterPdfStyleGallery({ options, onChange }: { options: CharacterPdf
 /** Stored preferences are untrusted; old or malformed fields fall back individually. */
 export function parseCharacterPdfOptions(value: unknown): CharacterPdfOptions {
   const candidate = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  const modules = storedModules(candidate["modules"]);
   return {
+    ...(modules ? { modules } : {}),
     style: CHARACTER_PDF_STYLES.includes(candidate["style"] as CharacterPdfOptions["style"])
       ? candidate["style"] as CharacterPdfOptions["style"] : DEFAULT_CHARACTER_PDF_OPTIONS.style,
     density: candidate["density"] === "normal" || candidate["density"] === "compact" || candidate["density"] === "auto"
@@ -153,9 +159,13 @@ export function parseCharacterPdfOptions(value: unknown): CharacterPdfOptions {
   };
 }
 
-function storedOptions(): CharacterPdfOptions {
-  try { return parseCharacterPdfOptions(JSON.parse(localStorage.getItem(PREFERENCE_KEY) ?? "null")); }
-  catch { return { ...DEFAULT_CHARACTER_PDF_OPTIONS }; }
+function storedOptions(key: string): CharacterPdfOptions {
+  let prefs = DEFAULT_CHARACTER_PDF_OPTIONS;
+  try {
+    prefs = parseCharacterPdfOptions(JSON.parse(localStorage.getItem(key) ?? localStorage.getItem(PREFERENCE_KEY) ?? "null"));
+  } catch { /* Local storage can be disabled. */ }
+  const modules = prefs.modules ?? (prefs.workbench ? [...PDF_PRESETS.complete, "workbench" as const] : PDF_PRESETS.complete);
+  return { ...prefs, modules, workbench: modules.includes("workbench") };
 }
 
 export function characterPdfFilename(disposition: string | null, characterName?: string): string {
@@ -266,14 +276,16 @@ interface CharacterPdfActionsProps {
 }
 
 export function CharacterPdfActions(props: CharacterPdfActionsProps) {
+  const { userId } = useAppAuth();
   // Route transitions may reuse this component. A prepared PDF, pending request
   // and print window must belong to exactly one character's lifetime.
-  return <CharacterPdfActionsForCharacter key={`${props.characterId}:${props.publicView ? "public" : "private"}`} {...props} />;
+  return <CharacterPdfActionsForCharacter preferenceKey={`${PREFERENCE_KEY}:${userId ?? "guest"}`} key={`${userId}:${props.characterId}:${props.publicView ? "public" : "private"}`} {...props} />;
 }
 
-function CharacterPdfActionsForCharacter({ characterId, characterName, compact = false, publicView = false }: CharacterPdfActionsProps) {
+function CharacterPdfActionsForCharacter({ characterId, characterName, compact = false, publicView = false, preferenceKey }: CharacterPdfActionsProps & { preferenceKey: string }) {
   const [intent, setIntent] = useState<"download" | "print" | null>(null);
   const [options, setOptions] = useState<CharacterPdfOptions>(DEFAULT_CHARACTER_PDF_OPTIONS);
+  const [previewing, setPreviewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("");
@@ -282,6 +294,7 @@ function CharacterPdfActionsForCharacter({ characterId, characterName, compact =
   const opener = useRef<HTMLButtonElement | null>(null);
   const artifact = useRef<PdfArtifact | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const leftTab = useRef(false);
   const waitingWindow = useRef<Window | null>(null);
   const titleId = useId();
   const hintId = useId();
@@ -290,6 +303,7 @@ function CharacterPdfActionsForCharacter({ characterId, characterName, compact =
     if (artifact.current) releaseArtifact(artifact.current);
     artifact.current = null;
     setReady(null);
+    setPreviewing(false);
   }
 
   function close() {
@@ -310,10 +324,13 @@ function CharacterPdfActionsForCharacter({ characterId, characterName, compact =
 
   useEffect(() => {
     if (!intent) return;
-    return observeCharacterPdfChanges(characterId, (reason) => {
+    const onVisibility = () => { if (document.hidden) leftTab.current = true; };
+    document.addEventListener("visibilitychange", onVisibility);
+    const stop = observeCharacterPdfChanges(characterId, (reason) => {
       // Regenerate after a confirmed change, or when returning from a different tab.
       // A new print viewer opening must not cancel its own in-flight request.
-      if (reason === "return" && !artifact.current) return;
+      if (reason === "return" && (!artifact.current || document.visibilityState === "visible" && !leftTab.current)) return;
+      leftTab.current = false;
       controller.current?.abort();
       controller.current = null;
       waitingWindow.current?.close();
@@ -321,9 +338,11 @@ function CharacterPdfActionsForCharacter({ characterId, characterName, compact =
       if (artifact.current) releaseArtifact(artifact.current);
       artifact.current = null;
       setReady(null);
+      setPreviewing(false);
       setBusy(false);
       setStatus("Create a fresh PDF to include the latest saved character values.");
     });
+    return () => { stop(); document.removeEventListener("visibilitychange", onVisibility); };
   }, [characterId, intent]);
 
   useEffect(() => () => {
@@ -335,7 +354,8 @@ function CharacterPdfActionsForCharacter({ characterId, characterName, compact =
 
   function begin(action: "download" | "print", button: HTMLButtonElement) {
     opener.current = button;
-    setOptions(storedOptions());
+    leftTab.current = false;
+    setOptions(storedOptions(preferenceKey));
     setError(null);
     setStatus("");
     setIntent(action);
@@ -343,15 +363,16 @@ function CharacterPdfActionsForCharacter({ characterId, characterName, compact =
 
   function updateOptions(change: Partial<CharacterPdfOptions>) {
     const next = { ...options, ...change };
+    if (JSON.stringify(next) === JSON.stringify(options)) return;
     setOptions(next);
     setError(null);
     setStatus("");
     discardArtifact();
-    try { localStorage.setItem(PREFERENCE_KEY, JSON.stringify(next)); } catch { /* Export works when storage is unavailable. */ }
+    try { if (next.modules?.length) localStorage.setItem(preferenceKey, JSON.stringify(next)); } catch { /* Export works when storage is unavailable. */ }
   }
 
-  async function exportPdf(action: "download" | "print") {
-    if (busy) return;
+  async function exportPdf(action: "download" | "print" | "preview") {
+    if (busy || !options.modules?.length) return;
     // Open synchronously from the click so the browser does not treat a later fetch as a popup.
     const viewer = action === "print" ? openWaitingPrintWindow() : null;
     waitingWindow.current = viewer;
@@ -373,7 +394,11 @@ function CharacterPdfActionsForCharacter({ characterId, characterName, compact =
         setReady(output);
       }
       if (request.signal.aborted) return;
-      if (action === "print") {
+      if (action === "preview") {
+        setPreviewing(true);
+        dialog.current?.scrollTo(0, 0);
+        setStatus("Preview ready. Print and Download use this copy until the character or settings change.");
+      } else if (action === "print") {
         if (viewer && !viewer.closed) {
           sendToPrintViewer(output, viewer);
           setStatus("PDF opened for printing. If no print dialog appears, use the PDF viewer’s Print button.");
@@ -416,21 +441,27 @@ function CharacterPdfActionsForCharacter({ characterId, characterName, compact =
           <div><span>Character folio</span><h2 id={titleId}>{characterName ?? "Character"} · PDF</h2></div>
           <button className="sw-character-pdf-close" type="button" onClick={close} aria-label="Close PDF options"><X aria-hidden="true" /></button>
         </header>
-        <p id={hintId}>Choose your sheet. Download and Print use the same PDF.</p>
-        <fieldset disabled={busy}>
-          <CharacterPdfStyleGallery options={options} onChange={updateOptions} />
-          <label className="sw-character-pdf-check"><input type="checkbox" checked={options.workbench} onChange={(event) => updateOptions({ workbench: event.target.checked })} /><span>Add a blank workbench<small>Space for new compositions and purchases during play.</small></span></label>
-        </fieldset>
+        <p id={hintId}>{previewing ? "Preview of the saved character" : "Choose the design and pages, then preview your character."}</p>
+        {previewing && ready ? <iframe className="sw-print-document" title="Character PDF preview" src={ready.url} /> :
+          <fieldset disabled={busy}>
+            <CharacterPdfStyleGallery options={options} onChange={updateOptions} />
+            <PrintSections pages={options.modules ?? PDF_PRESETS.complete} change={modules =>
+              updateOptions({ modules, workbench: modules.includes("workbench") })} />
+          </fieldset>}
         <p className="sw-character-pdf-status" role="status" aria-live="polite">{busy && <LoaderCircle className="animate-spin" aria-hidden="true" />}{status}</p>
         {error && <p className="sw-character-pdf-error" role="alert">{error}</p>}
         {ready && ready.artworkWarnings > 0 && <p className="sw-character-pdf-status" role="status">Some artwork could not be included in this PDF.</p>}
-        {ready && <div className="sw-character-pdf-ready"><a href={ready.url} download={ready.filename}>Download PDF</a><a href={ready.url} target="_blank" rel="noopener" onClick={(event) => {
+        {ready && <div className="sw-character-pdf-ready"><a href={ready.url} target="_blank" rel="noopener" onClick={(event) => {
           const viewer = window.open(ready.url, "_blank");
           if (viewer) { viewer.opener = null; ready.printWindows.push(viewer); event.preventDefault(); }
-        }}>Open PDF to print</a></div>}
+        }}>Open PDF in a new tab</a></div>}
         <footer>
-          <button type="button" disabled={busy} className={intent === "download" ? "is-primary" : ""} onClick={() => void exportPdf("download")}><Download aria-hidden="true" />Download PDF</button>
-          <button type="button" disabled={busy} className={intent === "print" ? "is-primary" : ""} onClick={() => void exportPdf("print")}><Printer aria-hidden="true" />Print</button>
+          <button type="button" className="sw-print-view" disabled={busy || !options.modules?.length}
+            onClick={() => previewing ? setPreviewing(false) : void exportPdf("preview")}>
+            <Expand aria-hidden="true" />{previewing ? "Edit settings" : "Preview character"}
+          </button>
+          <button type="button" disabled={busy || !options.modules?.length} className={intent === "download" ? "is-primary" : ""} onClick={() => void exportPdf("download")}><Download aria-hidden="true" />Download PDF</button>
+          <button type="button" disabled={busy || !options.modules?.length} className={intent === "print" ? "is-primary" : ""} onClick={() => void exportPdf("print")}><Printer aria-hidden="true" />Print</button>
         </footer>
       </div>
     </dialog>, document.body)}

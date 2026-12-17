@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { monsterDefinitionSchema } from "@/lib/monsters/model";
 import { resolveMonster, type MonsterSlot } from "@/lib/monsters/resolve";
-import { MonsterSheetStats, monsterFormulaSteps, monsterPracticeSteps } from "../monster-sheet-stats";
+import { MonsterRollControls, MonsterSheetStats, monsterFormulaSteps, monsterPracticeSteps } from "../monster-sheet-stats";
 
 const definition = monsterDefinitionSchema.parse({
   name: "Trace check", budget: 25, attributes: { physical: 3, mental: 0, magical: 0 },
@@ -23,6 +23,47 @@ const scenarios = [
   { name: "nonlinear and attack selector operations", slots: [source("skill_practice_check.prowess", "multiply", 2, 1), source("speed", "divide", 2, 2), source("carry_capacity", "set", 10, 3), source("attack_bonus.physical", "add", 2, 4), source("attack_bonus", "multiply", 2, 5)] },
   { name: "attribute scaling and bounds", slots: [source("attribute.physical", "multiply", 2, 1), source("skill_practice_check.prowess", "max", 2, 2), source("speed", "subtract", 4, 3)] },
 ];
+describe("creature roll controls", () => {
+  const sheet = resolveMonster(definition, [
+    source("proficiency_bonus","add",1,1),
+    {...source("attack_bonus","add",0,2),name:"Tide die",category:"INTENSITY_DICE",
+     mechanicalRule:{family:"DICE",bindings:{dice:"1d6"}}},
+  ]);
+  const props = {sheet,definition,onRoll:()=>{},proficientAttribute:definition.proficientAttribute};
+  it("uses the current PB in interactive and read-only views, with one control set per drawer", () => {
+    const phone = renderToStaticMarkup(createElement(MonsterRollControls,props));
+    const desktop = renderToStaticMarkup(createElement(MonsterSheetStats,props));
+    const resources = renderToStaticMarkup(createElement(MonsterSheetStats,{...props,showRolls:false}));
+    const preview = renderToStaticMarkup(createElement(MonsterSheetStats,{sheet,definition,proficientAttribute:definition.proficientAttribute}));
+    for (const html of [phone,desktop]) {
+      expect(html).toContain("3d6 per hit");
+      expect(html).toContain("Start sequence");
+      expect(html).toContain("Roll attack");
+    }
+    expect(resources).not.toContain("Ordinary damage");
+    expect(preview).toContain("3d6 per eligible hit");
+    expect(preview).not.toContain("Start sequence");
+  });
+  it.each(["CREWED","MIXED"] as const)("requires acting PB for %s functions and omits the generic attack", operation => {
+    const entry = monsterDefinitionSchema.parse({...definition,profile:{
+      nature:"VEHICLE",roles:[],operation,...(operation === "MIXED" ? {autonomy:"Signal on approach."} : {}),
+    }});
+    const html = renderToStaticMarkup(createElement(MonsterRollControls,{...props, definition:entry}));
+    expect(html).toContain("Acting PB");
+    expect(html).toContain("Enter the PB specified by the function.");
+    expect(html).not.toContain("Roll attack");
+    expect(html).not.toContain("Roll autonomous attack");
+    expect(html).toContain("Roll physical save");
+  });
+  it("identifies a vehicle's explicitly autonomous roll", () => {
+    const entry = monsterDefinitionSchema.parse({...definition,profile:{
+      nature:"VEHICLE",roles:[],operation:"INDEPENDENT",autonomy:"Repel boarders when unattended.",
+    }});
+    const html = renderToStaticMarkup(createElement(MonsterRollControls,{...props,definition:entry}));
+    expect(html).toContain("Roll autonomous attack");
+    expect(html).not.toContain("Acting PB");
+  });
+});
 describe("creature formula provenance", () => {
   it.each(scenarios)("reconciles every practice and metric: $name", ({ slots }) => {
     const sheet = resolveMonster(definition, slots);

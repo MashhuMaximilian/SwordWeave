@@ -8,6 +8,17 @@ vi.mock("@/db/client", () => ({ db: { execute } }));
 beforeEach(() => { execute.mockClear(); });
 
 describe("personal archive selection", () => {
+  it("filters Bestiary roles and operation before paging the owner's entries", async () => {
+    const filters = archiveFilters.parse({ ...initialArchiveFilters("monster"),
+      bestiaryNature: "VEHICLE", bestiaryRole: "MOUNT", bestiaryOperation: "MIXED" });
+    await archivePageKeys("mine", filters);
+    const { sql, params } = new PgDialect().sqlToQuery(execute.mock.calls[0]![0]);
+    expect(sql).toContain('FROM "monsters"');
+    expect(sql).toContain("t.user_id=");
+    expect(sql).toContain("t.definition->'profile'->'roles'");
+    expect(params).toEqual(expect.arrayContaining(["mine", "VEHICLE", "MOUNT", "MIXED"]));
+    expect(archiveFilters.safeParse({ ...filters, bestiaryRole: "INVALID" }).success).toBe(false);
+  });
   it("only requests authorized lookups on the active tab and clamps the last page", async () => {
     execute.mockResolvedValueOnce({ rows: [{ id: "p", target: "PRIMITIVE", kind: "primitive", visibility: "PRIVATE", total: 25 }] });
     const data = await archivePageKeys("mine", { ...initialArchiveFilters("primitive","draft"), page: 5, search: "75%" });

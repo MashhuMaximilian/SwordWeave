@@ -1,6 +1,6 @@
 # SwordWeave creator kit
 
-v0.1 alpha · 21 October 2026
+v0.1 alpha · 16 December 2026
 
 Created by Marius Ion (Mashu). Official kit: https://www.swordweave.quest/press
 
@@ -18,7 +18,7 @@ Created by Marius Ion (Mashu). Official kit: https://www.swordweave.quest/press
 
 ## Current books
 
-Visit https://www.swordweave.quest/books to choose a reader and current PDF edition. Full book PDFs are not duplicated in this archive; the two original companion PDFs are included. The illustrated PHB and GM Guide PDFs are available for the current alpha. The GM Guide’s 268-page organic-edge revision has a 76.5 MB reading PDF and a 309 MB full-resolution PDF. The standalone 78-page SRD Reference edition is available as a 14.5 MB PDF; its earlier dark PDF remains available. Online readers and PDFs can differ, and the three books are not yet a synchronized final set, so identify the book and edition when quoting rules.
+Visit https://www.swordweave.quest/books for the free readers and current PDFs. The 16 December revision covers ordinary hits, action economy, reach, companions, vehicles, encounter budgets and optional resources. The two illustrated books each contain 280 pages. The SRD has 90 pages. Screen editions use different pagination. Include the edition when citing a rule. The ZIP includes the two fillable handouts. Download the books separately.
 
 ## Coverage and contact
 

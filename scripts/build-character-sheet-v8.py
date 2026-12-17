@@ -153,12 +153,12 @@ class Aegis(v7.Instrument):
     for yy in range(int(last+31),779,14):self.write(L+5,yy,R-L-10,14,'effect_scene_notes')
   else:
    self.band('CAPABILITIES / REMEMBERED COMPOSITIONS',L,157,R-L)
-   self.text('Name / owned refs / actual outcome / Cost / limits / ending',L+8,181,8.2,'Body')
+   self.text('Number each new entry once / name / owned refs / outcome / Cost / limits / ending',L+8,181,8.2,'Body')
    for col in range(2):
     x=L+col*(CW+GAP)
     for i in range(10):
      y=201+i*29
-     self.text(f'C{col*10+i+1:02}',x+1,y+1,6.5,'Head',g=.3)
+     self.text('C___',x+1,y+1,6.5,'Head',g=.3)
      self.write(x+26,y,CW-31,26,'capability_record')
     self.line(x+22,200,x+22,490,.6,.4)
    self.band('REUSABLE EFFECTS / ACTUAL CHANGE / ENDING',L,508,R-L)
@@ -167,7 +167,7 @@ class Aegis(v7.Instrument):
     x=L+col*(CW+GAP)
     for i in range(6):
      y=553+i*38
-     self.text(f'E{col*6+i+1:02}',x+1,y+1,6.5,'Head',g=.3)
+     self.text('E___',x+1,y+1,6.5,'Head',g=.3)
      self.write(x+26,y,CW-31,34,'effect_record')
     self.line(x+22,551,x+22,780,.6,.4)
   self.end()

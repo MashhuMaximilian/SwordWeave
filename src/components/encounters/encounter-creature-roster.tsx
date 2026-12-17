@@ -34,9 +34,9 @@ export function EncounterCreatureRoster({ entries, creatures, onPreview, canPrev
       {accessible ? <>
         <header className="sw-cast-identity">
           <MonsterPortrait imageUrl={c.imageUrl} name={c.name} size={80}/>
-          <div><p>{[c.environment, c.role].filter(Boolean).join(" · ") || "Encounter creature"}</p><h3>{c.name}</h3><span>{entry.quantity === 1 ? "One creature" : `${entry.quantity} independent creatures`} · pinned v{entry.version}</span></div>
+          <div><p>{[c.classification, c.environment, c.role].filter(Boolean).join(" · ") || "Encounter creature"}</p><h3>{c.name}</h3><span>{entry.quantity === 1 ? "One copy" : `${entry.quantity} copies`} · pinned v{entry.version}</span></div>
         </header>
-        <dl className="sw-cast-stats"><div><dt><Heart size={11}/> Vitality</dt><dd>{c.maximum}<small>each</small></dd></div><div><dt>Creature BU</dt><dd>{c.budget}<small>each</small></dd></div><div><dt>Item BU</dt><dd>{c.itemBu}<small>each</small></dd></div></dl>
+        <dl className="sw-cast-stats"><div><dt><Heart size={11}/> Vitality</dt><dd>{c.maximum}<small>each</small></dd></div><div><dt>Base BU</dt><dd>{c.budget}<small>each</small></dd></div><div><dt>Item BU</dt><dd>{c.itemBu}<small>each</small></dd></div></dl>
         {entry.quantity > 1 && <p className="sw-cast-group-total">Group budget <strong>{c.budget * entry.quantity} BU</strong> + <strong>{c.itemBu * entry.quantity} Item BU</strong></p>}
         {c.tactics && <section className="sw-cast-tactics"><h4>At the table</h4><Markdown copyRole="narrative">{c.tactics}</Markdown></section>}
         <div className="sw-cast-sheet" key={keyOf(entry)}><MonsterTemplatePreview id={entry.templateId} version={entry.version} compact hideActions showIdentity={false} initialSection="abilities"/></div>

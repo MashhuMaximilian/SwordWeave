@@ -11,11 +11,18 @@ import { effectivePrimitiveLinks } from "@/lib/character/workspace/effective-pri
 import { readDraftSheet } from "@/lib/character/workspace/draft-sheet";
 import { readWorkspace } from "@/lib/character/workspace/read";
 import type { EntityKey, WorkspaceEdge, WorkspaceGraph, WorkspaceNode } from "@/lib/character/workspace/model";
-import { supplyPaths } from "@/lib/character/workspace/model";
+import { effectiveAvailability, instanceSupplyPaths, supplyPaths } from "@/lib/character/workspace/model";
+import { activeRestrictions, type ConsequenceOccurrence } from "@/lib/character/consequences/types";
+import { attackToggles, characterAttackSource, itemAttackSources } from "@/lib/character/attack-source";
+import { attackAccess, eligibleDie } from "@/lib/engine/attack-output";
+import { playStates } from "@/db/schema/play-state";
+import { characterResourceTargets } from "@/lib/play-state/resource-links";
+import { printableAttacks, printableResources } from "./play-details";
 import { loadWorkspaceNodes, type LoadedNode } from "@/lib/character/workspace/load-nodes";
 import { resolvePinnedNode } from "@/lib/character/workspace/pinned-versions";
 import { flipOperation } from "@/lib/engine/mirror";
 import { mechanicalDescriptionFromModifiers } from "@/lib/primitives/mechanical-rule";
+import { conditionToBadges, parseCondition } from "@/lib/primitives/condition";
 import type { HardModifier } from "@/types/swordweave";
 import type { CharacterSheet } from "@/lib/engine/sheet";
 import { restRecoveryAllowance } from "@/lib/play-state/rest-recovery";
@@ -66,11 +73,32 @@ export function characterPdfRuleText(primitive: CharacterPdfRecord, mirrored: bo
   return mechanicalDescriptionFromModifiers(inverse as HardModifier[]) || stored || text(primitive["narrativeRule"]);
 }
 
+/** Render from each pinned occurrence. Never expose a raw predicate or manual tag. */
+function pdfConditionLabels(data: CharacterPdfRecord): string[] {
+  const entries = [data["mechanicalRule"], ...(Array.isArray(data["hardModifiers"]) ? data["hardModifiers"] : [])];
+  return entries.flatMap(entry => {
+    try {
+      const condition = parseCondition(record(entry)["condition"]);
+      if (!condition) return [];
+      const badges = conditionToBadges(condition);
+      const parts = badges.map(badge => badge.axis ? `${badge.axis} · ${badge.label}` : badge.label);
+      return parts.length ? [parts.join(condition.kind === "compound" ? " " : " · ")] : [];
+    } catch {
+      // Old or custom rules may not have a supported condition editor shape.
+      // Keep the text on the sheet and let the folio flag an unknown trigger.
+      return [];
+    }
+  });
+}
+
 function primitiveDefinition(data: CharacterPdfRecord, mirrored: boolean): CharacterPdfPrimitiveLink["primitive"] {
   return {
     ...data,
+    pdfConditionLabels: pdfConditionLabels(data),
     id: Number(data["id"]), name: text(data["name"]),
     originalMechanicalOutputText: text(data["mechanicalOutputText"]),
+    ordinaryDie: mirrored ? null : eligibleDie({ name: text(data["name"]), category: text(data["category"]),
+      mechanicalRule: data["mechanicalRule"], mechanicalOutputText: text(data["mechanicalOutputText"]) }) ?? null,
     mechanicalOutputText: characterPdfRuleText(data, mirrored),
     narrativeRule: text(data["narrativeRule"]),
   };
@@ -86,6 +114,7 @@ export function createCharacterPdfSnapshot(
   permission: CharacterPermission,
   conditions: unknown[] = [],
   conflictingNodes: ReadonlyMap<EntityKey, LoadedNode> = new Map(),
+  overrides: Readonly<Record<string, unknown>> = {},
 ): CharacterPdfSnapshot {
   const nodes = new Map(graph.nodes.map(node => [node.key, node]));
   const children = new Map<EntityKey, WorkspaceEdge[]>();
@@ -133,6 +162,22 @@ export function createCharacterPdfSnapshot(
     isMirrored: link.isMirrored === true,
     primitive: primitiveDefinition(link.primitive, link.isMirrored === true),
   }));
+  const restrictions = activeRestrictions(conditions.filter((c): c is ConsequenceOccurrence => !!c && typeof c === "object"));
+  const names = new Map(graph.nodes.map(n => [n.key, n.name]));
+  const privateView = permission === "EDITOR" || permission === "OWNER";
+  const { offCapabilities, offEffects, activeItems } = attackToggles(privateView ? overrides : {});
+  const toggles = [offCapabilities, offEffects, privateView ? activeItems : undefined] as const;
+  const sources = row.primitiveLinks.map((slot, index) => {
+    const link = { ...slot, isMirrored: slot.isMirrored === true,
+      isToggledOff: slot["isToggledOff"] === true,
+      primitive: { name: text(slot.primitive["name"]), category: text(slot.primitive["category"]),
+        mechanicalRule: slot.primitive["mechanicalRule"], mechanicalOutputText: text(slot.primitive["mechanicalOutputText"]) },
+    };
+    const paths = instanceSupplyPaths(graph, link);
+    const available = effectiveAvailability(`primitive:${slot.primitiveId}`, paths, restrictions, ...toggles);
+    return characterAttackSource(link, index, available.availablePaths.filter(path => !path.item), names);
+  });
+  const access = attackAccess([...sources, ...itemAttackSources(graph, row.primitiveLinks, restrictions, ...toggles)]);
   const capabilities = row.capabilityLinks.flatMap(link => {
     const node = nodes.get(`capability:${link.capabilityId}`);
     if (!node) throw new Error("A character capability is unavailable. Restore it before exporting the complete character.");
@@ -180,6 +225,7 @@ export function createCharacterPdfSnapshot(
     dmBonusBu: row.dmBonusBu, currentVitality: row.currentVitality, enforceTemplateCaps: row.enforceTemplateCaps,
     primitiveLinks, capabilityLinks: capabilities, effectLinks, itemLinks, heritageLinks,
     readOnlyGraph, readOnlyConditions: conditions,
+    attacks: printableAttacks(sheet.proficiencyBonus, access),
     practices, vitality: sheet.vitality, encumbrance: sheet.encumbrance,
     speedByType: sheet.speedByType, carryCapacity: sheet.carryCapacity,
     behaviorVariables: sheet.behaviorVariables, buBalance: sheet.buBalance,
@@ -191,6 +237,7 @@ export function createCharacterPdfSnapshot(
       saveDc: sheet.dc, proficiencies: practices.filter(p => p.training > 0).map(p => p.practice), flags: [], custom,
     } },
     pdfDerived: {
+      attackBonuses: sheet.attackBonuses,
       rollMarkers: sheet.rollMarkers ?? {},
       attributes: sheet.attributes, saves, practices, pb: sheet.proficiencyBonus, dc: sheet.dc,
       movement: { walk: sheet.speedByType["WALKING_SPEED"] ?? 0, climb: sheet.speedByType["CLIMBING_SPEED"] ?? 0,
@@ -240,17 +287,23 @@ export async function loadCharacterPdfSnapshot(characterId: string, clerkUserId:
     },
   });
   if (!row) throw new Error("Character not found.");
-  const [graph, primitiveLinks, conditionRows, companions] = await Promise.all([
+  // Match the play-state route's editor boundary. A forced public view and
+  // a follower/viewer export never fetch counters, even for the signed-in owner.
+  const includeResources = clerkUserId && (permission === "OWNER" || permission === "EDITOR");
+  const [graph, primitiveLinks, conditionRows, companions, states] = await Promise.all([
     readWorkspace(characterId), effectivePrimitiveLinks(row.primitiveLinks),
     db.select({ occurrence: characterConsequences.occurrence }).from(characterConsequences)
       .where(and(eq(characterConsequences.characterId, characterId), isNull(characterConsequences.deletedAt))),
     permission === "OWNER" && clerkUserId ? loadCharacterPdfCompanions(characterId, clerkUserId) : [],
+    includeResources ? db.select({ overrides: playStates.overrides }).from(playStates)
+      .where(and(eq(playStates.subjectKind, "CHARACTER"), eq(playStates.subjectId, characterId))) : [],
   ]);
   const [sheet, conflictingNodes] = await Promise.all([
-    readDraftSheet(characterId, graph),
+    readDraftSheet(characterId, graph, undefined, undefined, undefined, undefined, true),
     loadWorkspaceNodes(graph.nodes.filter(node => node.data["workspaceVersionIssue"]).map(node => node.key)),
   ]);
   const snapshot = createCharacterPdfSnapshot({ ...row, primitiveLinks } as unknown as CharacterPdfSource,
-    graph, sheet, permission, conditionRows.map(entry => entry.occurrence), conflictingNodes);
-  return companions.length ? { ...snapshot, companions } : snapshot;
+    graph, sheet, permission, conditionRows.map(entry => entry.occurrence), conflictingNodes, states[0]?.overrides ?? {});
+  const resources = states[0]?.overrides ? printableResources(states[0].overrides, characterResourceTargets(graph)) : [];
+  return { ...snapshot, ...(companions.length ? { companions } : {}), ...(resources.length ? { resources } : {}) };
 }

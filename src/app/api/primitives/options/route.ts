@@ -16,7 +16,10 @@ export async function GET(request:Request) {
   const order = [asc(p.category),asc(p.name),asc(p.id)];
   const summary = {id:p.id,name:p.name,category:p.category,buCost:p.buCost};
   if (mode === "capability") {
-    const rows = await db.select({...summary,mechanicalOutputText:p.mechanicalOutputText,narrativeRule:p.narrativeRule})
+    // A restricted die must stay restricted when the paged Library is closed.
+    // Avoid loading rule payloads for all domains and tiers.
+    const rows = await db.select({...summary,mechanicalOutputText:p.mechanicalOutputText,narrativeRule:p.narrativeRule,
+      mechanicalRule:sql<Record<string,unknown> | null>`CASE WHEN ${p.category} IN ('INTENSITY_DICE','OUTPUT') THEN ${p.mechanicalRule} ELSE NULL END`})
       .from(p).where(and(visible,sql`${p.category} IN ('VERB_TIER','RANGE','DOMAIN','OUTPUT','INTENSITY_DICE')`)).orderBy(...order);
     return privateJson({primitives:rows});
   }

@@ -60,15 +60,23 @@ const mock = vi.hoisted(() => {
       slotSource: "PINNED",
     }],
   };
-  return { inserted, source };
+  const effects = [{ effectId: "effect", category: "ACTIVE", versionId: "effect-v1", slotSource: "PINNED" }];
+  return { inserted, source, effects, access: vi.fn() };
 });
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth: { protect: async () => ({ userId: "copy-owner" }) },
 }));
+vi.mock("@/lib/character/can-resolve-character", () => ({
+  canResolveCharacterForPage: mock.access,
+}));
 vi.mock("@/db/client", () => ({
   db: {
-    query: { characters: { findFirst: async () => mock.source } },
+    query: {
+      characters: { findFirst: async () => mock.source },
+      publications: { findFirst: async () => undefined },
+    },
+    select: () => ({ from: () => ({ where: async () => mock.effects }) }),
     transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
       insert: () => ({
         values: (row: unknown) => {
@@ -83,7 +91,10 @@ vi.mock("@/db/client", () => ({
 
 import { POST } from "./route";
 
-beforeEach(() => { mock.inserted.length = 0; });
+beforeEach(() => {
+  mock.inserted.length = 0;
+  mock.access.mockResolvedValue({ permission: "OWNER" });
+});
 
 describe("character clone", () => {
   it("preserves the source build's pinned slots, mirrors, origins, and heritage links", async () => {
@@ -93,7 +104,7 @@ describe("character clone", () => {
     );
 
     expect(response.status).toBe(201);
-    expect(mock.inserted).toHaveLength(5);
+    expect(mock.inserted).toHaveLength(6);
     expect(mock.inserted[0]).toMatchObject({
       userId: "copy-owner",
       name: "Test Hero (Copy)",
@@ -105,5 +116,17 @@ describe("character clone", () => {
     expect(mock.inserted[2]).toEqual([{ characterId: "copy", ...mock.source.capabilityLinks[0] }]);
     expect(mock.inserted[3]).toEqual([{ characterId: "copy", ...mock.source.heritageLinks[0] }]);
     expect(mock.inserted[4]).toEqual([{ characterId: "copy", ...mock.source.itemLinks[0] }]);
+    expect(mock.inserted[5]).toEqual([{ characterId: "copy", ...mock.effects[0] }]);
+    expect(mock.inserted[0]).not.toHaveProperty("resources");
+  });
+
+  it("denies a private build when the caller has no access", async () => {
+    mock.access.mockResolvedValue(null);
+    const response = await POST(
+      new Request("https://example.test/api/characters/source/clone", { method: "POST" }),
+      { params: Promise.resolve({ id: "source" }) },
+    );
+    expect(response.status).toBe(404);
+    expect(mock.inserted).toHaveLength(0);
   });
 });

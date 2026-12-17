@@ -1,3 +1,4 @@
+import { NERIS_MATERIAL, SESSION_MATERIAL } from '@/lib/marketing/material-paths';
 import pages from './pages.json';
 import catalogue from '@/lib/publications/catalogue.json';
 
@@ -16,6 +17,7 @@ export const markdownPath = (path: string) => path === '/' ? '/index.md' : `${pa
 // Deliberately public files in the downloadable kit are assets, not extra pages.
 export const PUBLIC_MARKDOWN_ASSETS = new Set([
   '/press/README.md', '/press/fact-sheet.md', '/press/captions.md', '/press/asset-notices.md',
+  `${SESSION_MATERIAL}.md`, `${NERIS_MATERIAL}.md`,
   '/press/materials/swordweave-first-session-run-sheet.md', '/press/materials/swordweave-build-with-neris.md',
 ]);
 export function isPublicPage(path: string) { return Object.hasOwn(PUBLIC_PAGES, path); }

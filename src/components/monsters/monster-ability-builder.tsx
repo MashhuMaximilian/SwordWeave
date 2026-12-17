@@ -22,7 +22,7 @@ const families = [
   ["VERB_TIER", "Actions", "What they can do"],
   ["DOMAIN", "Subjects", "What they act upon"],
   ["RANGE", "Reach", "How far actions travel"],
-  ["INTENSITY_DICE", "Effect dice", "Damage and healing"],
+  ["INTENSITY_DICE", "Effect dice", "PB dice per ordinary hit. Healing uses its own rule."],
   ["ALL", "All primitives", "Bonuses, resistances, resources"],
 ] as const;
 function primitiveCard(item: LibraryItem): PrimitiveOption {

@@ -1,6 +1,7 @@
 "use client";
 import { playFieldStorageKey } from "@/lib/play-state/client-sync";
 import { useCharacterReadOnly } from "./character-read-only";
+import { LinkedResources } from "./linked-resources";
 import { useRuntimeConditions } from "@/lib/hooks/use-runtime-conditions";
 import { useCharacterSupplyGraph } from "@/lib/hooks/use-character-supply-graph";
 import { activeRestrictions } from "@/lib/character/consequences/types";
@@ -58,7 +59,7 @@ import {
   type ChipDragPayload,
 } from "@/components/characters/workspace/dnd-primitives";
 import { makeKey as makeVersionKey, type VersionKey } from "@/lib/versions/version-key";
-import { useEntityPreview } from "@/components/characters/preview-modal";
+import { useBoundSheetPreview, useEntityPreview } from "@/components/characters/preview-modal";
 import { CapabilityCardSurface } from "./capability-card-surface";
 import { Markdown } from "@/components/ui/markdown";
 
@@ -337,6 +338,7 @@ function EffectToggleRow({
       {effectDescription ? (
         <Markdown className="text-muted-foreground italic">{effectDescription}</Markdown>
       ) : null}
+      <LinkedResources targetKey={`effect:${effectId}`} />
     </li>
   );
 }
@@ -379,6 +381,7 @@ export function CapabilityCard({
   const blockedReason=access&&!access.available?(access.reasons.join('; ')||'This capability has no available supply path.'):null;
   const { showToast } = useToasts();
   const { openPreview } = useEntityPreview();
+  const { openBound } = useBoundSheetPreview(characterId);
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
@@ -648,6 +651,7 @@ export function CapabilityCard({
   const openCapabilityPreview = useCallback(
     async (e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
+      if (openBound("capability", capability.id)) return;
       const data = await fetchPreviewData();
       if (data) {
         openPreview({
@@ -684,7 +688,7 @@ export function CapabilityCard({
         });
       }
     },
-    [fetchPreviewData, openPreview],
+    [fetchPreviewData, openPreview, openBound, capability.id],
   );
 
   const handlePreviewClick = (e: React.MouseEvent) => {
@@ -729,6 +733,7 @@ export function CapabilityCard({
         versionBadge={<SlotSourceBadge slotSource={capability.slotSource} versionId={capability.versionId} latestVersionId={capability.latestVersionId} targetType="CAPABILITY" targetId={capability.id} characterId={characterId} slotKind="capability" slotEntityId={capability.id}/>}
       >
         {blockedReason&&<p role="status" className="mb-3 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-sm">{blockedReason}</p>}
+        <LinkedResources targetKey={`capability:${capability.id}`} />
         {consequencePreview && <div onClick={e=>e.stopPropagation()}><ConsequencePackageAction characterId={characterId} entityKey={`capability:${capability.id}`} initialPreview={consequencePreview} onClose={()=>setConsequencePreview(null)} /></div>}
         {/* Phase 8.4 v5 (Mashu 2026-07-28): nested effects list
             (matches the character-creation modal's structure).
@@ -799,6 +804,7 @@ export function CapabilityCard({
                   <span className="font-mono text-xs text-muted-foreground">
                     {pl.buCost} BU
                   </span>
+                  <LinkedResources targetKey={`primitive:${pl.primitiveId}`} />
                 </li>
               ))}
               {bundleLoading && !bundledPrims && (

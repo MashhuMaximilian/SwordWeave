@@ -66,7 +66,7 @@
       ],
       [
         "Expression",
-        "Output / source and domain / resolution / timing"
+        "Die type / PB dice per ordinary hit / attack count / source and domain / roll or save"
       ],
       [
         "Persistence",
@@ -112,7 +112,7 @@
     "fields": [
       [
         "Council",
-        "Scene / continuation / reactions / Main Intents"
+        "Scene / continuation / reactions / Main Intents / Cadence if granted"
       ],
       [
         "Fast: Complexity 0\u20131",
@@ -128,7 +128,7 @@
       ],
       [
         "Carry forward",
-        "Movement used / Vitality / consequences / ongoing work"
+        "Movement used / Vitality / consequences / resources / ongoing work"
       ]
     ]
   },
@@ -157,28 +157,86 @@
       ]
     ]
   },
+  "crew": {
+    "title": "Record a companion or vehicle",
+    "fields": [
+      [
+        "Individual",
+        "Name / version / nature / roles / availability / who directs it"
+      ],
+      [
+        "Operation",
+        "Independent, crewed or mixed / requirements / function / action / roll / PB"
+      ],
+      [
+        "Access and capacity",
+        "Crew / passengers / Load / movement / reactions / senses"
+      ],
+      [
+        "State",
+        "Current and maximum Vitality / ongoing consequences / resources / occupants"
+      ],
+      [
+        "Loss and recovery",
+        "Lost function / cause / ending / repairs or recovery / agreed growth"
+      ],
+      [
+        "Encounter",
+        "Base BU / equipment BU / counted once on which side? / independent actor?"
+      ]
+    ]
+  },
+  "resource": {
+    "title": "Track a named resource",
+    "fields": [
+      [
+        "Optional supply",
+        "Name / actual source / owner or individual item copy / purpose"
+      ],
+      [
+        "Current amount",
+        "Current value / maximum if any / linked workings or gear"
+      ],
+      [
+        "Gain and recovery",
+        "What supplies more? When? A rest alone gives no automatic refill."
+      ],
+      [
+        "Spending",
+        "What consumes it? When? Does it apply on a failed attempt?"
+      ],
+      [
+        "Scale and Cost",
+        "What does one use cover? Agree a larger attempt before spending."
+      ],
+      [
+        "Change log",
+        "Amount before / change / amount after / reason / time"
+      ]
+    ]
+  },
   "encounter": {
     "title": "Prepare an encounter",
     "fields": [
       [
         "Situation",
-        "Opening / objective / visible pressure / alternatives"
+        "Opening / objective / pressure / routes / cover / alternatives"
       ],
       [
-        "Party",
-        "Manual Party BU / Party Item BU / size / optional references"
+        "Primary bases",
+        "Party and opposition / identities / quantities / chosen bases / pinned versions"
       ],
       [
-        "Opposition",
-        "Base BU / Item BU / quantity / version / roles / tactics"
+        "External BU on each side",
+        "Item BU + companion bases + vehicle bases + other agreed contributions"
       ],
       [
-        "Place",
-        "Routes / distances / cover / senses / resources / warnings"
+        "One entry per copy",
+        "Shared crewed vehicles / linked allies / gear / independent actor counts"
       ],
       [
         "Appraisal",
-        "Separate totals / ratio / count / concentration; no difficulty label"
+        "Each base total + External BU / enemy minus party / enemy over positive party"
       ],
       [
         "Aftermath",
@@ -203,7 +261,7 @@
       ],
       [
         "Rules",
-        "Senses / movement / attacks / saves / source and domain"
+        "Senses / movement / saves / attack count / current PB dice per eligible hit"
       ],
       [
         "Persistence and gear",

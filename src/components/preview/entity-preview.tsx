@@ -1,4 +1,5 @@
 "use client";
+import { PrimitivePlayNote } from "@/components/play/primitive-play-note";
 import { heritageKindLabel } from "@/lib/heritage/labels";
 import { sourceDisplayLabel } from "@/lib/publishing/source-display";
 
@@ -1117,6 +1118,9 @@ function PrimitiveBody({
             <div className="v12-mechanical-rule"><Markdown copyRole="mechanical">{row.mechanicalOutputText}</Markdown></div>
           </Section>
         ) : null}
+        {row.mirroredOnSheet
+          ? <p className="text-sm text-muted-foreground">Mirrored on this sheet. The original rule above is shown for reference.</p>
+          : <PrimitivePlayNote rule={row} />}
         <ModifierCards row={row} buildModifiers={buildModifiers} />
       </div>
       {/* Phase 8.I i2.5h-fix2 (Mashu 2026-08-06): removed the

@@ -17,7 +17,7 @@ export const TRACKER_ACQUISITIONS = [
   { key: 'teeth', name: 'Copper-biting teeth', bu: 6, basis: 'Illustrative table-agreed price', rule: 'Cut the specified small, exposed soft-copper sample by biting it at contact.' },
   { key: 'focus', name: 'Quarry focus: Awareness +1', bu: 2, basis: 'Illustrative table-agreed price', rule: 'Add +1 to Awareness checks noticing the trace of the one named sampled quarry during the declared task.' },
   { key: 'touch', name: 'Touch baseline', bu: 0, basis: 'PHB baseline', rule: 'Self, contact or ordinary melee reach where appropriate.' },
-  { key: 'd4', name: '1d4 output baseline', bu: 0, basis: 'PHB baseline', rule: 'Available die type for a separately supported damage or healing construction.' },
+  { key: 'd4', name: 'd4 output baseline', bu: 0, basis: 'PHB baseline', rule: 'Available die type for a separately supported damage or healing construction.' },
 ];
 
 const level = 1;
@@ -137,7 +137,7 @@ export const ADVANCED_CHARACTER_GUIDE: GuideTopic[] = [
           ['Maximum Vitality', '(10 + PB 2) × level 1', '12'],
         ],
       },
-      details: [{ title: 'Training and baselines', paragraphs: ['Mental proficiency provides the applicable training for its practices and its own save. Our +1 scent rule is an additional scoped modifier, not a second grant of the same training. A displayed combined bonus already includes its components; add it to the die once.', 'Touch reach and a 1d4 output die are the baselines when no other range or die category is acquired. Neither of this guide’s worked tasks deals damage or heals, so no output roll is needed for them.'] }, { title: 'Choose the subject, not every domain', body: 'The PHB’s suggested Tier-I anchor is 4 BU for each access family. Metal Domain I is one named grounded subject; Verb I is a separate family. Broader changes, other subjects or different delivery can call for other permissions. The table prices the actual construction and can revise an overlapping or unusually narrow proposal.' }],
+      details: [{ title: 'Training and baselines', paragraphs: ['Mental proficiency provides the applicable training for its practices and its own save. Our +1 scent rule is an additional scoped modifier, not a second grant of the same training. A displayed combined bonus already includes its components; add it to the die once.', 'Touch reach and a d4 output die are the baselines when no other range or die category is acquired. Neither of this guide’s worked tasks deals damage or heals, so no output roll is needed for them.'] }, { title: 'Choose the subject, not every domain', body: 'The PHB’s suggested Tier-I anchor is 4 BU for each access family. Metal Domain I is one named grounded subject; Verb I is a separate family. Broader changes, other subjects or different delivery can call for other permissions. The table prices the actual construction and can revise an overlapping or unusually narrow proposal.' }],
     }],
     sources: [phb, { title: 'Character foundations in Rules', url: '/rules#first-character' }],
   },
@@ -331,7 +331,7 @@ export const ADVANCED_CHARACTER_GUIDE: GuideTopic[] = [
       ordered: [
         'Open New character and choose Complete character. This route begins with your concept and foundation rather than an existing heritage selection.',
         'Enter a name and concept, choose the group’s agreed level and size, set the ten base attribute points and choose the proficient attribute. For the worked proposal use level 1, Medium, Physical 4 / Mental 4 / Magical 2 and Mental proficiency.',
-        'At Starting access inspect the recommended set, then use Make your own set to select the actual Verb I and named Metal Domain I access. Review any entries already selected by the recommendation. For this example, begin with the 8-BU verb/domain pair and the Touch / 1d4 baselines; the three custom traits come next.',
+        'At Starting access inspect the recommended set, then use Make your own set to select the actual Verb I and named Metal Domain I access. Review any entries already selected by the recommendation. For this example, begin with the 8-BU verb/domain pair and the Touch / d4 baselines; the three custom traits come next.',
         'Review the name, concept, ten points, required access and budget. Create character opens the character’s Build workspace. The initial 8-BU foundation leaves 17 BU for your own additions.',
         'Choose Lineage as the destination for the unusual body, then Build your own (New piece on a phone) → Rule or trait. Author Heightened scent and Copper-biting teeth with their complete narratives. Choose Upbringing or Manifest for Quarry focus and author its precise +1 Awareness rule. These are placement sections for your own work, not selections of supplied heritage templates.',
         'Compare the three additions with the agreed prices: 4 + 6 + 2 = 12 more BU. The complete proposal now allocates 20 of 25 BU and leaves 5. Check these draft numbers before applying the changes.',

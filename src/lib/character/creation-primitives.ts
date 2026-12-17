@@ -1,3 +1,4 @@
+import { eligibleDie, type RuleInput } from "@/lib/engine/attack-output";
 import type { BundleExpansionResult, CharacterPrimitiveSource, ExpandedPrimitive } from "@/lib/engine/bundle-expander";
 
 export const STARTER_CHARACTER_ATTRIBUTES = { physical: 4, mental: 3, magical: 3, proficient: "PHYSICAL" } as const;
@@ -32,6 +33,33 @@ export function missingCreationAccess(expansion: BundleExpansionResult, definiti
   const owned = new Set(expansion.primitives.filter(p => !p.isMirrored).map(p => p.primitiveId));
   const categories = new Set(definitions.filter(p => owned.has(p.id)).map(p => p.category));
   return [!categories.has("VERB_TIER") ? "verb tier" : "", !categories.has("DOMAIN") ? "domain" : ""].filter(Boolean);
+}
+
+type AccessDefinition = RuleInput & {
+  id: number;
+  snapshot?: Record<string, unknown> | undefined;
+};
+
+/** The website supplies current rules. Companion creation has an exact,
+ * independently verified pin. Never infer a grant from the name of a bonus. */
+export function creationDie(definition: AccessDefinition) {
+  if (definition.category !== "INTENSITY_DICE") return undefined;
+  const snapshot = definition.snapshot;
+  if (!snapshot) return eligibleDie(definition);
+  const text = snapshot["mechanicalOutputText"];
+  return eligibleDie({
+    name: definition.name, category: definition.category,
+    mechanicalRule: snapshot["mechanicalRule"],
+    mechanicalOutputText: typeof text === "string" ? text : null,
+  });
+}
+
+/** A modifier, mirrored copy or authored exception alone must not displace
+ * the free d4. Other owned dice remain on the character. */
+export function selectedCreationFoundations(expansion: BundleExpansionResult, definitions: readonly AccessDefinition[]) {
+  const owned = new Set(expansion.primitives.filter(slot => !slot.isMirrored).map(slot => slot.primitiveId));
+  return new Set(definitions.filter(definition => owned.has(definition.id) &&
+    (definition.category === "RANGE" || !!creationDie(definition))).map(definition => definition.category));
 }
 
 export const FREE_CREATION_FOUNDATIONS = [

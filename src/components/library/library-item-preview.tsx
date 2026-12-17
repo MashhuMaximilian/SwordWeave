@@ -40,6 +40,8 @@ import {
 type WithVersion = { versionNumber?: number | null | undefined };
 
 export type SandboxPrimitiveRow = {
+  mechanicalRule?: unknown;
+  mirroredOnSheet?: boolean;
   id: number;
   name: string;
   category: string;

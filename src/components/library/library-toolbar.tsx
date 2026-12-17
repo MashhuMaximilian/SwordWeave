@@ -1,4 +1,6 @@
 "use client";
+import { BestiaryFilterFields } from "@/components/monsters/bestiary-filter-fields";
+import type { BestiaryFilterValues } from "@/lib/monsters/profile";
 import { EntityTypeIcon } from "@/components/icons/entity-type-icon";
 
 // =============================================================================
@@ -25,7 +27,7 @@ import type { LibraryTargetType } from "@/lib/publishing/library-query";
 import type { LibrarySort } from "@/lib/publishing/library-query";
 import type { LibraryView } from "@/lib/preferences/library-prefs";
 
-export interface LibraryToolbarState {
+export interface LibraryToolbarState extends BestiaryFilterValues {
   collectionId?: string;
   origin?: "all" | "system" | "community";
   tier?: string;
@@ -151,7 +153,7 @@ interface LibraryToolbarProps {
 
 const DEFAULT_TYPE_CHIPS: LibraryTypeChip[] = [
   { key: "ALL", label: "All" },
-  { key: "MONSTER", label: "Monsters & NPCs" },
+  { key: "MONSTER", label: "Bestiary" },
   {key:"CHARACTER",label:"Characters"},
   {key:"ENCOUNTER",label:"Encounters"},
   { key: "PRIMITIVE", label: "Primitives" },
@@ -217,6 +219,7 @@ export function LibraryToolbar({
         <FilterField label="Sort by"><select value={state.sort} onChange={event=>update("sort",event.target.value as LibrarySort)}>{SORT_OPTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></FilterField>
       </div>
       <div className="sw-discovery-grid">
+        {state.typeFilter==="MONSTER" && <BestiaryFilterFields values={state} onChange={update}/>}
         <FilterField label="Source"><select value={state.origin??"all"} onChange={event=>update("origin",event.target.value as NonNullable<LibraryToolbarState["origin"]>)}><option value="all">All sources</option><option value="system">System / SRD</option><option value="community">Community</option></select></FilterField>
         {primitiveScope?<FilterField label="Tier"><select value={state.tier??""} onChange={event=>update("tier",event.target.value)}><option value="">All tiers</option>{[1,2,3,4,5].map(tier=><option key={tier} value={tier}>Tier {tier}</option>)}</select></FilterField>:null}
         <FilterField label="Minimum BU"><input type="number" min="0" placeholder="No minimum" value={state.minBu??""} onChange={event=>update("minBu",event.target.value)}/></FilterField>

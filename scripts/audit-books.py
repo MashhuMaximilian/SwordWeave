@@ -1,5 +1,15 @@
-"""Validate the exact PDF exports against their manuscript and asset manifest."""
+"""Validate the current exports by default. Keep the October audit with its archived inputs."""
+import runpy
+import sys
 from pathlib import Path
+
+if sys.argv[1:] != ["--october-archive"]:
+    if sys.argv[1:]:
+        raise SystemExit("Usage: python scripts/audit-books.py [--october-archive]")
+    runpy.run_path(str(Path(__file__).with_name("audit-playtest-release.py")), run_name="__main__")
+    raise SystemExit(0)
+
+# Old audit, for use only with the corresponding archived books.json and PDFs.
 import json,hashlib
 import pdfplumber
 from pypdf import PdfReader

@@ -69,6 +69,24 @@
       "derived_matching_scale": true,
       "bold": true,
       "oblique_degrees": 10
+    },
+    {
+      "family": "Tinos-Regular",
+      "source": "https://github.com/google/fonts/blob/main/ofl/tinos/Tinos-Regular.ttf",
+      "source_sha256": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61",
+      "weight": 400,
+      "path": "assets/character-pdf/fonts/Tinos-Regular.ttf",
+      "sha256": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61",
+      "notice": "assets/character-pdf/fonts/Tinos-OFL.txt"
+    },
+    {
+      "family": "Tinos-Italic",
+      "source": "https://github.com/google/fonts/blob/main/ofl/tinos/Tinos-Italic.ttf",
+      "source_sha256": "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91",
+      "weight": 400,
+      "path": "assets/character-pdf/fonts/Tinos-Italic.ttf",
+      "sha256": "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91",
+      "notice": "assets/character-pdf/fonts/Tinos-OFL.txt"
     }
   ],
   "styles": [

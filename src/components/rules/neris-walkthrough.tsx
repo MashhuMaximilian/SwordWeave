@@ -9,10 +9,10 @@ export function NerisWalkthrough() {
       basePath="/character"
       initialTopicId="neris-concept"
       indexTitle="Build with Neris"
-      indexDescription="Follow the choices, count acquisitions once, then resolve a treatment."
+      indexDescription="Check the budget, compare attack dice with healing, then resolve a treatment."
       searchLabel="Search the Neris walkthrough"
       searchPlaceholder="Find a choice, ingredient or result…"
-      emptyHint="Try a term such as “Mental”, “ledger”, “Gentle Treatment” or “fork”."
+      emptyHint="Try a term such as “Mental”, “External BU”, “Gentle Treatment” or “fork”."
       endLink={{ title: 'Build your character', url: '/characters/new' }}
     />
   </div>;

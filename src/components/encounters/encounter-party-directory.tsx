@@ -22,6 +22,7 @@ export type PartyDirectoryCharacter = {
   partyItemBu?: number;
   domains?: string[];
   verbTiers?: string[];
+  ranges?: string[];
   diceTypes?: string[];
   unavailable?: boolean;
 };
@@ -95,7 +96,8 @@ export function EncounterPartyDirectory({
                 [
                   ["Domains owned", character.domains],
                   ["Verb tiers", character.verbTiers],
-                  ["Dice types", character.diceTypes],
+                  ["Range rules", character.ranges],
+                  ["Dice and output rules", character.diceTypes],
                 ] as const
               ).map(([label, rules]) => (
                 <section className="sw-party-mechanics" key={label}>
@@ -114,8 +116,9 @@ export function EncounterPartyDirectory({
                 </section>
               ))}
               <p>
-                Current sheet snapshot. Refresh the directory to update; linked
-                totals change only when you calculate and apply them.
+                Check each rule’s conditions and source before using it. Refresh
+                to update this snapshot. Linked totals change only when you
+                calculate and apply them.
               </p>
             </CatalogueQuickLook>
             <div className="v12-roster-avatar-frame">

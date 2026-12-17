@@ -47,7 +47,16 @@ export interface CharacterPdfPractice {
   primitiveContributions: CharacterSheet["practices"][number]["primitiveContributions"];
 }
 
-export interface CharacterPdfCompanion {
+interface PrintablePlayDetails {
+  resources?: ReturnType<typeof import("./play-details").printableResources>;
+  attacks?: ReturnType<typeof import("./play-details").printableAttacks>;
+}
+
+export interface CharacterPdfCompanion extends PrintablePlayDetails {
+  vehicle?: boolean;
+  baseBudget?: number;
+  identity?: string;
+  operationNotes?: string[];
   name: string;
   portraitKey?: string;
   portraitUrl?: string;
@@ -72,7 +81,7 @@ export interface CharacterPdfCompanion {
 /** A server-resolved, serializable snapshot. No client-supplied character data
  * or private DM notes enter the renderer. Legacy publication generators use
  * these same character/primitiveLinks/readOnlyGraph property names. */
-export interface CharacterPdfSnapshot extends CharacterPdfRecord {
+export interface CharacterPdfSnapshot extends CharacterPdfRecord, PrintablePlayDetails {
   pdfMedia?: CharacterPdfMedia;
   companions?: CharacterPdfCompanion[];
   id: string;
@@ -108,6 +117,7 @@ export interface CharacterPdfSnapshot extends CharacterPdfRecord {
     };
   };
   pdfDerived: {
+    attackBonuses?: CharacterSheet["attackBonuses"];
     rollMarkers?: CharacterSheet["rollMarkers"];
     attributes: CharacterSheet["attributes"];
     saves: { physical: number; mental: number; magical: number };

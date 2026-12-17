@@ -3,7 +3,7 @@ import type { EntityKind } from "@/lib/character/workspace/model";
 import type { MonsterComponentPin } from "./composition";
 import { monsterPreviewInput } from "./draft";
 import { monsterDefinitionSchema, type MonsterDefinition, type MonsterReference } from "./model";
-import { resolveMonster, type MonsterSlot } from "./resolve";
+import { monsterComponentFallback, monsterRuleFields, resolveMonster, type MonsterSlot } from "./resolve";
 
 /** Supplied only from the visibility-filtered Atelier catalog. This adapter
  * never fetches a missing dependency or grants permission to save a draft. */
@@ -60,11 +60,14 @@ export function resolveGuestMonster(value: MonsterDefinition, catalog: GuestMons
         if (id === undefined || id === null) continue;
         // Only canonical catalog rows supply rules. Inline relation fragments
         // can be shallow, stale or stripped by the visibility boundary.
-        links.push({ kind: childKind, id: String(id), data: { quantity: quantity(member["quantity"]), isMirrored: member["isMirrored"] === true } });
+        links.push({ kind: childKind, id: String(id), data: {
+          quantity: quantity(member["quantity"]), isMirrored: member["isMirrored"] === true,
+          ...(typeof member["versionId"] === "string" ? { versionId: member["versionId"] } : {}),
+        } });
       }
     }
     captured.set(versionKey, { key: versionKey, kind, id: reference.id, name, versionId: availableVersion, links,
-      fallback: Object.fromEntries(["name", "description", "narrativeRule", "mechanicalOutputText", "category", "buCost", "mirrorBuCredit", "hardModifiers", "isMirrorable", "mirrorVector", "consequenceBehavior"].filter(field => data[field] !== undefined).map(field => [field, data[field]])) });
+      fallback: monsterComponentFallback(data) });
     if (kind === "primitive") {
       if (reference.isMirrored && data["isMirrorable"] === false) throw new Error("This primitive cannot be mirrored.");
       const dependencyKey = `${key}:${availableVersion ?? "public-current"}:${reference.isMirrored}:${isItem}`;
@@ -76,7 +79,7 @@ export function resolveGuestMonster(value: MonsterDefinition, catalog: GuestMons
         return;
       }
       slots.push({ primitiveId: Number(reference.id), name, category: String(data["category"] ?? ""),
-        mechanicalDescription: String(data["mechanicalOutputText"] || data["narrativeRule"] || name),
+        ...monsterRuleFields(data),
         hardModifiers: Array.isArray(data["hardModifiers"]) ? data["hardModifiers"] as HardModifier[] : [],
         buCost: Number(data["buCost"] ?? 0), ...(typeof data["mirrorBuCredit"] === "number" ? { mirrorBuCredit: data["mirrorBuCredit"] } : {}),
         isMirrored: reference.isMirrored, isMirrorable: data["isMirrorable"] !== false,
@@ -92,7 +95,9 @@ export function resolveGuestMonster(value: MonsterDefinition, catalog: GuestMons
     for (const link of links) {
       const count = quantity(link.data["quantity"]) * reference.quantity;
       walk({ kind: link.kind.toUpperCase() as MonsterReference["kind"], id: String(link.id), quantity: quantity(count),
-        isMirrored: reference.isMirrored !== (link.data["isMirrored"] === true), versionId: null }, chain, supplyNames, isItem, versionChain);
+        isMirrored: reference.isMirrored !== (link.data["isMirrored"] === true),
+        versionId: typeof link.data["versionId"] === "string" ? link.data["versionId"] : null,
+      }, chain, supplyNames, isItem, versionChain);
     }
   }
   for (const reference of definition.references) walk(reference);

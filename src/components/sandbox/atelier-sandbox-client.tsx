@@ -595,7 +595,7 @@ export function AtelierSandboxClient({
     function onStartNewEntity(event: Event) {
       if (!(event instanceof CustomEvent)) return;
       const kind = event.detail;
-      if(kind === "monster"){guardedStartNewEntity({tab:"monster",label:"Monster",hint:"Creature template",icon:"lorc/gluttonous-smile"});return;}
+      if(kind === "monster"){guardedStartNewEntity({tab:"monster",label:"Bestiary",hint:"Creature, NPC, construct or vehicle",icon:"lorc/gluttonous-smile"});return;}
       if (kind !== "primitive" && kind !== "effect" && kind !== "capability") return;
       guardedStartNewEntity({
         tab: "mechanics",
@@ -999,6 +999,7 @@ export function AtelierSandboxClient({
             name: p.name,
             category: p.category,
             buCost: p.buCost,
+            mechanicalRule: p.mechanicalRule,
             mechanicalOutputText: p.mechanicalOutputText,
             narrativeRule: p.narrativeRule,
           }))}
@@ -1047,6 +1048,7 @@ export function AtelierSandboxClient({
             name: p.name,
             category: p.category,
             buCost: p.buCost,
+            mechanicalRule: p.mechanicalRule,
             mechanicalOutputText: p.mechanicalOutputText,
             narrativeRule: p.narrativeRule,
           }))}
@@ -1433,7 +1435,7 @@ export function AtelierSandboxClient({
         ? snapPrimitiveIds
             .map((id) => primitives.find((p) => String(p.id) === id))
             .filter((p): p is PrimitiveRow => Boolean(p))
-            .map((p) => ({ id: p.id, name: p.name, category: p.category, buCost: p.buCost, mechanicalOutputText:p.mechanicalOutputText, narrativeRule:p.narrativeRule }))
+            .map((p) => ({ id: p.id, name: p.name, category: p.category, buCost: p.buCost, mechanicalRule:p.mechanicalRule, mechanicalOutputText:p.mechanicalOutputText, narrativeRule:p.narrativeRule }))
         : (row ? row.primitiveLinks.map((link) => ({ ...primitives.find(p => p.id === link.primitiveId), ...link.primitive, id: link.primitiveId })) : []);
       const capabilitySlots = (snapCapabilityIds ?? row?.capabilityLinks.map(link => link.capabilityId) ?? []).map(id => {
         const capability = capabilities.find(capability => capability.id === id);
@@ -1865,7 +1867,7 @@ function SecondaryBuildWorkspace({
     setSaved({ kind: nextKind, id: String(next.id), name: next.name, ...(heritageKind ? { heritageKind } : {}) });
     window.dispatchEvent(new CustomEvent("sw:library-changed"));
   };
-  const primitiveOptions = primitives.map(({id,name,category,buCost,mechanicalOutputText,narrativeRule})=>({id,name,category,buCost,mechanicalOutputText,narrativeRule}));
+  const primitiveOptions = primitives.map(({id,name,category,buCost,mechanicalRule,mechanicalOutputText,narrativeRule})=>({id,name,category,buCost,mechanicalRule,mechanicalOutputText,narrativeRule}));
 
   useAtelierDraftRecovery("secondary", { kind, initialEntry, heritageKind, secondaryMonsterId: secondaryMonsterId ?? null }, kind !== null, recovered => {
     setKind(recovered.kind); setInitialEntry(recovered.initialEntry); setHeritageKind(recovered.heritageKind);
@@ -1876,7 +1878,7 @@ function SecondaryBuildWorkspace({
   const content = (
     <AtelierExperimentScope scope={`secondary:${initialEntry?.row.id ?? secondaryMonsterId ?? "new"}`} experiment={experiment}><AtelierSelection.Provider value={remember}><div className="v12-secondary-build" key={revision}>
       <button type="button" data-drawer-reset hidden onClick={requestReset}>Reset modal build</button>
-      <header><div><p className="v12-kicker">Persistent build modal</p><h2>{initialEntry ? initialEntry.row.name : kind==="monster" ? secondaryMonsterName||"New monster" : kind ? `New ${kind}` : "Choose a long-running build"}</h2></div>{kind ? <button type="button" className="v12-metal-button" onClick={requestReset}>Change build</button> : null}</header>
+      <header><div><p className="v12-kicker">Persistent build modal</p><h2>{initialEntry ? initialEntry.row.name : kind==="monster" ? secondaryMonsterName||"New Bestiary entry" : kind ? `New ${kind}` : "Choose a long-running build"}</h2></div>{kind ? <button type="button" className="v12-metal-button" onClick={requestReset}>Change build</button> : null}</header>
       {!kind ? (
         <NewEntityChoices
           className="space-y-4"
@@ -1958,7 +1960,7 @@ function buildLabel(mode: AtelierTab): string {
     case "mechanics": return "Mechanics";
     case "heritage": return "Heritage";
     case "item": return "Items";
-    case "monster": return "Monsters";
+    case "monster": return "Bestiary";
   }
 }
 
@@ -2003,7 +2005,7 @@ const NEW_ENTITY_GROUPS: { heading: string; choices: NewEntityChoice[] }[] = [
   {
     heading: "Monsters",
     choices: [
-      { tab: "monster", label: "Monster", hint: "Creature template, abilities & story", icon: "lorc/gluttonous-smile" },
+      { tab: "monster", label: "Bestiary", hint: "Monster, NPC, mount, companion, construct or vehicle", icon: "lorc/gluttonous-smile" },
     ],
   },
 ];

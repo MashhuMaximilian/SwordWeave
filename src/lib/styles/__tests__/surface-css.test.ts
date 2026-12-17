@@ -126,8 +126,8 @@ describe('independent home, books, reader and tool CSS', () => {
   it('covers the Books hub and every React-rendered book block without authoring or opaque HTML', () => {
     const result = evaluate(`
       const graph=surface.booksSourceGraph();
-      const values=['.sw-books-hub','.sw-book-reader','.sw-book-sheet','.sw-book-map',
-        '.sw-book-card--teal','.sw-book-title--silver','.sw-book-art--spot',
+      const values=['.sw-books-library','.sw-book-reader','.sw-book-sheet','.sw-book-map',
+        '.sw-publication-preview--landscape','.sw-book-title--silver','.sw-book-art--spot',
         '.sw-public-nav__drawer','.v12-site-footer','.sw-other-reader',
         '.third-party-widget',':not(.sw-other-reader)',
         '.sw-other-reader,.sw-book-reader'];
@@ -136,10 +136,10 @@ describe('independent home, books, reader and tool CSS', () => {
     `) as {files:string[];prefixes:string[];absent:boolean[]};
     expect(result.files).toEqual(expect.arrayContaining(['src/app/layout.tsx','src/app/books/page.tsx',
       'src/app/books/[slug]/page.tsx','src/components/publications/book-reader.tsx',
-      'src/components/publications/quick-core-downloads.tsx']));
+      'src/components/publications/publication-gallery.tsx']));
     expect(result.files).not.toContain('src/components/rules/play-guide.tsx');
     expect(result.files).not.toContain('src/components/character-modal/tabbed-character-form.tsx');
-    expect(result.prefixes).toEqual(expect.arrayContaining(['sw-book-card--','sw-book-title--','sw-book-art']));
+    expect(result.prefixes).toEqual(expect.arrayContaining(['sw-publication-preview','sw-publication-grid','sw-book-title--','sw-book-art']));
     expect(result.absent).toEqual([false,false,false,false,false,false,false,false,false,true,false,false,false]);
     expect(evaluate(`
       const samples=['export const View=()=> <div dangerouslySetInnerHTML={{__html:content}}/>;',

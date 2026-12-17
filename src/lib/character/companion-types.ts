@@ -1,3 +1,4 @@
+import type { BestiaryFilters } from "@/lib/monsters/profile";
 import type { CharacterSize } from "@/lib/heritage/lineage-size";
 
 export const MAX_CHARACTER_COMPANIONS = 20;
@@ -27,11 +28,12 @@ export interface CharacterCompanionPickerEntry extends CharacterCompanionCandida
   vitality: number;
   budget: number;
   origin: "system" | "community";
+  classification?: string;
   habitat?: string;
   role?: string;
 }
 
-export interface CharacterCompanionPickerFilters {
+export interface CharacterCompanionPickerFilters extends BestiaryFilters {
   size?: CharacterSize;
   origin?: "system" | "community";
   maxBudget?: number;

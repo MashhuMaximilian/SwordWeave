@@ -64,8 +64,30 @@ describe("party owned mechanics snapshot", () => {
     expect(partyMechanics(graph())).toEqual({
       domains: ["Fire — Grant Tier I access to fire."],
       verbTiers: ["Tier II verbs"],
-      diceTypes: ["d6 — Use a d6 output die."],
+      ranges: [],
+      diceTypes: [expect.stringContaining("d6 — Use a d6 output die. — Check the source")],
     });
+  });
+  it("uses each applicable pin, keeps bonuses separate and avoids the current unowned die", () => {
+    const g = graph();
+    const die = (size: number) => ({
+      name: "Die " + size, versionId: "pin" + size, category: "INTENSITY_DICE",
+      mechanicalRule: { family: "DICE", bindings: { dice: "1d" + size } },
+    });
+    g.nodes[2]!.data = {
+      ...die(12), workspaceVersionIssue: "Conflicting versions",
+      workspaceRuleVariants: [die(6), die(8), { ...die(20), mechanicalOutputText: "Add +1d20 to damage." }],
+    };
+    g.edges[2]!.versionId = "pin6";
+    for (const pin of ["pin8", "pin20", "missing"]) {
+      g.edges.push({ ...g.edges[2]!, versionId: pin, id: pin });
+    }
+    const rules = partyMechanics(g, 4).diceTypes;
+    expect(rules).toHaveLength(3);
+    expect(rules.join(" ")).toContain("4d6 per eligible hit");
+    expect(rules.join(" ")).toContain("4d8 per eligible hit");
+    expect(rules.join(" ")).toContain("Add +1d20 to damage. — Check");
+    expect(rules.join(" ")).not.toMatch(/4d12|4d20/);
   });
   it("omits mirrored and unreachable rules", () => {
     const g = graph();
@@ -74,6 +96,7 @@ describe("party owned mechanics snapshot", () => {
     expect(partyMechanics(g)).toEqual({
       domains: [],
       verbTiers: ["Tier II verbs"],
+      ranges: [],
       diceTypes: [],
     });
   });
@@ -81,5 +104,15 @@ describe("party owned mechanics snapshot", () => {
     const g = graph();
     g.edges.push({ ...g.edges[0]!, id: "mirror", isMirrored: true });
     expect(partyMechanics(g).domains).toHaveLength(1);
+  });
+
+  it("shows pinned Close rules and the current guidance without granting mirrored reach", () => {
+    const g = graph();
+    const close = g.nodes[2]!;
+    close.name = "Close Range";
+    close.data = { mechanicalRule: { family: "RANGE" }, mechanicalOutputText: "Set maximum range to Close." };
+    expect(partyMechanics(g).ranges[0]).toMatch(/Close Range — Set maximum range to Close.*10 ft/);
+    g.edges[2]!.isMirrored = true;
+    expect(partyMechanics(g).ranges).toEqual([]);
   });
 });

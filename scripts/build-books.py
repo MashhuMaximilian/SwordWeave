@@ -1,4 +1,7 @@
-"""Build six PDFs, web reader data and vector figures from the three manuscripts.
+"""Build the three dark PDFs, web reader data and vector figures from the manuscripts.
+
+Use --web-only for just the readers, or --proof for a reduced local proof.
+The October release and the separately composed light editions are immutable.
 
 Run with the bundled PDF Python runtime. Font conversion uses local fontTools.
 Outputs are deterministic except for PDF producer timestamps. No cloud mutations.
@@ -12,11 +15,13 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, PageBreak, Flowable, Table, TableStyle, KeepTogether
 from reportlab.platypus.tableofcontents import TableOfContents
 from pypdf import PdfReader
+from phb_ai_disclosure import TITLE as CREDIT_TITLE, PARAGRAPHS as CREDIT_PARAGRAPHS
 
 ROOT = Path(__file__).resolve().parents[1]
 PROOF = '--proof' in sys.argv
-ILLUSTRATED_ONLY = '--illustrated-only' in sys.argv
 WEB_ONLY = '--web-only' in sys.argv
+if set(sys.argv[1:]) - {'--proof', '--web-only', '--dark-only'}:
+    raise SystemExit('Use --web-only, --dark-only or --proof')
 OUT = ROOT / ('tmp/pdfs/full-edition-proof' if PROOF else 'output/pdf')
 ASSETS = ROOT / 'public/books/figures'
 DATA = OUT / 'data' if PROOF else ROOT / 'src/lib/publications'
@@ -33,15 +38,15 @@ FONTS = {'Display':'unica-one-400-latin-f1708315.woff2', 'Body':'aubrey-400-lati
 for name, source in FONTS.items():
     target=TMP/(name+'.ttf')
     if not target.exists():
-        subprocess.run(['python3','-c',"from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; import sys; f=TTFont(sys.argv[1]); f=instantiateVariableFont(f, {'wght':600}, inplace=True) if 'fvar' in f else f; f.flavor=None; f.save(sys.argv[2])", str(ROOT/'src/app/fonts'/source), str(target)],check=True)
+        subprocess.run([sys.executable,'-c',"from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; import sys; f=TTFont(sys.argv[1]); f=instantiateVariableFont(f, {'wght':600}, inplace=True) if 'fvar' in f else f; f.flavor=None; f.save(sys.argv[2])", str(ROOT/'src/app/fonts'/source), str(target)],check=True)
     pdfmetrics.registerFont(TTFont(name,str(target)))
 pdfmetrics.registerFontFamily('Body',normal='Body',bold='Bold',italic='Italic',boldItalic='Bold')
 print_spec=importlib.util.spec_from_file_location('print_book_layout',ROOT/'scripts/print-book-layout.py')
 PRINT=importlib.util.module_from_spec(print_spec);print_spec.loader.exec_module(PRINT)
 
 BOOKS = [
- {'slug':'players-handbook','file':'players-handbook.md','short':'PHB','title':"Player's Handbook",'subtitle':'Imagine a person. Give them rules. Play a shared story.','description':'Learn to create a character, compose abilities, coordinate a shared round and carry the consequences.','accent':'gold','extensions':['player-workshops.md','player-depth.md'],'worksheets':['character','acquisitions','capability','consequences','round','session']},
- {'slug':'game-masters-guide','file':'game-masters-guide.md','short':'GM Guide','title':"Game Master's Guide",'subtitle':'Prepare situations. Make clear rulings. Let choices matter.','description':'Run your first session, review creations, author creatures and prepare encounters with practical worksheets.','accent':'teal','extensions':['gm-workshops.md','gm-depth.md'],'worksheets':['ruling','creature','encounter','round','consequences','adventure','session']},
+ {'slug':'players-handbook','file':'players-handbook.md','short':'PHB','title':"Player's Handbook",'subtitle':'Imagine a person. Give them rules. Play a shared story.','description':'Learn to create a character, compose abilities, coordinate a shared round and carry the consequences.','accent':'gold','extensions':['player-workshops.md','player-depth.md'],'worksheets':['character','acquisitions','capability','crew','resource','consequences','round','session']},
+ {'slug':'game-masters-guide','file':'game-masters-guide.md','short':'GM Guide','title':"Game Master's Guide",'subtitle':'Prepare situations. Make clear rulings. Let choices matter.','description':'Run your first session, review creations, author creatures and prepare encounters with practical worksheets.','accent':'teal','extensions':['gm-workshops.md','gm-depth.md'],'worksheets':['ruling','creature','crew','resource','encounter','round','consequences','adventure','session']},
  {'slug':'srd','file':'system-reference-document.md','short':'SRD','title':'System Reference Document','subtitle':'The open construction and play framework.','description':'A precise reference for the rules, 29 primitive families, construction procedures and compatible creation.','accent':'silver','extensions':['srd-reference.md'],'worksheets':[]},
 ]
 
@@ -113,10 +118,25 @@ FIGURES = {
  'intent': {'title':'From an idea to a changed scene','caption':'Agree access, scope and stakes before commitment. A player may revise the attempt; the recorded result becomes the next situation.','height':220,'nodes':[(12,68,130,84,'Intent',['What do you want?']),(154,68,130,84,'Access',['What supports it?']),(296,68,130,84,'Agreement',['Scope, stakes, Cost']),(438,68,130,84,'Resolution',['Roll if uncertain']),(580,68,128,84,'Record',['What changed?'])],'edges':[(142,110,154,110),(284,110,296,110),(426,110,438,110),(568,110,580,110)]},
  'composition': {'title':'Compose without buying the same rule again','caption':'Lines are references to owned acquisitions. A primitive can be used directly or through several containers; appearances do not create extra purchases.','height':310,'nodes':[(24,62,206,65,'Heritages',['Lineage / Upbringing / Manifest']),(257,62,206,65,'Capabilities',['A working or talent']),(490,62,206,65,'Items',['Separate Item BU ledger']),(257,154,206,62,'Effects',['Reusable ingredient groups']),(180,241,360,55,'Owned primitives',['Permissions, changes, conditions'])],'edges':[(360,241,360,216),(360,154,360,127),(257,95,230,95),(463,95,490,95),(180,266,126,127),(540,266,592,127)]},
  'rhythm': {'title':'One shared round, coordinated together','caption':'Complexity places dependencies in the rhythm. Movement is one round allowance; a valid reaction pauses a moment without creating a new personal turn.','height':223,'nodes':[(12,66,165,91,'Council',['Coordinate intent','Review continuation']),(189,66,165,91,'Fast',['Complexity 0–1','Immediate dependencies']),(366,66,165,91,'Measured',['Complexity 2–3','Dependent actions']),(543,66,165,91,'Heavy',['Complexity 4+','Further dependencies'])],'edges':[(177,112,189,112),(354,112,366,112),(531,112,543,112)]},
- 'access': {'title':'Permission, expression and consequence','caption':'Increasing effort can scale an eligible use. It does not supply a missing verb, domain, behavior or sensory location.','height':218,'nodes':[(20,70,208,90,'Access',['What change / subject?','Where can you target?']),(256,70,208,90,'Expression',['How much, how far, how long?','What actual recipients?']),(492,70,208,90,'Appraisal',['Situation, Strain, Cost','Agreement before commitment'])],'edges':[(228,115,256,115),(464,115,492,115)]},
+ 'access': {'title':'Permission, expression and consequence','caption':'Check reach and die access. Full PB dice are ordinary hit damage. Scale the eligible use and agree any further pressure before rolling.','height':218,'nodes':[(20,70,208,90,'Access',['What change / subject?','Where can you target?']),(256,70,208,90,'Expression',['How much, how far, how long?','What actual recipients?']),(492,70,208,90,'Appraisal',['Situation, Strain, Cost','Agreement before commitment'])],'edges':[(228,115,256,115),(464,115,492,115)]},
  'recovery': {'title':'Unused short-rest recovery carries forward','caption':'Maximum 13: the allowance is ceil(13/2) = 7. Consume only actual healing; a completed long rest refreshes the allowance.','height':224,'nodes':[(20,70,208,90,'First short rest',['Vitality 10 → 13','Use 3; keep 4']) ,(256,70,208,90,'Later short rest',['Vitality 9 → 13','Use 4; allowance 0']),(492,70,208,90,'Completed long rest',['Agreed overnight recovery','Refresh allowance to 7'])],'edges':[(228,115,256,115),(464,115,492,115)]},
  'consequence': {'title':'A consequence should answer three questions','caption':'Record the actual change and when it applies. A familiar condition name imports no automatic package; ending and recovery are explicit.','height':224,'nodes':[(20,70,208,90,'Cause',['What attempt or event?','Who is affected?']),(256,70,208,90,'Change',['Penalty, restriction or story','When does it apply?']),(492,70,208,90,'Ending',['Duration, condition or task','What restores the option?'])],'edges':[(228,115,256,115),(464,115,492,115)]},
- 'budgets': {'title':'Keep the three questions separate','caption':'Appraisal multiplies chosen base creature BU and separate Item BU by quantity. Mirror credit is not another creature; execution Cost is not purchased again.','height':224,'nodes':[(20,68,208,96,'Creature BU',['Chosen base × quantity','Build spent / remaining separate']),(256,68,208,96,'Item BU',['Equipment × quantity','Do not count it twice']),(492,68,208,96,'Execution Cost',['Agreed for actual use','Mechanical / restrictive / narrative'])],'edges':[]},
+ 'budgets': {
+     'title':'Count each contribution once',
+     'caption':'Add primary base BU and External BU on each side. Include all equipment once in Item BU. Track independent actors separately.',
+     'height':224,
+     'nodes':[(20,68,208,96,'Primary base',['Traveller 127 BU','One independent actor']),
+              (256,68,208,96,'External BU',['Items 34, skiff 100','Companions 75 + 50']),
+              (492,68,208,96,'Side total',['127 + 259 = 386 BU','Three independent actors'])],
+     'edges':[(228,115,256,115),(464,115,492,115)]},
+ 'sequence': {
+     'title':'One intent, six checks, four hits',
+     'caption':'Scaling Multiattack at PB +4. Agree the whole attempt first. With an eligible d8 attack, each hit deals 4d8. Resolve defenses on each hit.',
+     'height':224,
+     'nodes':[(20,68,208,96,'Roll the count',['1d8 shows 6','Six attacks']),
+              (256,68,208,96,'Check each attack',['Four hits','Two misses']),
+              (492,68,208,96,'Roll for each hit',['4d8 per hit','16d8 across four hits'])],
+     'edges':[(228,115,256,115),(464,115,492,115)]},
 }
 
 def palette(dark):
@@ -167,7 +187,7 @@ class Cover(Flowable):
         limit=height-170-hh-deck-76
         if h>limit:w*=limit/h;h=limit
         c.drawImage(str(ROOT/a['printMaster']),(CW-w)/2,82,w,h,mask='auto')
-        c.setFont('Technical',8);c.setFillColor(colors.HexColor(p['muted']));c.drawString(0,54,'MARIUS ION  /  v0.1 alpha  /  12 OCTOBER 2026')
+        c.setFont('Technical',8);c.setFillColor(colors.HexColor(p['muted']));c.drawString(0,54,'MARIUS ION  /  v0.1 alpha  /  16 DECEMBER 2026')
         c.setFont('Body',11.5);c.drawString(0,34,'Free core book. Text and instructional diagrams: CC BY 4.0.')
         c.drawString(0,15,'swordweave.quest/books  /  '+('Dark screen edition' if self.dark else 'Light print interior'))
         c.restoreState()
@@ -232,15 +252,13 @@ class MaterialTable(Table):
 
 def table_flow(rows,s,dark):
     n=len(rows[0]);lengths=[max(min(len(plain(row[j])),100) for row in rows) for j in range(n)]
-    if n==2: ratios=[.29,.71]
+    if n==2: ratios=[.72,.28] if all(re.fullmatch(r'[0-9]+',plain(row[-1])) for row in rows[1:]) else [.29,.71]
     elif n==3:
         numeric_last=all(re.fullmatch(r'[\d.,+−–/ %]+',plain(row[-1])) for row in rows[1:])
         if numeric_last and max(lengths)>45:ratios=[.28,.57,.15]
         elif lengths[2]>45 and lengths[1]<30:ratios=[.17,.22,.61]
         elif max(lengths)>45:ratios=[.18,.40,.42]
         else:ratios=[1/n]*n
-    elif n>=4:ratios=[1/n]*n
-    elif n==4: ratios=[1/n]*n
     elif n==5: ratios=[.10,.26,.26,.26,.12]
     else:ratios=[1/n]*n
     content=[[Paragraph(inline('BU' if i==0 and c=='Suggested BU' else c),s['headcell'] if i==0 else s['cell']) for c in row] for i,row in enumerate(rows)]
@@ -291,7 +309,10 @@ def build(book,dark):
 # Shared base definitions and worked records must remain identical across books.
 def manuscript(meta):
     text=(ROOT/'docs/publications/manuscripts'/meta['file']).read_text()
-    extension_names=[name for name in meta['extensions'] if not PROOF or name.endswith('-workshops.md')]
+    title, rest=text.split('\n',1)
+    credit='\n\n'.join(['## '+CREDIT_TITLE,*CREDIT_PARAGRAPHS])
+    text=title+'\n\n'+credit+'\n\n'+rest.strip()+'\n'
+    extension_names=meta['extensions']
     insert='\n\n'.join((ROOT/'docs/publications/expanded'/name).read_text() for name in extension_names)
     boundary='## The primitive reference' if meta['slug']!='game-masters-guide' else '## Public sample encounters'
     text=text.replace(boundary,insert+'\n\n'+boundary,1)
@@ -305,31 +326,28 @@ if base(texts['players-handbook'])!=base(texts['srd']):raise ValueError('Cross-b
 records=lambda text:text.split('## Worked records',1)[1].split('## Table sheet:',1)[0].split('## Topic index',1)[0].strip()
 if len({records(t) for t in texts.values()})!=1:raise ValueError('Cross-book worked records drift')
 manifest=[];web=[]
-STATIC=ROOT/'public/books'/VERSION
-STATIC.mkdir(parents=True,exist_ok=True)
 for meta in BOOKS:
     text=texts[meta['slug']]
     if re.search(r'Editorial completeness|Working manuscript|not the complete book',text):raise ValueError('Unfinished manuscript '+meta['slug'])
     book={**meta,'blocks':parse(text)}
     book['headings']=[b for b in book['blocks'] if b['type']=='heading']
     book['words']=len(plain(text).split())
-    for theme in (False,True):
-        if WEB_ONLY:
-            result=next(p for p in json.loads((ROOT/'docs/publications/release-manifest.json').read_text())['pdfs'] if p['filename']==meta['slug']+('-dark' if theme else '')+'.pdf')
-        elif meta['slug']!='srd':
-            result=PRINT.build(book,theme,OUT,FIGURES,LAYOUT.WORKSHEETS,LAYOUT.Map,LAYOUT.MAPS,proof=PROOF)
-        elif ILLUSTRATED_ONLY:
-            result=next(p for p in json.loads((ROOT/'docs/publications/release-manifest.json').read_text())['pdfs'] if p['filename']==meta['slug']+('-dark' if theme else '')+'.pdf')
-        else:result=build(book,theme)
+    if not WEB_ONLY:
+        result=(PRINT.build(book,True,OUT,FIGURES,LAYOUT.WORKSHEETS,LAYOUT.Map,LAYOUT.MAPS,proof=PROOF)
+                if meta['slug']!='srd' else build(book,True))
         manifest.append({**result,'slug':meta['slug']})
-        if not PROOF:(STATIC/result['filename']).write_bytes((OUT/result['filename']).read_bytes())
     if meta['slug']!='srd':
         atlas=[]
         modules=PRINT.atlas_modules(book)
+        if PROOF:modules=modules[:3]
         for m in modules:
             ident='field-atlas-'+m.get('id',slugify(m['title']))
             atlas.append({'type':'heading','level':2,'text':m['title'],'id':ident})
             atlas.append({'type':'paragraph','text':'**Original worked example.** '+m['kicker']})
+            if m.get('quickFacts'):
+                atlas.append({'type':'list','ordered':False,'items':[
+                    f"**{fact['label']}** {fact['value']}" for fact in m['quickFacts']
+                ]})
             for i,section in enumerate(m['sections']):
                 atlas.append({'type':'heading','level':3,'text':section['title'],'id':ident+'-section-'+str(i+1)})
                 atlas.append({'type':'paragraph','text':section['text']})
@@ -343,8 +361,14 @@ for meta in BOOKS:
 (DATA/'maps.json').write_text(json.dumps(LAYOUT.MAPS,indent=2)+'\n')
 (DATA/'worksheets.json').write_text(json.dumps({k:{'title':v[0],'fields':v[1]} for k,v in LAYOUT.WORKSHEETS.items()},indent=2)+'\n')
 (DATA/'figures.json').write_text(json.dumps({k:{'title':v['title'],'caption':v['caption']} for k,v in FIGURES.items()},ensure_ascii=False,indent=2)+'\n')
-if not PROOF:
+if manifest and not PROOF:
     for pdf in manifest:
-        pdf['r2Key']='documents/swordweave/v0.1-alpha/'+('print-r2/' if pdf['slug']!='srd' else '')+pdf['filename']
-    (ROOT/'docs/publications/release-manifest.json').write_text(json.dumps({'edition':'v0.1 alpha','releaseDate':'2026-10-12','production':{'illustratedBooks':{'trimInches':[7.75,10.5],'innerMarginInches':0.75,'outerMarginInches':0.55},'srd':{'trimInches':[6.5,9],'intent':'Digital reference; unchanged in this print revision'},'light':'RGB digital-print interior; no bleed required','dark':'Screen reading edition','printerSpecificPdfX':False},'pdfs':manifest},indent=2)+'\n')
+        pdf['r2Key']='documents/swordweave/'+VERSION+'/playtest-2026-12-16/'+pdf['filename']
+    candidate = {
+        'edition':'v0.1 alpha',
+        'revisionDate':'2026-12-16',
+        'production':{'dark':'Screen reading edition','printerSpecificPdfX':False},
+        'pdfs':manifest,
+    }
+    (ROOT/'docs/publications/playtest-dark-manifest.json').write_text(json.dumps(candidate,indent=2)+'\n')
 print(json.dumps([{'file':a['filename'],'pages':a['pages'],'words':a['words'],'links':a['links']} for a in manifest],indent=2))

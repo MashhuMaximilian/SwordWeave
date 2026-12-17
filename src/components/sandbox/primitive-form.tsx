@@ -14,7 +14,8 @@ import { describePrimitiveDraft } from "@/lib/primitives/describe-draft";
 // The library list, live preview sidebar, and saved-records grid are NOT in this
 // component. They live in the SandboxLayout columns owned by the page.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { PrimitiveCategoryNote } from "@/components/library/primitive-category-note";
 import { useRouter } from "next/navigation";
 import type {
   ModifierOperation,
@@ -133,14 +134,14 @@ const compositionOptions: ReadonlyArray<{
   {
     value: "RANGE",
     label: "Range",
-    help: "Range is the maximum distance from the user or origin to the chosen target. Pick the nearest band that covers the intended use.",
+    help: "Range is the maximum distance from the user or origin to the chosen target. Choose the band that covers the intended use. The setting can change units. Measure movement, areas and reach consistently.",
     presets: [
       "Touch",
       "Close (10 ft)",
       "Near (30 ft)",
       "Far (60 ft)",
       "Very Far (120 ft)",
-      "Extreme (240 ft–3 miles)",
+      "Extreme (beyond Very Far to roughly 3 miles)",
     ],
   },
   {
@@ -161,7 +162,7 @@ const compositionOptions: ReadonlyArray<{
   {
     value: "DICE",
     label: "Output die",
-    help: "The output die is the die size used for damage or healing. The number of dice is scaled separately when a capability is built.",
+    help: "Grant a die type. On an ordinary hit, use the attacker’s current PB in dice. A d6 at PB +4 means 4d6 per hit. Write separate modifiers, healing or specific exceptions explicitly.",
     presets: ["1d4", "1d6", "1d8", "1d10", "1d12", "1d20"],
   },
   {
@@ -374,12 +375,12 @@ const categoryGroups = [
   ),
 }));
 
-function CategoryOptions() {
+function CategoryOptions({ compact = false }: { compact?: boolean }) {
   return categoryGroups.map((group) => (
     <optgroup key={group.label} label={group.label}>
       {group.options.map((option) => (
         <option key={option.value} value={option.value}>
-          {option.label}
+          {compact && option.value === "BOSS_ECONOMY" ? "Boss economy" : option.label}
         </option>
       ))}
     </optgroup>
@@ -978,6 +979,7 @@ export function PrimitiveForm({
   const [form, setForm] = useState<PrimitiveFormState>(
     () => contextualBlankForm,
   );
+  const categoryNoteId = useId();
   const [familyKey, setFamilyKey] = useState(() => {
     const contextual = initialCategory
       ? MARKET_FAMILIES.find((family) => family.key === initialCategory)
@@ -1564,30 +1566,29 @@ export function PrimitiveForm({
             <select
               className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2 text-sm outline-none ring-ring focus:ring-2"
               value={familyKey}
-                  onChange={(event) => {
-                    const family = MARKET_FAMILIES.find(
-                      (item) => item.key === event.target.value,
-                    );
-                    if (!family) return;
-                    setFamilyKey(family.key);
-                    updateForm("category", family.categories[0]!);
-                  }}
+              aria-describedby={categoryNoteId}
+              onChange={(event) => {
+                const family = MARKET_FAMILIES.find(
+                  (item) => item.key === event.target.value,
+                );
+                if (!family) return;
+                setFamilyKey(family.key);
+                updateForm("category", family.categories[0]!);
+              }}
             >
-              <CategoryOptions />
+              <CategoryOptions compact />
             </select>
           </label>
           <label className="block text-xs font-medium">
-            Tier
+            Tier / anchor
             <select
               className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2 text-sm outline-none ring-ring focus:ring-2"
               value={form.costTier}
-                  onChange={(event) =>
-                    updateForm("costTier", event.target.value)
-                  }
+              onChange={(event) => updateForm("costTier", event.target.value)}
             >
               {costTiers.map((tier) => (
-                <option key={tier} value={tier}>
-                  {tier}
+                <option key={tier} value={tier} title={tier}>
+                  {tier.replace(/^Tier (\d+): .*\(([\d+]+) BU anchor\)/, "$1 · $2 BU")}
                 </option>
               ))}
             </select>
@@ -1655,6 +1656,7 @@ export function PrimitiveForm({
         <select
           className="mt-1.5 h-9 w-full rounded-md border border-input bg-background px-3 text-base outline-none ring-ring focus:ring-2 md:h-10 md:text-sm"
           value={familyKey}
+          aria-describedby={categoryNoteId}
                 onChange={(event) => {
                   const family = MARKET_FAMILIES.find(
                     (item) => item.key === event.target.value,
@@ -1696,6 +1698,8 @@ export function PrimitiveForm({
         />
       </label>
       </div>
+
+      <PrimitiveCategoryNote family={familyKey} id={categoryNoteId} />
 
       <label className="v12-field-narrative block text-sm font-medium md:col-span-2">
         Verbose Narrative Rule

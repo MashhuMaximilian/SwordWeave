@@ -1,4 +1,5 @@
 "use client";
+import { recipeRole } from "@/lib/capabilities/recipe-access";
 import { Markdown } from "@/components/ui/markdown";
 import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { PhoneDraftPreview, draftEffectLinks } from "./phone-draft-preview";
@@ -65,9 +66,9 @@ export function CapabilityFormPreview({ form, slots, effects = [] }: {
     ["DOMAIN", "Domain"],
     ["RANGE", "Range"],
     ["OUTPUT", "Output die"],
-  ] as const).map(([role, label]) => ({role, label, slots: slots.filter(slot => slot.role === role || (role === "VERB" && slot.primitive.category === "VERB_TIER") || (role === "DOMAIN" && slot.primitive.category === "DOMAIN") || (role === "RANGE" && slot.primitive.category === "RANGE") || (role === "OUTPUT" && ["INTENSITY_DICE", "OUTPUT"].includes(slot.primitive.category)))}));
-  const dedicatedIds = new Set(dedicated.flatMap(group => group.slots.map(slot => slot.primitiveId)));
-  const regularSlots = slots.filter(slot => !dedicatedIds.has(slot.primitiveId));
+  ] as const).map(([role, label]) => ({role, label, slots: slots.filter(slot => recipeRole(slot) === role)}));
+  const dedicatedSlots = new Set(dedicated.flatMap(group => group.slots));
+  const regularSlots = slots.filter(slot => !dedicatedSlots.has(slot));
   return <LiveRecipeCard name={form.name} kind="Capability" icon={form} description={resolved.description.split("\n").filter(line=>!line.startsWith("Flavor domain:")&&!line.startsWith("Flavor verb:")).join("\n")} sourceOrigin={form.sourceOrigin} tags={form.tags} badges={<>
     <span data-tone="violet">{form.type}</span><span>{form.sourceType}</span><span data-tone="teal">{form.isPublic ? "Public" : "Private draft"}</span><span>{totalBu} BU{completeCost ? "" : " · direct rules"}</span>
   </>}>

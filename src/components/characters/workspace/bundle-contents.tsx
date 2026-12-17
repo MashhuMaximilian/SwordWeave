@@ -1,5 +1,6 @@
 "use client";
 import { useCharacterReadOnly } from "../character-read-only";
+import { primitiveForMembership } from "@/lib/character/workspace/composition-row";
 import { bundleBu } from "@/lib/character/workspace/model";
 import type { WorkspaceNode, WorkspaceGraph, WorkspaceEdge, EntityKey } from "@/lib/character/workspace/model";
 import { CapabilityCard } from "../capability-card";
@@ -51,8 +52,9 @@ export function BundleContents({
     .filter((e) => e.parent === node.key)
     .sort((a, b) => a.order - b.order);
   const renderEntry = (edge: WorkspaceEdge) => {
-        const child = graph.nodes.find((n) => n.key === edge.child);
-        if (!child) return null;
+        const base = graph.nodes.find((n) => n.key === edge.child);
+        if (!base) return null;
+        const child = primitiveForMembership(base, edge);
         const version = Number(child.data["workspaceVersionNumber"] ?? 1);
         const mirrored = edge.isMirrored;
         const childHasContents = graph.edges.some((candidate) => candidate.parent === child.key);
@@ -67,8 +69,10 @@ export function BundleContents({
           return (
             <CompactPrimitiveCard
               key={edge.id}
+              resourceKey={child.key}
               name={child.name}
-              version={Number.isFinite(version) ? version : 1}
+              version={child.data["workspaceVersionIssue"] ? null : Number.isFinite(version) ? version : 1}
+              rule={{name:child.name, category:String(child.data["category"] ?? ""), mechanicalRule:child.data["mechanicalRule"], mechanicalOutputText:ruleText(child, mirrored)}}
               mechanicalText={ruleText(child, mirrored)}
               narrativeText={child.description !== "null" ? child.description : null}
               mirrored={mirrored}
@@ -96,9 +100,10 @@ export function BundleContents({
         return (
           <CompactCompositeCard
             key={edge.id}
+            resourceKey={child.key}
             kind={child.kind === "effect" ? "effect" : "capability"}
             name={child.name}
-            version={Number.isFinite(version) ? version : 1}
+            version={child.data["workspaceVersionIssue"] ? null : Number.isFinite(version) ? version : 1}
             cost={bundleBu(graph, child.key)}
             state={child.kind === "effect" ? null : String(child.data["type"] ?? "")}
             description={child.description !== "null" ? child.description : null}

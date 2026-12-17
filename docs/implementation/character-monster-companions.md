@@ -9,6 +9,20 @@ First-release requirements confirmed 2026-11-24. A character can have one or mor
 3. Select **View Bestiary** to open the pinned template in the in-sheet preview when the viewer can access it. The full Bestiary link in the preview uses the same version. Keep the list and reference view available in Play.
 4. Use **Print** or **Download PDF** from the character sheet to get the character pages followed by each authorized companion's own sheet page. A companion that needs more space continues on its own labeled pages.
 
+## Bestiary roles and External BU, December 2026
+
+The [optional Bestiary profile](../../src/lib/monsters/profile.ts) records what an entry is, the roles it can fill, and who acts. Older versions without a profile still read as independent creatures with the Monster role. The profile does not change control, attachments or access. A crewed vehicle uses its operator's actions. Mixed entries and independent vehicles must name their autonomous functions. Only those functions can use the entry's own actions. Operating notes, crew size, passenger capacity and cargo Load describe the agreed limits without changing personal stats.
+
+To improve a single companion, fork its accessible template, revise the fork and attach a new copy. Carry over the agreed Vitality and persistent consequences on that copy before retiring the old attachment. Detaching preserves the original private sheet. Revising a shared template never upgrades a pinned individual. There is no automatic level, budget or healing step.
+
+In an encounter, the owner can load eligible copies from selected characters and choose who participates. A shared character gives no access to its owner's private play copies. Enter other agreed contributions manually, once per individual, including each individual's equipment. A pinned opposition row creates the specified number of distinct copies when the run starts. Assign one budget category to each participant or group, even when it fills several roles.
+
+The [side calculation](../../src/lib/encounters/budget.ts) adds Item BU, Companion BU, Vehicle BU and other external contributions to each side's base. For example, 34 equipment, 75 and 50 for two companions and 100 for one crewed cart give 259 External BU. With a 127 BU guide the total is **386 BU**. The guide and two independent companions are three actors. The cart takes no turn of its own.
+
+Save verifies linked identities, ownership, budget, equipment and autonomy against the pinned copies. Shared preparations and runs carry only the additional participants' totals. The [directory](../../src/lib/encounters/directory.ts) reads server-calculated equipment subtotals for newly saved pinned groups. When historical versions have neither a subtotal nor resolved equipment, open the preview for a full calculation. Saving again populates the subtotal for modern pinned versions. Existing Item BU fields and historical runs retain their meaning. These changes use optional JSON fields and require no data migration or GPT tool changes.
+
+The [encounter tests](../../src/lib/encounters/__tests__/external-budget.test.ts) exercise both sides and duplicate identities. The [isolated database fixture](../../src/lib/encounters/__tests__/bestiary.integration.test.ts) exercises filters, privacy, version pins, equipped copies, shared runs and historical records with fictional entries. It uses the same optional `SW_COMPANION_PGLITE_PATH` fixture as the Companion suite.
+
 ## Existing pieces to reuse
 
 - The [character sheet](../../src/components/characters/character-sheet-view.tsx) and [workspace](../../src/components/characters/workspace/character-build-workspace.tsx) already distinguish Play from Edit and show revisioned changes before saving. Add companion operations to the draft and commit them through the same save flow.

@@ -24,7 +24,7 @@
 .sw-character-pdf-status:empty {display:none;}
 .sw-character-pdf-error {color:var(--destructive);border-left:2px solid currentColor;padding-left:10px;}
 .sw-character-pdf-ready {display:flex;flex-wrap:wrap;gap:15px;margin:12px 0;font-size:13px;}
-.sw-character-pdf-ready a {text-decoration:underline;text-underline-offset:3px;}
+.sw-character-pdf-ready a {color:var(--primary);text-decoration:underline;text-underline-offset:3px;}
 .sw-character-pdf-panel footer {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;border-top:1px solid var(--border);padding-top:14px;margin-top:16px;}
 .sw-character-pdf-panel footer button.is-primary {background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);}
 .sw-character-pdf-panel button:disabled {opacity:.55;cursor:wait;}
@@ -75,3 +75,28 @@ body[data-ui="v12"] .v12-roster-card-actions:has(.sw-character-pdf-actions) {fle
 @media(max-width:520px) {.sw-character-pdf-style-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}.sw-character-pdf-style > img {height:104px;}.sw-character-pdf-style > span {min-height:31px;padding:6px 2px;font-size:11px;}.sw-character-pdf-close {width:44px;height:44px;}.sw-character-pdf-preview-dialog {width:calc(100vw - 12px);max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);}.sw-character-pdf-preview-panel {padding:12px;}.sw-character-pdf-preview-toolbar {align-items:flex-start;gap:7px;}.sw-character-pdf-preview-variants {gap:6px;}.sw-character-pdf-preview-variants button {min-height:44px;padding:8px;font-size:11px;}.sw-character-pdf-zoom {min-height:44px;white-space:nowrap;padding:6px;}.sw-character-pdf-preview-panel footer {flex-wrap:nowrap;}.sw-character-pdf-preview-canvas {max-height:calc(100dvh - 305px);}.sw-character-pdf-preview-canvas > img {max-height:calc(100dvh - 307px);}}
 @media(prefers-reduced-motion:reduce) {.sw-character-pdf-style {transition:none;}}
 @media print {.sw-character-pdf-actions,.sw-character-pdf-dialog {display:none!important;}}
+
+.sw-print-sections {grid-column:1/-1;min-width:0;border-top:1px solid var(--border);padding-top:14px;}
+.sw-print-sections h3 {margin:0 0 10px;font:600 15px/1.3 var(--font-system,var(--font-body));}
+.sw-print-sections p,.sw-print-presets span {color:var(--muted-foreground);font:400 13px/1.4 var(--font-body);margin:8px 0 0;}
+.sw-print-presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.sw-character-pdf-panel .sw-print-presets button {display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;white-space:normal;height:auto;padding:12px;border:1px solid var(--border);border-radius:5px;background:var(--background);color:var(--foreground);}
+.sw-print-presets strong,.sw-print-presets span {display:block;}
+.sw-print-presets strong {font:600 14px/1.3 var(--font-system,var(--font-body));}
+.sw-character-pdf-panel .sw-print-presets button[aria-pressed=true] {border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--card));box-shadow:inset 0 3px var(--primary);}
+.sw-character-pdf-panel .sw-print-presets button:hover {border-color:var(--primary);}
+.sw-print-sections details {margin-top:12px;padding:8px 0;border-block:1px solid var(--border);}
+.sw-print-sections summary {font-size:14px;cursor:pointer;padding:4px 0;}
+.sw-print-sections details>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:12px 0;}
+.sw-character-pdf-panel .sw-print-sections label {flex-direction:row;align-items:center;font-size:14px;font-weight:400;padding:4px 0;cursor:pointer;}
+.sw-print-sections input {accent-color:var(--primary);width:16px;height:16px;flex-shrink:0;}
+.sw-print-sections details button {margin:8px 0;font-size:13px;text-decoration:underline;}
+.sw-character-pdf-panel footer {position:sticky;bottom:0;z-index:1;padding:12px 0;background:var(--card);}
+.sw-print-view {margin-right:auto;}
+.sw-print-document {width:100%;height:clamp(20rem,56dvh,62rem);display:block;border:1px solid var(--border);background:white;}
+@media (max-width:680px) {
+  .sw-print-presets,.sw-print-sections details>div {grid-template-columns:1fr;}
+  .sw-print-view {flex-basis:100%;}
+  .sw-character-pdf-panel footer {bottom:-12px;}
+  .sw-character-pdf-panel footer button {flex-grow:1;}
+}

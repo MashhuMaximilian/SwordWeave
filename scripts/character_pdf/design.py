@@ -50,7 +50,7 @@ GROUPS = [('Physical', ['prowess', 'finesse', 'fieldcraft']),
           ('Mental', ['awareness', 'reason', 'knowledge', 'influence']),
           ('Magical', ['mysticism', 'communion', 'intuition'])]
 RANGES = ['Touch', 'Close', 'Near', 'Far', 'Very Far', 'Extreme']
-DISTANCES = ['5 ft', '5-10 ft', '30 ft', '60 ft', '120 ft', '240 ft-3 mi']
+DISTANCES = ['melee*', '10 ft', '30 ft', '60 ft', '120 ft', 'to 3 mi']
 DICE = ['None', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20']
 ACCESS = {'VERB_TIER', 'DOMAIN', 'RANGE', 'INTENSITY_DICE'}
 TIER_LABELS = {'I': 'Tier 1', 'II': 'Tier 2', 'III': 'Tier 3', 'IV': 'Tier 4'}

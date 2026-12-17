@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { aggregateCharacterSheet, type CharacterSheetInput } from '@/lib/engine/sheet';
+import { addBudgetLine, emptySubtotal, sideBudget } from '@/lib/encounters/budget';
 import { computeBUBalance } from '@/lib/engine/bu-balance';
 import type { ConditionContext } from '@/lib/engine/condition-evaluator';
 import { validateAttributes } from '@/lib/engine/practices';
 import { searchTopics } from '../guide-search';
 import {
-  NERIS_ACQUISITIONS, NERIS_EXAMPLE, NERIS_GUIDE, NERIS_ITEMS,
+  NERIS_ACQUISITIONS, NERIS_EXAMPLE, NERIS_GUIDE, NERIS_ITEMS, NERIS_COMPARISONS,
   NERIS_LEDGER_STAGES, NERIS_REASSURANCE_MODIFIER, NERIS_TREATMENT,
 } from '../neris-example';
 
@@ -104,6 +105,29 @@ describe('bounded treatment with the real sheet engine', () => {
 });
 
 describe('complete reusable Neris teaching source', () => {
+  it('keeps attack progression out of saved healing and acquisition prices', () => {
+    expect(NERIS_EXAMPLE.pb).toBe(3);
+    expect(NERIS_COMPARISONS.damage).toContain('Neris’s +1d8 adds damage and grants no die type');
+    expect(NERIS_COMPARISONS.damage).toContain('3d8 per hit at PB +3');
+    expect(NERIS_TREATMENT.outputDie).toBe('1d4');
+    expect(NERIS_COMPARISONS.supply).toContain('Do not use these counters as spell slots.');
+    expect(searchTopics(NERIS_GUIDE, '3d8 healing').map(t => t.id)).toContain('neris-treatment');
+    expect(searchTopics(NERIS_GUIDE, 'Close 2-BU').map(t => t.id)).toContain('neris-your-build');
+  });
+
+  it('uses the adjusted base budget and counts only participating gear, companions and vehicles', () => {
+    const extras = emptySubtotal();
+    const sheet = NERIS_EXAMPLE;
+    const total = () => sideBudget(sheet.budgetBu, sheet.itemBu, 1, extras);
+    expect(total()).toMatchObject({ baseBu: 100, externalBu: 14, total: 114, actors: 1 });
+    expect(NERIS_COMPARISONS.budget).toContain('100 base BU + 14 Item BU = 114 BU');
+    addBudgetLine(extras, { role: 'companion', budget: 50, itemBu: 0, independent: true });
+    addBudgetLine(extras, { role: 'vehicle', budget: 75, itemBu: 0, independent: false });
+    expect(total()).toMatchObject({ baseBu: 100, externalBu: 139, total: 239, actors: 2 });
+    expect(NERIS_COMPARISONS.convoy).toContain('139 External BU, 239 total and two actors');
+    expect(sheet.maxVitality).toBe(104);
+  });
+
   it('retains the whole seven-chapter trail and advanced/foundation qualifications', () => {
     expect(NERIS_GUIDE.map(topic => topic.id)).toEqual(['neris-concept', 'neris-foundation', 'neris-origins', 'neris-ledger', 'neris-treatment', 'neris-at-table', 'neris-your-build']);
     expect(searchTopics(NERIS_GUIDE, 'Domain-category acquisition').map(topic => topic.id)).toEqual(['neris-your-build']);

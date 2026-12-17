@@ -1,6 +1,6 @@
 # SwordWeave creator-kit asset notices
 
-v0.1 alpha · 20 October 2026
+v0.1 alpha · 16 December 2026
 
 This kit collects existing project marks, faithful publication previews, factual descriptions and any public website screenshots listed in its manifest. It preserves existing notices. It does not grant a new blanket license to artwork, branding, fonts or third-party material, nor does it represent independent playtest evidence.
 
@@ -10,7 +10,7 @@ The designated original rules and explanatory game text, including original inst
 
 The first-session run sheet and Build with Neris companion are newly authored instructional text and forms under that CC BY 4.0 notice. They are separate, printable/fillable documents with equivalent public text; they are not extracted PHB pages. Their illustrative table choices do not establish universal prices, difficulty, treatment or Cost rules.
 
-The PHB cover is an unmodified export of page 1 from the published illustrated Player’s Handbook, Interwoven edition, 19 October 2026. The other two document previews are rendered from page 1 of the current original companion PDFs, not PHB pages 7 or 53. Each preview's exact source PDF and hash are recorded in the manifest. Download the complete two-page run sheet or three-page Neris companion from `materials/`; the JPEG is only a first-page preview. The Neris preview includes separately credited heritage portraits, which retain the same notices as the full companion.
+The PHB cover is an unmodified export of page 1 from the published illustrated Player’s Handbook, Interwoven edition, original cover retained in the 16 December 2026 revision. The other two document previews are rendered from page 1 of the current original companion PDFs, not PHB pages 7 or 53. Each preview's exact source PDF and hash are recorded in the manifest. Download the complete two-page run sheet or three-page Neris companion from `materials/`; the JPEG is only a first-page preview. The Neris preview includes separately credited heritage portraits, which retain the same notices as the full companion.
 
 ## Illustrations and the complete book
 

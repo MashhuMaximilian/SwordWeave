@@ -6,7 +6,7 @@ export const ROOTED_FORD_HOSTILE = {
   grazerId: '3ff11c7b-dfb7-583e-a943-d19b7f3fcfd0',
   mira: { physical: 3, pb: 2, proficientAttribute: 'Magical', dc: 11, vitalityBefore: 12, speed: 30 },
   jackal: { budget: 25, physical: 3, pb: 2, proficientAttribute: 'Physical' },
-  rolls: { miraClashDie: 12, jackalClashDie: 8, catchDie: 8, catchDc: 10, jackalAttackDie: 9, biteDamage: 3 },
+  rolls: { miraClashDie: 12, jackalClashDie: 8, catchDie: 8, catchDc: 10, jackalAttackDie: 9, biteDice: [1, 2], biteDamage: 3 },
   state: { miraVitalityAfter: 9, reactionSlotsBefore: 1, reactionSlotsAfter: 0, movementSpent: 10, movementRemaining: 20, carryStrapsSpent: 1, medicinePouchesLost: 0 },
   steps: [
     {
@@ -31,7 +31,7 @@ export const ROOTED_FORD_HOSTILE = {
     },
     {
       title: 'The jackal still resolves its one intent',
-      body: 'Losing the Clash did not automatically cancel Jackal A. With the pack now secured, the GM pivots its still-unresolved Main Intent to a direct bite at Mira, who remains within Touch. For this illustrative ordinary bite, the table agrees 1d4 Physical piercing damage using the baseline output; that output and damage type are not printed into Driving Strike. Its Physical attack is 9 + 3 + 2 = 14 against Mira’s single DC 11: a hit. The separate d4 result is 3, so her current Vitality changes from 12 to 9. Mira has no relevant resistance in this PHB record. The hit grants no free shove, dropped item, condition, second attack or automatic upkeep repayment.',
+      body: 'Losing the Clash did not automatically cancel Jackal A. With the pack now secured, the GM pivots its still-unresolved Main Intent to a direct bite at Mira, who remains within Touch. The saved jackal has no output die listed. For this bite the table explicitly allows a d4 and Physical piercing damage. Driving Strike grants neither. The jackal has PB +2, so each ordinary hit deals 2d4. Its Physical attack is 9 + 3 + 2 = 14 against Mira’s single DC 11: a hit. The damage dice show 1 and 2 for a total of 3, so her current Vitality changes from 12 to 9. Mira has no relevant resistance in this PHB record. The hit grants no free shove, dropped item, condition, second attack or automatic upkeep repayment.',
     },
     {
       title: 'Finish the round with an exact new state',

@@ -473,7 +473,7 @@ export function EffectForm({
                 key={slot.primitiveId}
                 className="v12-author-recipe-piece flex items-center gap-2 rounded-md border border-border bg-card p-2"
               >
-                <RecipePrimitiveIdentity primitive={{...availablePrimitives.find(p => p.id === slot.primitiveId),...slot.primitive,id:slot.primitiveId}} />
+                <RecipePrimitiveIdentity mirrored={slot.isMirrored} primitive={{...availablePrimitives.find(p => p.id === slot.primitiveId),...slot.primitive,id:slot.primitiveId}} />
                 <div className="v12-recipe-member-controls flex flex-wrap items-center gap-2">
                   <button
                     type="button"

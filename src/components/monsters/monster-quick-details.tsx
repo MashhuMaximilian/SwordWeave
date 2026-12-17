@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { BestiaryOperatingDetails } from "./bestiary-operating-details";
+import type { BestiaryProfile } from "@/lib/monsters/profile";
 import { Markdown } from "@/components/ui/markdown";
 import type { MonsterSlot, resolveMonster } from "@/lib/monsters/resolve";
 
@@ -18,7 +20,7 @@ export function MonsterQuickDetails({
   const [data, setData] = useState<{
     sheet: ReturnType<typeof resolveMonster>;
     slots: MonsterSlot[];
-    monster: { definition: { concept: string } };
+    monster: { definition: { concept: string; profile?: BestiaryProfile } };
   } | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -42,6 +44,7 @@ export function MonsterQuickDetails({
   }, [id, version]);
   return (
     <>
+      {data && <BestiaryOperatingDetails profile={data.monster.definition.profile} />}
       <Markdown copyRole="narrative">
         {data?.monster.definition.concept || concept}
       </Markdown>

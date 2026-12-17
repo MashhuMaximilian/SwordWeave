@@ -12,6 +12,22 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'assets/character-pdf'
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 
+def folio_serifs():
+ """Unmodified local OFL faces. Keep the approved Times proportions offline."""
+ notice=OUT/'fonts/Tinos-OFL.txt'
+ if sha(notice)!='cb3382d4643e8b02c12e322c220a3c76a5020d667e4fd4e7c75e744cca6caa6b':
+  raise ValueError('Check the Tinos license notice')
+ entries=[]
+ for name,digest in [('Tinos-Regular','60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61'),
+                     ('Tinos-Italic','5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91')]:
+  font=OUT/'fonts'/(name+'.ttf')
+  if sha(font)!=digest:
+   raise ValueError(f'Check the approved {name} font')
+  entries.append({'family':name,'source':'https://github.com/google/fonts/blob/main/ofl/tinos/'+font.name,
+                  'source_sha256':digest,'weight':400,'path':str(font.relative_to(ROOT)),
+                  'sha256':digest,'notice':str(notice.relative_to(ROOT))})
+ return entries
+
 def prepare_emphasis_fonts():
  """Same-scale Aubrey emphasis, matching the approved book font process."""
  source=OUT/'fonts/Aubrey.ttf';entries=[]
@@ -50,6 +66,7 @@ def main():
   license_path=OUT/'fonts'/(name+'-OFL.txt');shutil.copy2(ROOT/notice,license_path)
   manifest['fonts'].append({'family':name,'source':str(source.relative_to(ROOT)),'source_sha256':sha(source),'weight':weight,'path':str(dest.relative_to(ROOT)),'sha256':sha(dest),'notice':str(license_path.relative_to(ROOT))})
  manifest['fonts'].extend(prepare_emphasis_fonts())
+ manifest['fonts'].extend(folio_serifs())
  approved=json.loads((ROOT/'output/publications/character-sheets-v11/manifest.json').read_text())
  for d in approved['designs']:
   folder=OUT/'styles'/d['key'];folder.mkdir(parents=True,exist_ok=True);assets=[]

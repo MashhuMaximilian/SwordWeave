@@ -1,5 +1,6 @@
 "use client";
 import { EncounterCard } from "@/components/encounters/encounter-card";
+import { playNote } from "@/lib/engine/attack-output";
 import { CompositionMechanics } from "./composition-mechanics";
 import type { ReactNode } from "react";
 import type { LibraryItem } from "@/lib/publishing/library-query";
@@ -33,13 +34,23 @@ export function LibraryCatalogueCard({ item, engagement, currentUserInternalId, 
 
     badge={<div className="sw-catalogue-row-end"><b>{item.buCost===null ? item.targetType === "COLLECTION" ? "Collection" : "Sheet" : `${item.buCost} BU`}</b><LibraryQuickDetails item={item}/><ArrowUpRight size={14} aria-hidden="true" /></div>}>
     <span className="sw-catalogue-row-summary">{catalogueSummary(item)}</span>
-    <div className="sw-catalogue-row-meta"><span>{item.targetType.replaceAll("_TEMPLATE", "").toLowerCase()} · {libraryCatalogueStatus(item)} · {libraryAuthorLabel(item)}</span><div className="sw-catalogue-row-actions" onClick={event=>event.stopPropagation()}><LikeForkBar targetType={item.targetType} targetId={item.targetId} initialLikes={item.likesCount} initialDislikes={item.dislikesCount} initialForks={item.forkCount} initialFlags={item.flagCount} initialUserReaction={item.viewerReaction !== undefined ? item.viewerReaction : engagement?.reactions[item.id] ?? null} currentUserId={currentUserInternalId} compact/></div></div>
+    <div className="sw-catalogue-row-meta"><span>{item.targetType === "MONSTER" ? item.category : item.targetType.replaceAll("_TEMPLATE", "").toLowerCase()} · {libraryCatalogueStatus(item)} · {libraryAuthorLabel(item)}</span><div className="sw-catalogue-row-actions" onClick={event=>event.stopPropagation()}><LikeForkBar targetType={item.targetType} targetId={item.targetId} initialLikes={item.likesCount} initialDislikes={item.dislikesCount} initialForks={item.forkCount} initialFlags={item.flagCount} initialUserReaction={item.viewerReaction !== undefined ? item.viewerReaction : engagement?.reactions[item.id] ?? null} currentUserId={currentUserInternalId} compact/></div></div>
   </LibraryCatalogueSurface>;
   return <LibraryCatalogueSurface className={view === "GRID" ? "sw-catalogue-grid-card" : ""} rowId={item.id} selected={selected ?? false} onSelect={() => onSelect(item)} glyph={<LibraryEntityIcon item={item} />} title={item.name} status={<span className={`v12-tag ${libraryOrigin(item) === "community" ? "v12-tag--violet" : "v12-tag--teal"}`}>{libraryCatalogueStatus(item)}</span>} badge={<span className="v12-tag">{item.buCost===null ? item.targetType === "COLLECTION" ? "Collection" : "Sheet" : `${item.buCost} BU`}</span>} footer={<div className="v12-entry-lineage"><span>{libraryAuthorLabel(item)}{item.versionNumber ? ` · v${item.versionNumber}` : ""}{item.descendantCount ? ` · ${item.descendantCount} descendants` : ""}</span><div onClick={event => event.stopPropagation()}><LikeForkBar targetType={item.targetType} targetId={item.targetId} initialLikes={item.likesCount} initialDislikes={item.dislikesCount} initialForks={item.forkCount} initialFlags={item.flagCount} initialUserReaction={item.viewerReaction !== undefined ? item.viewerReaction : engagement?.reactions[item.id] ?? null} initialFollowing={item.viewerFollowing ?? (item.authorId ? engagement?.following[item.authorId] : false) ?? false} authorId={item.authorId} authorUsername={libraryOrigin(item) === "system" ? null : item.authorUsername} currentUserId={currentUserInternalId} compact /></div></div>}>
+    {catalogueRule(item) && <p className="text-sm text-muted-foreground">{catalogueRule(item)}</p>}
+    {item.targetType === "MONSTER" && <p className="sw-bestiary-identity">{item.category}</p>}
     <LibraryQuickDetails item={item}/>{children ?? <>{item.compositionPaths?.length ? <CompositionMechanics paths={item.compositionPaths} compact onPrimitive={() => onSelect(item)}/> : null}{!item.compositionPaths?.length && item.mechanicalDescription ? <Markdown className="v12-entry-mechanical" copyRole="mechanical">{item.mechanicalDescription}</Markdown> : null}</>}{item.description ? <Markdown className="v12-entry-summary">{item.description}</Markdown> : null}
   </LibraryCatalogueSurface>;
 }
 
+function catalogueRule(item: LibraryItem) {
+  return item.targetType === "PRIMITIVE" ? playNote({
+    name: item.name, category: item.category, mechanicalOutputText: item.mechanicalDescription,
+  }) : null;
+}
 function catalogueSummary(item: LibraryItem) {
-  return (item.description || item.verboseDescription || item.mechanicalDescription || item.compositionPaths?.[0]?.mechanicalDescription || "Open the preview to explore this entry.").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").slice(0, 240);
+  const note = catalogueRule(item);
+  const description = item.description || item.verboseDescription || item.mechanicalDescription || item.compositionPaths?.[0]?.mechanicalDescription;
+  const summary = note ? [item.mechanicalDescription || description, note].filter(Boolean).join(" · ") : description;
+  return (summary || "Open the preview to explore this entry.").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").slice(0, 240);
 }

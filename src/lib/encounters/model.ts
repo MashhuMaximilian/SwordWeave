@@ -1,12 +1,15 @@
 import { z } from "zod";
 import {
+  addBudgetLine, budgetRoles, emptySubtotal, encounterUnits as units, participantSchema, participantTotals,
+  pinKey, sideBudget, uniqueParticipants, type BudgetRole, type ExternalTotals,
+} from "./budget";
+import {
   actorMarkerSchema,
   guestMarkerSchema,
   objectiveSchema,
   clockSchema,
   journalSchema,
 } from "./run-state";
-const units = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 export const phases = ["Council", "Fast", "Measured", "Heavy"] as const;
 export const encounterDefinitionSchema = z
   .object({
@@ -19,12 +22,17 @@ export const encounterDefinitionSchema = z
     budgetSource: z
       .enum(["manual", "characters", "override"])
       .default("manual"),
-    characterIds: z.array(z.uuid()).max(30).default([]),
+    characterIds: z.array(z.uuid().toLowerCase()).max(30).default([]),
+    // Historical encounters contain only partyItemBu and pinned opponents.
+    // Additional participants and pin assignments live in the preparation,
+    // leaving encounter_entries and its version/quantity semantics untouched.
+    participants: z.array(participantSchema).max(400).optional(),
+    oppositionRoles: z.record(z.string().max(64), z.enum(budgetRoles)).optional(),
     entries: z
       .array(
         z
           .object({
-            templateId: z.uuid(),
+            templateId: z.uuid().toLowerCase(),
             version: z.number().int().positive(),
             quantity: z.number().int().min(1).max(200),
           })
@@ -43,6 +51,17 @@ export const encounterDefinitionSchema = z
       });
     if (new Set(d.characterIds).size !== d.characterIds.length)
       c.addIssue({ code: "custom", message: "Duplicate party character." });
+    const pins = new Set(d.entries.map(pinKey));
+    if (Object.keys(d.oppositionRoles ?? {}).some(key => !pins.has(key)))
+      c.addIssue({ code: "custom", message: "Remove the assignment for an absent opponent." });
+    if (d.participants?.some(row => row.characterId &&
+      (row.side !== "party" || !d.characterIds.includes(row.characterId))))
+      c.addIssue({ code: "custom", message: "An attached participant requires a selected party character." });
+    try {
+      uniqueParticipants(d.participants ?? []);
+    } catch (error) {
+      c.addIssue({ code: "custom", message: (error as Error).message });
+    }
     if (
       new Set(d.entries.map((e) => `${e.templateId}:${e.version}`)).size !==
       d.entries.length
@@ -53,7 +72,10 @@ export const encounterDefinitionSchema = z
           "Adjust the quantity of an existing creature instead of adding it twice.",
       });
   });
-export type EncounterDefinition = z.infer<typeof encounterDefinitionSchema>;
+export type EncounterDefinition = z.infer<typeof encounterDefinitionSchema> & {
+  /** Read projection only. Never accepted by the strict save schema. */
+  externalTotals?: ExternalTotals;
+};
 export type CreatureSummary = {
   imageUrl?: string | null;
   templateId: string;
@@ -64,16 +86,19 @@ export type CreatureSummary = {
   maximum: number;
   environment?: string;
   role?: string;
+  classification?: string;
+  independent?: boolean;
+  budgetRole?: BudgetRole;
   tactics?: string;
   unavailable?: boolean;
 };
-export function appraiseEncounter(
-  d: EncounterDefinition,
+export function appraiseRoster(
+  d: Pick<EncounterDefinition, "entries" | "oppositionRoles">,
   creatures: CreatureSummary[],
+  support = emptySubtotal(),
 ) {
-  let enemyBu = 0,
-    enemyItemBu = 0,
-    count = 0,
+  const roster = { ...support };
+  let count = 0,
     largest = 0,
     missing = false;
   for (const e of d.entries) {
@@ -85,20 +110,30 @@ export function appraiseEncounter(
       missing = true;
       continue;
     }
-    enemyBu += c.budget * e.quantity;
-    enemyItemBu += c.itemBu * e.quantity;
-    largest = Math.max(largest, c.budget);
+    const role = d.oppositionRoles?.[pinKey(e)] ?? c.budgetRole ?? "primary";
+    addBudgetLine(roster, {
+      role, budget: c.budget, itemBu: c.itemBu, independent: c.independent ?? true,
+    }, e.quantity);
+    if (role === "primary") largest = Math.max(largest, c.budget);
   }
-  const enemyTotal = enemyBu + enemyItemBu;
-  if (!Number.isSafeInteger(enemyTotal))
-    throw new Error("Encounter BU exceeds numeric safety.");
-  const partyTotal =
-    d.partyBu !== null && d.partyItemBu !== null
-      ? d.partyBu + d.partyItemBu
-      : null;
-  if (partyTotal !== null && !Number.isSafeInteger(partyTotal))
-    throw new Error("Party BU exceeds numeric safety.");
   return {
+    opposition: sideBudget(0, 0, 0, roster), count, missing,
+    largestShare: roster.baseBu ? largest / roster.baseBu : 0,
+  };
+}
+export function appraiseEncounter(
+  d: EncounterDefinition,
+  creatures: CreatureSummary[],
+) {
+  const source = d.externalTotals ?? participantTotals(d.participants);
+  const party = sideBudget(d.partyBu, d.partyItemBu, d.partySize, source.party);
+  const { opposition, count, missing, largestShare } = appraiseRoster(d, creatures, source.opposition);
+  const enemyBu = opposition.baseBu!;
+  const enemyItemBu = opposition.itemBu!;
+  const enemyTotal = opposition.total!;
+  const partyTotal = party.total;
+  return {
+    party, opposition,
     enemyBu,
     enemyItemBu,
     enemyTotal,
@@ -111,8 +146,25 @@ export function appraiseEncounter(
       partyTotal !== null && partyTotal > 0 && !missing
         ? enemyTotal / partyTotal
         : null,
-    largestShare: enemyBu ? largest / enemyBu : 0,
+    largestShare,
   };
+}
+/** A run has one record per pinned copy. Preserve the role assigned when the
+ * run began without reloading current templates or using current Vitality. */
+export function appraiseRun(
+  party: Omit<EncounterDefinition, "entries">,
+  members: readonly {
+    id: string; name: string; budget?: number; itemBu?: number; unavailable?: boolean;
+    budgetRole?: BudgetRole; independent?: boolean;
+  }[],
+) {
+  const entries = members.map(member => ({ templateId: member.id, quantity: 1, version: 1 }));
+  return appraiseEncounter({ ...party, entries, oppositionRoles: {} }, members.map(member => ({
+    templateId: member.id, version: 1, name: member.name, maximum: 0,
+    budget: member.budget ?? 0, itemBu: member.itemBu ?? 0,
+    unavailable: Boolean(member.unavailable || member.budget === undefined || member.itemBu === undefined),
+    budgetRole: member.budgetRole ?? "primary", independent: member.independent ?? true,
+  })));
 }
 export const runMutationSchema = z
   .object({

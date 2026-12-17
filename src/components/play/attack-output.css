@@ -1,0 +1,36 @@
+.sw-attack-output {
+  min-width: 0;
+  grid-column: 1 / -1;
+  padding: .8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  background: var(--card);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+  container: sw-attack / inline-size;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.sw-attack-output summary { cursor:pointer; font-family:var(--font-syne),sans-serif; font-size:.92rem; font-weight:700; }
+.sw-attack-output strong { color:var(--primary); }
+.sw-attack-output summary span { margin-right:.6rem; }
+.sw-attack-output p, .sw-attack-output ol, .sw-attack-output ul { margin:.6rem 0; }
+.sw-attack-output ol { padding-left:1.55rem; list-style:decimal; max-height:11rem; overflow:auto; }
+.sw-attack-output li { margin:.25rem 0; }
+.sw-attack-output .sw-attack-review { border-inline-start:2px solid var(--primary); padding-left:.75rem; }
+.sw-attack-inputs { display:grid; grid-template-columns:minmax(0,1fr); align-items:end; gap:.45rem 1rem; }
+@container sw-attack (min-width: 28rem) {
+  .sw-attack-inputs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container sw-attack (min-width: 46rem) {
+  .sw-attack-inputs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .sw-attack-inputs:has(label:nth-child(4):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+.sw-attack-output label { display:grid; min-width:0; gap:.3rem; padding:.2rem 0; font-size:.9rem; }
+.sw-attack-output :is(select,input,button) { min-width:0; max-width:100%; min-height:2.65rem; font-size:1rem; border:1px solid var(--border); color:var(--foreground); background:var(--background); padding:.38rem .55rem; border-radius:.4rem; }
+.sw-attack-output :is(select,input) { width:100%; }
+.sw-attack-output button { display:inline-flex; align-items:center; gap:.4rem; font-weight:600; color:var(--primary); margin:.4rem .4rem 0 0; cursor:pointer; }
+.sw-attack-output .sw-attack-total { display:block; font-size:1.15rem; line-height:1.4; margin:.6rem 0 .1rem; }
+.sw-attack-output button:hover { border-color:currentColor; }
+.sw-attack-output :disabled { opacity:.6; cursor:default; }
+.sw-attack-output :focus-visible { outline:2px solid var(--primary); outline-offset:2px; }

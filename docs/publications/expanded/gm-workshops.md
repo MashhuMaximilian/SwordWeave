@@ -162,7 +162,7 @@ Braced Resistance is an authored conditional defense with a proposed 8-BU price.
 
 **Guiding Wall.** Use Water, Verb II, Near, and Structure II to organize a located band of existing water into a temporary directed obstruction. State shape, affected route, opposition, and continuation. The normal example is a short lane beside the gate, maintained while braced. It does not automatically immobilize every creature or negate attacks; resolve actual crossings and interference.
 
-**Pressure Strike.** Project existing water along a path within 30 ft. Attack +5 against the target's DC; normal hit expression 1d8 Magical Water. Cover applies to the projected path. Larger output or additional targets needs appraisal, not an automatic extra Main Intent.
+**Pressure Strike.** Project existing water along a path within 30 ft. Roll an attack at +5 against the target's DC. A hit deals 3d8 Magical Water at PB +3. Cover applies to the actual path. Appraise larger output or additional targets before rolling.
 
 **Equipment.** A Medium fixed-hook brace has Item BU 4, Load 2, and two final equipped slots. Its authored rule gives +2 to Prowess checks to hold a gate while the hook is firmly anchored; it affects that check, not Physical. Such qualifying Prowess is +6. Item BU stays separate from the 52 creature BU. Unequipping it removes the conditional equipment contribution and frees its slots, but its carried Load remains.
 
@@ -188,7 +188,7 @@ Base budget 225; rank 3; nine base attribute points allocated Physical 4, Mental
 
 The conditional scope and 8/12-BU custom prices are example authoring choices. The large remaining budget is not converted into automatic damage, extra phases, or secret abilities. Its base foundation already differs greatly from a low-budget creature. You can develop the record further through real acquisitions when the campaign needs that, rather than spending numbers merely to fill a bar.
 
-**Hammer Sweep.** Manipulate existing metal within 60 ft through an actual supported path. Normal single-target attack +7, 1d10 Magical Metal on a hit. A line affecting several recipients is a different declared expression supported by Structure II and appraised for scale, targeting, and consequences; the normal attack line does not silently contain it.
+**Hammer Sweep.** Manipulate existing metal within 60 ft through an actual supported path. Normal single-target attack +7, 4d10 Magical Metal at PB +4 on a hit. A line affecting several recipients is a different declared expression supported by Structure II and appraised for scale, targeting, and consequences; the normal attack line does not silently contain it.
 
 **Hold the Counterweight.** Redirect a located metal counterweight to hold the central lift. Continuing the example binds one hammer arm to that task. Releasing it changes the lift's position as agreed. It is a restrictive upkeep requirement, not a compulsory Vitality payment.
 
@@ -212,17 +212,36 @@ Preparation, active play, and aftermath need different records. A compact prepar
 
 Write the objective, opening situation, visible pressure, and plausible alternatives. Put distances, barriers, resources, and sensory conditions where you can find them. A roster alone is not an encounter: it does not say why people are present or what a good outcome might be.
 
-Record Party BU and Party Item BU separately, with party size if known. Manual totals are sufficient. Linked character totals can help, but access to a sheet is not editing permission. In the digital workflow, calculated totals replace manual values only when the GM chooses to apply them; later changes should be refreshed intentionally.
+For each side record primary base BU, the External BU breakdown and the independent actor count if known. Manual totals are sufficient. Link accessible characters if useful, then explicitly apply calculated totals. Permission to view a sheet does not confer editing rights. Refresh deliberately after roster changes.
 
 Record each template's chosen base budget, exact version, Item BU, and quantity. A pinned definition makes the preparation reproducible. Updating a version can change the creature; review that change rather than assuming the same name means the same mechanics.
 
 ### Use comparisons as facts
 
-Enemy count compared with party size tells you how many independent positions and responses may matter. A budget concentrated in one creature tells you that one loss or control effect can change the scene sharply. Several support creatures can create different pressures from a single opponent with the same total.
+Comparing independent actors on each side tells you how many independent positions and responses may matter. A budget concentrated in one creature tells you that one loss or control effect can change the scene sharply. Several support creatures can create different pressures from a single opponent with the same total.
 
-For a party of three default starting characters, Party BU is 75 before equipment. Two Watchers contribute 50 creature BU and zero Item BU. If party equipment is 8 Item BU, combined party is 83 and enemy is 50. Difference is −33; ratio is 50/83. This arithmetic says nothing automatic about safety. A flood, rescue duty, surprise treatment, or difficult targeting can dominate the actual scene.
+For a party of three default starting characters, Party BU is 75 before equipment. Two Watchers contribute 50 creature BU and zero Item BU. If the only external contribution is 8 Party Item BU, combined party is 83 and enemy is 50. Difference is −33; ratio is 50/83. This arithmetic says nothing automatic about safety. A flood, rescue duty, surprise treatment, or difficult targeting can dominate the actual scene.
 
 Do not label this “easy” solely from the ratio. Describe control, area effects, support, burst, terrain, information, and alternative objectives. Comparable totals are not a promise of comparable difficulty.
+
+### Count the convoy once
+
+**Worked example.** One level 10 traveller contributes 127 base BU. Two independent companions contribute 75 and 50. The 75-BU companion is also a mount. One crewed skiff contributes 100. Equipment on the traveller, companions and skiff totals 34 Item BU. The crewed skiff needs a pilot and takes no independent action.
+
+| Entry | Party BU | Opposition BU |
+| --- | ---: | ---: |
+| Primary base | 127 | 300 |
+| Item BU | 34 | 12 |
+| Companion BU | 75 + 50 | 50 |
+| Vehicle BU | 100 | 0 |
+| Other agreed | 0 | 0 |
+| External BU | 259 | 62 |
+| Combined | 386 | 362 |
+| Independent actors | 3 | 3 |
+
+The opposition has two independent 150-BU wardens with 6 Item BU each and a single independent 50-BU companion. The companion appears on a warden's sheet and on the roster. Count its base once. The wardens are separate copies. Count both.
+
+The party brings 34 + 75 + 50 + 100 = 259 External BU. Adding 127 gives 386. The opposition brings 12 + 50 = 62 External BU. Adding 300 gives 362. The difference is 362 − 386 = −24. The ratio is 362/386, about 0.94. If another traveller boards, add that traveller and their actual contributions. The shared skiff is already counted.
 
 ### Start with independent state
 
@@ -254,7 +273,7 @@ Record who witnessed the result and which relationships changed. Ask players wha
 
 **Original teaching adventure.** A canal settlement faces rising water and a jammed sluice. Two guardians fear for a downstream spawning bed. Workers need safe access to the mechanism. This adventure teaches a visible problem, ordinary tools, supernatural access, negotiation, shared timing, and consequences that can be restrictive or environmental.
 
-**Preparation.** Use two 25-BU Canal Watchers from Worked records, no equipment, 50 total enemy creature BU. This is a starting roster, not a difficulty guarantee. A party such as the three workshop characters has 75 Party BU; record its actual equipment separately. Reduce or omit opposition if your group's needs suggest it. The guardians do not attack simply because the record contains an attack.
+**Preparation.** Use two 25-BU Canal Watchers from Worked records, no equipment, 50 total enemy creature BU. This is a starting roster, not a difficulty guarantee. A party such as the three workshop characters has 75 Party BU; record its equipment within External BU. Reduce or omit opposition if your group's needs suggest it. The guardians do not attack simply because the record contains an attack.
 
 :::map sluice
 
@@ -382,7 +401,7 @@ The chamber is 40 ft from the gallery through an open service corridor. A closed
 
 If the party chooses force or the scene escalates, give them several purposes: hold the lift, keep the archive safe, distract the Custodian, or restore the bell sequence. Killing it is not the only useful Main Intent. Different positions and dependencies keep the shared round coherent.
 
-The Custodian's normal Hammer Sweep is one target, attack +7, 1d10 Magical Metal on a hit. A larger declared expression requires the actual access and appraisal described in its record. Its Plated Resistance covers Physical Metal damage only. Other eligible sources and domains are not secretly resisted. Announce visible deflections so players can understand their options.
+The Custodian's normal Hammer Sweep is one target, attack +7, 4d10 Magical Metal at PB +4 on a hit. A larger declared expression requires the actual access and appraisal described in its record. Its Plated Resistance covers Physical Metal damage only. Other eligible sources and domains are not secretly resisted. Announce visible deflections so players can understand their options.
 
 Hold the Counterweight commits an arm. A player who makes that maintenance unnecessary may change the creature's choices; one who disrupts it may endanger the lift. Show these trade-offs before resolution. A solo threat is more interesting when the scene offers decisions than when it simply attacks until its Vitality reaches zero.
 

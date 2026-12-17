@@ -220,9 +220,9 @@ export function FabSpeedDial({
       </div>
       {workspaces.length > 0 && <div className="sw-fab__workspace-grid">
         {workspaces.map(item => <FabGridAction key={item.key} action={item} badgeCount={badgeCounts[item.key] ?? 0} onInvoke={() => setOpen(false)}/>)}
-        {creationMode === "menu" && <div className="sw-fab__create-wrap"><button type="button" className="sw-fab__create-plus" data-fab-action="create" aria-label="Create a character or monster" aria-expanded={createOpen} aria-controls="sw-fab-create-menu" onClick={() => setCreateOpen(value => !value)}><Plus size={20}/></button>{createOpen && <div id="sw-fab-create-menu" className="sw-fab__create-menu" role="group" aria-label="Create"><Link href="/characters/new" onClick={event => followLink(event, "/characters/new")}><FabIcon iconKey="lorc/cultist" alt=""/><span>Create character</span></Link>{isGameMaster&&<Link href="/monsters/new" onClick={event => followLink(event, "/monsters/new")}><FabIcon iconKey="delapouite/spiked-dragon-head" alt=""/><span>Create monster</span></Link>}</div>}</div>}
+        {creationMode === "menu" && <div className="sw-fab__create-wrap"><button type="button" className="sw-fab__create-plus" data-fab-action="create" aria-label="Create a character or Bestiary entry" aria-expanded={createOpen} aria-controls="sw-fab-create-menu" onClick={() => setCreateOpen(value => !value)}><Plus size={20}/></button>{createOpen && <div id="sw-fab-create-menu" className="sw-fab__create-menu" role="group" aria-label="Create"><Link href="/characters/new" onClick={event => followLink(event, "/characters/new")}><FabIcon iconKey="lorc/cultist" alt=""/><span>Create character</span></Link>{isGameMaster&&<Link href="/monsters/new" onClick={event => followLink(event, "/monsters/new")}><FabIcon iconKey="delapouite/spiked-dragon-head" alt=""/><span>New Bestiary entry</span></Link>}</div>}</div>}
       </div>}
-      {creationMode === "buttons" && isGameMaster && <div className="sw-fab__pair sw-fab__creators"><Link href="/characters/new" data-fab-action="create-character" onClick={event => followLink(event, "/characters/new")}><FabIcon iconKey="lorc/cultist" alt=""/><span>Create character</span></Link>{isGameMaster&&<Link href="/monsters/new" data-fab-action="create-monster" onClick={event => followLink(event, "/monsters/new")}><FabIcon iconKey="delapouite/spiked-dragon-head" alt=""/><span>Create monster</span></Link>}</div>}
+      {creationMode === "buttons" && isGameMaster && <div className="sw-fab__pair sw-fab__creators"><Link href="/characters/new" data-fab-action="create-character" onClick={event => followLink(event, "/characters/new")}><FabIcon iconKey="lorc/cultist" alt=""/><span>Create character</span></Link>{isGameMaster&&<Link href="/monsters/new" data-fab-action="create-monster" onClick={event => followLink(event, "/monsters/new")}><FabIcon iconKey="delapouite/spiked-dragon-head" alt=""/><span>New Bestiary entry</span></Link>}</div>}
       <footer className="sw-fab__utilities">
         <div className="sw-fab__utility-strip">
           {destination("home")}{destination("rules")}
@@ -260,7 +260,7 @@ export function FabSpeedDial({
 
 // The same fine outline glyphs used in the approved reference.
 function referenceIcon(key: string) {
-  if (key === "monsters") return <FabIcon iconKey="lorc/gluttonous-smile" alt="Monsters"/>;
+  if (key === "monsters") return <FabIcon iconKey="lorc/gluttonous-smile" alt="Bestiary"/>;
   if (key === "home") return <span className="sw-fab__home-logo" aria-hidden="true"/>;
   if (key === "rules") return <BookOpen size={18} strokeWidth={1.4} aria-hidden="true"/>;
   const paths: Record<string, string> = {
@@ -409,7 +409,7 @@ export const NAV_LINKS: FabItem[] = [
     href: "/characters",
   },
   { kind: "link", key: "collections", label: "Collections", icon: <FabIcon iconKey="delapouite/bookshelf" alt="Collections" />, href: "/library/collections" },
-  { kind: "link", key: "monsters", label: "Monsters", icon: <FabIcon iconKey="lorc/gluttonous-smile" alt="Monsters" />, href: "/monsters" },
+  { kind: "link", key: "monsters", label: "Bestiary", icon: <FabIcon iconKey="lorc/gluttonous-smile" alt="Bestiary" />, href: "/monsters" },
   { kind: "link", key: "rules", label: "Play guide", icon: <FabIcon iconKey="delapouite/rule-book" alt="Play guide" />, href: "/rules" },
 ];
 

@@ -1,6 +1,6 @@
 # SwordWeave System Reference Document
 
-Rules edition: **v0.1 alpha** · 12 October 2026 · Free open reference.
+Rules edition: **v0.1 alpha** · Revised 16 December 2026 · Free open reference.
 
 This document states the complete construction and play framework, including the base primitive families, characters, effects, capabilities, heritages, items, creatures and encounter procedures. It is a reference for play and compatible creation. The PHB teaches these procedures; the GM Guide demonstrates applying them. No fixed class system or exhaustive bestiary is required. One explicitly marked Vitality upkeep rule remains pending in this alpha.
 
@@ -54,7 +54,7 @@ BU pays for acquisition of reusable primitives. A default level 1 foundation has
 
 A primitive establishes a reusable permission or rule. Effects group ingredients or outcomes; capabilities organize complete workings. Lineage, upbringing and manifest organize ancestry, experience and current expression. Their names do not grant mechanics beyond their stated content.
 
-A character foundation requires owned positive verb and domain access in the character build; items do not satisfy this requirement. Missing range and output categories receive the zero-BU Touch and 1d4 baselines.
+A character foundation requires owned positive verb and domain access in the character build; items do not satisfy this requirement. Missing range and output categories receive the zero-BU Touch reach and d4 type, respectively.
 
 Reusing an owned primitive in another composition does not repurchase it. Deliberately acquiring additional occurrences, acquiring new ingredients and accepting permitted mirrored drawbacks require their own accounting.
 
@@ -108,9 +108,9 @@ Describe the creature's encounter purpose, senses, movement and behavior. Select
 
 **Worked construction.** A 25-BU Canal Watcher has r = 1, three base attribute points, PB 2 and baseline Vitality 13. Allocate Physical 2, Mental 0 and Magical 1. Verb II (8), Water domain I (4), Near Range (4) and d8 (4) spend 20 creature BU, leaving 5; this example has no mirror credit and no equipment. Its water manipulation is appraised through the recorded permissions. A title such as “guardian” grants no armor, extra actions or area attack.
 
-For an encounter, record the objective/situation, party BU and separate Party Item BU, any known party size, the chosen creatures and quantities. Multiply chosen base creature budgets and resolved Item BU by quantity. Compare totals, counts and concentration of budget where those facts are available. Mirror credit is not another creature's budget. Spent/remaining creature BU describes a build; encounter appraisal uses its chosen base budget.
+For an encounter, record the objective, participating copies and quantities. Compare **primary base BU + External BU** on each side. External BU is Item BU, Companion BU, Vehicle BU and any other agreed contributions added together. Use progression budgets for characters and chosen base budgets for Bestiary entries. Count each participating copy and its equipment once. Compare independent actor counts separately. See [appraisal equations](#appraisal-equations).
 
-**Worked appraisal.** Two Canal Watchers contribute 2 × 25 = 50 enemy creature BU and 0 enemy Item BU. A party with 50 Party BU and 8 Party Item BU has a combined 58; the enemy combined total is 50. Enemy minus party is −8, and the enemy/party ratio is 50/58. If party size is two, counts match; each Watcher contains half the enemy creature budget. None of these facts establishes a difficulty rating.
+**Worked appraisal.** Two Canal Watchers contribute 2 × 25 = 50 enemy creature BU and 0 External BU. A party with 50 Party BU and 8 External BU from equipment alone has a combined 58; the enemy combined total is 50. Enemy minus party is −8, and the enemy/party ratio is 50/58. If party size is two, counts match; each Watcher contains half the enemy creature budget. None of these facts establishes a difficulty rating.
 
 Comparable BU does not promise comparable difficulty. Objectives, terrain, information, control, area effects, support, burst damage and how the table applies the rules affect play. Manual party totals are sufficient; linked sheets are optional budget references. Run the encounter with the shared Council → Fast → Measured → Heavy rhythm, current creature state and agreed consequences.
 
@@ -156,6 +156,8 @@ The default debt ceiling is 4 × ceil(level / 4): 4 at levels 1–4, 8 at 5–8,
 
 **Default attack:** d20 + relevant current attribute + applicable training + attack modifiers versus the target's DC. Meet or beat the DC to hit, then resolve damage/effect separately. A miss does not apply the hit's damage unless specifically stated.
 
+**Ordinary damaging attack.** Roll as many dice of the eligible type as the attacker's current PB on each hit, then apply explicit damage modifiers. Use the same rule for characters and monsters. At PB +4, d6 means 4d6 total. The baseline adds no Strain. Respect specific authored exceptions. The hit roll, attack count and damage are separate. See [attack and save outcomes](#attack-and-save-outcomes).
+
 **Default save:** d20 + relevant current attribute + applicable saving-throw training + save modifiers versus the user's DC. Select the Physical, Mental or Magical save according to the capability/source and its actual resolution. The chosen proficient attribute grants PB to its own save; others require an actual grant to gain that training. Repeated grants of the same training do not add PB repeatedly. Success/failure follows the working's stated or agreed outcome. An attack and a save are not both required by default.
 
 **Default check:** d20 + relevant current attribute + applicable training + applicable modifiers. Meet or beat the agreed DC. A displayed combined bonus is added once.
@@ -186,7 +188,9 @@ Ordinary rounding is upward. The explicit floor in the PB formula specifies its 
 
 ### Access and use
 
-Verb and domain permissions determine eligible changes and subjects. Range and output permissions determine access to reach and die types. Selected dice count, area, targets, duration and other declared scaling can increase pressure without each requiring another purchase by default. Extra behaviors can require additional access.
+Verb and domain permissions determine eligible changes and subjects. Range and die type need appropriate access. Choose among eligible owned die types at declaration, observing any restriction of the selected working. Agree targets, shape, size, placement, duration and timing. Damage beyond the PB baseline can increase pressure. Extra behaviors can require additional access.
+
+**Improvisation.** Characters and monsters can invent an action from their permissions. A canal spirit with Water, Verb II and Near can bend a stream into a trough 20 ft away. In calm conditions that might need no roll or extra Cost. A flood can call for a check and a continuing commitment until the trough fills. Offer a smaller diversion. Making the stone trough itself could require a new purchase with available BU. Paying an execution Cost supplies no missing primitive.
 
 ### Sensory location
 
@@ -198,7 +202,7 @@ Without it, an actor can propose targeting a known spot or area and resolve unce
 
 ### Range permissions
 
-Default reference maximums are Near 30 ft, Far 60 ft and Very Far 120 ft. Extreme permits continuous reach up to approximately three miles, including nearer targets. The table can agree broader scope, including Extreme beyond three miles, with appropriate access and consequences. These permissions do not reveal targets or remove sensory/targeting requirements.
+Use Touch for self, contact or ordinary melee reach as applicable. Suggested maxima are Close about 10 ft (2 BU), Near 30 ft (4), Far 60 ft (8) and Very Far 120 ft (12). Extreme (24) continues immediately beyond Very Far to roughly three miles and includes nearer targets. Agree any greater reach with appropriate access and consequences. The table or setting determines units. Keep relative reach, areas and movement consistent. Range never establishes target location by itself.
 
 ## Combat and movement
 
@@ -208,9 +212,11 @@ Default reference maximums are Near 30 ft, Far 60 ft and Very Far 120 ft. Extrem
 
 Council coordinates intent. Fast resolves Complexity 0–1, Measured resolves 2–3 and Heavy resolves 4+. Complexity describes timing dependencies rather than damage or power. There is no default initiative roll.
 
+Use the rhythm for combat or compressed scenes when sequence matters. In a rescue, a helper can hold a ladder steady before someone climbs it. Agree which uncertainty changes and which opportunity the helper uses. One Active Contest can resolve one directly opposed effort. Resolve timing separately only when arriving first matters independently. Damage alone never interrupts an intent.
+
 One independent Reaction Slot resets at Council. A default reaction has a valid trigger, immediate Complexity 0–1 and self/touch or a single-target scope. Relevant access and actual timing still apply.
 
-Describe one coherent Main Intent and establish dependent actions. A Reaction Clash resolves colliding opposing intents within a track when timing matters: d20 + relevant attribute + applicable training/modifiers; higher acts first. On a tie the GM resolves simultaneously or follows the stronger fictional position. An Active Contest resolves a direct struggle using each side's relevant approach; higher wins the immediate struggle. Use combined practice totals once. Losing a clash does not automatically erase the Main Intent; pivot when changed circumstances require it.
+Describe one coherent Main Intent by default and establish dependent actions. Apply explicit [action economy permissions](#action-economy-permissions) at their own scope. A Reaction Clash resolves colliding opposing intents within a track when timing matters: d20 + relevant attribute + applicable training/modifiers; higher acts first. On a tie the GM resolves simultaneously or follows the stronger fictional position. An Active Contest resolves a direct struggle using each side's relevant approach; higher wins the immediate struggle. Use combined practice totals once. Losing a clash does not automatically erase the Main Intent; pivot when changed circumstances require it.
 
 For a valid reaction, pause the triggering event, resolve the response, then continue. It may occur before or after the Main Intent and does not automatically cancel its trigger.
 
@@ -245,11 +251,17 @@ Strain describes how an attempt pushes the actor and situation. Agree costs and 
 
 Maintaining a working generally spreads pressure out or lowers upfront demand compared with forcing an increased expression in one round. There is no universal discount or conversion into damage. Specify the continuation requirements and the duration/ending of any consequence.
 
-The 0–6 Strain grades guide appraisal: effortless, light effort, noticeable strain, heavy burden, dangerous instability, critical risk and catastrophic consequence. They are not automatic bills or fixed success probabilities. Consider scale, impact, dependencies/complexity, environment, opposition and urgency. Declared dice count, area, targets or duration can add pressure without each requiring another purchase by default; new behaviors may require additional access.
+The 0–6 Strain grades guide appraisal: effortless, light effort, noticeable strain, heavy burden, dangerous instability, critical risk and catastrophic consequence. They are not automatic bills or fixed success probabilities. Consider scale, impact, dependencies/complexity, environment, opposition and urgency. Increased attack output beyond the PB baseline, area, targets or duration can add pressure. New behaviors may require additional access.
 
 **Optional guidance.** Let B be the minimum evaluated composition and A the selected evaluated use. ΔCV = A − B; total CV = B + ΔCV = A. With B = 12 and A = 30, increase is 18 and total is 30. These illustrate arithmetic, not a universal spell price. CV is neither a roll bonus nor acquisition BU paid again, and numerical scaling cannot capture every contextual demand.
 
 **Core rule.** A consequence records its cause, actual change, timing/trigger and ending/recovery terms. Names do not import universal numerical packages. Agree when Cost applies and what failure means; interruption has no universal refund.
+
+### Optional custom resources
+
+Consequences with clear endings can replace a recharge. Use a counter only for a specific supply or reserve. Avoid spell-slot presets. Record the name and current value on the individual character, creature, companion or vehicle. Define how it changes, when it is spent, recovery and any maximum. A note, source and links to the relevant primitives, effects, capabilities or gear can identify a shared pool. Keep separate stock for distinct item copies when appropriate.
+
+The counter grants no permission. A reusable rule can cost BU. Spending one prepared seal may be the entire agreed Cost of closing a door. Sealing the hall requires a fresh appraisal of scope and stakes. No second consequence or automatic rest refill is required. Review a priced restriction before changing it. Preserve all unrelated restrictions.
 
 ### Upkeep
 
@@ -333,12 +345,15 @@ These are separate purchases. Verb II is not Domain II. Domain access must ident
 | Range permission | Reach | Suggested BU |
 | --- | --- | ---: |
 | Touch | Self, contact or ordinary melee reach where appropriate | 0 |
+| Close | Up to about 10 ft | 2 |
 | Near | Up to 30 ft | 4 |
 | Far | Up to 60 ft | 8 |
 | Very Far | Up to 120 ft | 12 |
 | Extreme | Continuous reach beyond Very Far, up to approximately 3 miles | 24 |
 
-Extreme has no inaccessible gap at 121–239 ft. Its upper scope can extend by DM agreement. Range never supplies knowledge of a target: locate a specific target through an applicable sense, or use a genuinely authored alternative targeting method.
+Extreme covers the first step beyond Very Far and all the way out to about three miles. Agree any greater reach with the DM. You still need a way to locate the target. Cover, obstacles and the path of a projected effect still matter.
+
+**Choose the ruler together.** Feet are a reference. Use the setting's units, a map, paces or agreed landmarks. Keep the bands distinct and use the same scale for movement, areas and reach. For example, on a map where one space is five feet, Close spans about two spaces and Near spans six. A Medium traveller with 30 ft of movement can cover six such spaces across the round.
 
 | Output die permission | Suggested BU |
 | --- | ---: |
@@ -349,7 +364,9 @@ Extreme has no inaccessible gap at 121–239 ft. Its upper scope can extend by D
 | d12 | 16 |
 | d20 | 32 |
 
-An output permission establishes a die type for an appropriate damage or healing construction. It is not an automatic attack, heal, number of dice, number of recipients or delivery method. Appraise those details for the actual use. A character without an acquired range or output category uses the Touch and 1d4 baselines.
+Read the die as a **type**. A d8 permission can support an appropriate damage or healing construction. The working supplies the behavior, targets and delivery. Where the corresponding category is absent, use free Touch or the free d4 output type.
+
+**Ordinary damaging attack.** Roll as many dice of the eligible type as the attacker's current PB on each hit. At PB +3, d8 means 3d8 total. Reaching that baseline adds no Strain. Add explicit damage modifiers as written. Check a fixed exception or an unclear source before using the default. Keep other dice, including healing, mitigation, recurring ticks, costs and attack counts, under their own rules.
 
 ### Resolution and expression families
 
@@ -363,7 +380,7 @@ An output permission establishes a die type for an appropriate damage or healing
 
 **Targeting Arrays and Dimensional Sizing** establishes eligible arrangements, selectivity and spatial relationships. Define who can be included or excluded, the shape or target rule and relevant limits. Proposed actual area and recipients still enter appraisal; a field is not automatically harmless to allies.
 
-**Intensity and Damage Dice** establishes output dice or numerical intensity. Specify damage/healing behavior, source and domain where relevant. Increasing dice count expresses scale; it does not automatically add an unrelated behavior or permission.
+**Intensity and Damage Dice** establishes output dice or numerical intensity. Give the die type, behavior, source and domain. For an ordinary damaging attack, use current PB to find the total dice per hit. Scaling above that output can add pressure. A change of behavior needs its own support.
 
 ### Character foundation families
 
@@ -408,6 +425,23 @@ These families help authors express unusual workings precisely. They are not com
 **Temporal Ordering, Durations, and Stasis** changes ordering, time relationships or suspension. Identify whose actions or effects are affected, the permitted interval and the ending terms. Specify how this interacts with Council and the tracks; avoid an undefined instruction to “take another turn.”
 
 **Boss Action Economy and Encounter Rhythms** supports an explicitly authored creature rhythm. Record extra intents, reactions, triggers or opportunities, and make them legible before they resolve. “Boss” alone grants nothing. The shared rhythm remains Council → Fast → Measured → Heavy unless the table deliberately agrees an exception.
+
+### Action economy permissions
+
+| Published primitive | Permission | BU |
+| --- | --- | ---: |
+| Core Action Multiplication (Haste Vector) | One extra Main Intent per round while active. Declare both at Council and place each on its proper track. | 16 |
+| Legendary Cadence I | One legendary action each round | 18 |
+| Legendary Cadence II | Two legendary actions each round | 32 |
+| Legendary Cadence III | Three legendary actions each round | 45 |
+| Multiattack | Two attacks with the designated attack in one Main Intent. Damage can scale. | 12 |
+| Scaling Multiattack | Roll one eligible owned die for the attack count in one Main Intent. Both count and damage can scale. | 32 |
+
+Use the selected Cadence tier. It refreshes at Council. The creature specifies which actions qualify and when they occur. Check those terms before combining grants or repeating special effects. No grant here supplies extra movement or Reaction Slots by itself.
+
+For either Multiattack, settle the whole sequence first. Declare the designated attack, targets, timing, possible count, damage, special effects, stakes and Cost. With Scaling Multiattack choose the count die at declaration and roll the count once. Check every attack separately. Each ordinary hit uses full PB dice of the applicable output type. A miss contributes no hit damage. Preserve specific exceptions. Neither sequence buys unrelated actions.
+
+A high roll within the agreement carries no surprise surcharge. Judge the possible sequence in the scene. The purpose, risk, setting and Rule of Cool all matter. A large attempt can be demanding, but no dice total fixes a Strain grade.
 
 ### Additional families
 
@@ -456,7 +490,7 @@ Her practices use the full parent attribute. Prowess, Finesse and Fieldcraft are
 | Verb Access II | Permission to change existing states/properties within owned domain access: reshape, redirect, combine, separate, transfer or stabilize | 8 |
 | Water Domain I | Grounded water is an eligible subject; no permission to control every grounded domain or abstract meaning of water | 4 |
 | Near Range | Permit eligible workings up to 30 ft; use actual target location and path | 4 |
-| d8 Output | Permit d8 output in an appropriate damage/healing construction; no automatic number of dice or new behavior | 4 |
+| d8 Output | Permit d8 for eligible damage or healing. An ordinary damaging hit at PB +2 uses 2d8. | 4 |
 | Knowledge Proficiency | Add PB to applicable Knowledge checks where that training is not already supplied | 4 |
 
 **River Caravan Upbringing** organizes Verb II, Water I and Knowledge proficiency: 16 BU of the existing ledger. It describes canal work, communal repairs and the habit of asking where a current will go. It does not add a second charge for those acquisitions.
@@ -496,7 +530,7 @@ The baseline follows r = sqrt(25/25) = 1; attribute points ceil(3r) = 3; PB 1 + 
 
 **Turn the Current.** A capability referencing Guided Water's Verb II, Water I and Near Range ingredients. Redirect or reshape existing located water within 30 ft. State the actual path, volume, recipients and opposition before resolving. This does not automatically move a creature against its will; contest or another agreed resolution can be needed.
 
-**Water Impact.** Uses those ingredients and d8 output to drive existing water into one located target within 30 ft. **Example normal expression:** 1d8 Magical Water damage, projected through the actual path. At this table it uses an attack check with Magical training, +3, against the target's DC; it does not also demand a save by default. Appraise changed volume, recipients, timing or effort separately. This sample expression grants no healing, resistance or extra actions.
+**Water Impact.** Use those ingredients and d8 output to drive existing water along a clear projected path into one located target within 30 ft. Roll the trained Magical attack at +3 against the target's DC. A hit deals **2d8 Magical Water** damage because the Watcher has PB +2. This example calls for no additional save. Appraise changed volume, recipients, timing or effort separately. The attack grants no healing, resistance or extra actions.
 
 **Behavior and tells.** The Watcher points toward the spawning bed before attacking. It prefers turning the current to injuring people. It retreats or talks when the threat to the bed ends. A dry bank deprives it of useful existing water; its unused BU does not grant water creation, armor or teleportation.
 
@@ -542,11 +576,14 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 | Reaction | One independent slot per round; valid trigger, immediate Complexity 0–1, self/touch or one target |
 | Movement | One round allowance; split among tracks/reactions as the situation permits |
 | Continuing work | One upkeep track per maintained capability; requirements of several capabilities accumulate |
-| Damage defenses | Matching resistance half rounded up; vulnerability double; immunity zero |
+| Ordinary damaging hit | Current PB dice of the eligible type per hit, plus explicit damage modifiers. Respect specific exceptions. |
+| Save | Apply the source or agreed outcomes for success and failure. Half damage requires a rule or agreement. |
+| Damage defenses | Matching resistance half rounded up, vulnerability double, immunity zero |
 | Collapse | Rescue promptly; stabilization stops dying but does not heal or wake |
 | Short rest | Finite allowance ceil(max Vitality/2); consume actual healing, carry unused recovery |
 | Long rest | Agreed overnight recovery; normally full healing, refresh short-rest allowance |
-| Purchases | Count acquisitions once; character BU, Item BU and execution Cost remain separate |
+| Purchases | Count each acquisition once. Track personal BU, equipment and execution Cost separately. |
+| Encounter | Primary base BU + External BU on each side. Count participating copies once and list independent actors. |
 
 ### Glossary
 
@@ -559,6 +596,8 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 **Capability:** a working or talent organized from actual primitives, effects and readable rules.
 
 **Clash:** a timing resolution when opposing intents meet; distinct from a contest of effort.
+
+**Companion.** An ally with an agreed relationship to a character. A tag alone grants no control or access to a private play copy.
 
 **Complexity:** the dependencies of an action, used in placing it in the shared rhythm; distinct from power or Strain.
 
@@ -574,6 +613,8 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Effect:** a reusable grouping of ingredients or outcomes; it is not an automatic new purchase.
 
+**External BU.** Equipment, participating companions, vehicles and other agreed contributions on one side of an encounter. Each contribution counts once. External BU changes the comparison only.
+
 **Heritage:** Lineage, Upbringing or Manifest: a narrative organization of actual acquired content.
 
 **Intent:** the outcome an actor wants, stated before the resolution procedure is chosen.
@@ -584,13 +625,17 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Mirror:** an eligible reversed rule with actual scope and an accepted drawback; not an unrestricted cancellation trick.
 
-**PB:** proficiency bonus. Apply applicable training once; expertise uses twice PB when granted.
+**Multiattack.** Two attacks within one Main Intent. Scaling Multiattack uses a rolled count instead. Resolve hits separately.
+
+**PB.** Proficiency Bonus. Apply training once where granted. Expertise uses twice PB where granted. An ordinary damaging attack uses the attacker's current PB for the total dice per hit.
 
 **Practice:** an approach to a check associated with an attribute; ordinary attempts do not require training.
 
 **Primitive:** a reusable permission or rule, with its own recipients, conditions and accounting.
 
 **Reaction:** an immediate eligible response through an available independent slot and actual trigger.
+
+**Resource.** An optional record of a specific supply or reserve. Agree gains, spending, timing, recovery and any maximum. A counter grants no access.
 
 **Strain:** contextual appraisal of how an attempt pushes the actor and situation, graded 0–6 as guidance.
 
@@ -602,13 +647,15 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Upkeep:** an agreed ongoing requirement of a maintained working; not necessarily damage.
 
+**Vehicle.** A conveyance whose functions may be crewed, autonomous or a mixture. Record the operator and whose action, roll and PB each function uses.
+
 **Verb:** the kind of change an extraordinary permission allows.
 
 **Vitality:** current capacity to remain in action; its maximum and current value are separate.
 
 ### Credits, rights and edition
 
-SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, digital publication 12 October 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books).
+SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, first published 12 October 2026. Revised 16 December 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books).
 
 The original rules, explanatory game text, worked examples, tables and instructional diagrams in this edition are licensed under **Creative Commons Attribution 4.0 International**: [creativecommons.org/licenses/by/4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and redistribute that material, including commercially, with appropriate attribution, a license link and an indication of changes. No royalty is required. Reuse does not imply official endorsement.
 

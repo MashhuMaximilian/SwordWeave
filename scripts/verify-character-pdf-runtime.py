@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from urllib.parse import urlsplit
 import re
 
 from PIL import Image
@@ -40,17 +41,179 @@ def near(a,b,tol=.025):
     return len(a)==len(b) and all(abs(float(x)-float(y))<tol for x,y in zip(a,b))
 
 
+def verify_rule_text(manifest, page_text):
+    """Compare each fragment on its page before reassembling any split records."""
+    pages = [norm(text) for text in page_text]
+    if "modules" in manifest.get("options", {}):
+        return verify_folio_records(manifest, pages)
+    records = {}
+    for segment in manifest['rule_segments']:
+        fragment = norm(segment.get('rendered_text', segment['text']))
+        assert fragment in pages[segment['page']-1], ('missing painted fragment', segment['ref'])
+        key = (segment['ref'], segment['name'])
+        area = segment.get('area')
+        records.setdefault(key, {}).setdefault(area, []).append(fragment)
+
+    def contains(record, expected, area=None):
+        editions = records.get((record.get('ref'), record['name']), {})
+        # A ledger and the full reference may both contain this acquisition.
+        # Never assemble one apparent match from two different editions.
+        return any(norm(expected) in ''.join(parts) for section, parts in editions.items()
+                   if area is None or section in (area, None))
+
+    for group, rows in manifest['source_records'].items():
+        for record in rows:
+            if record.get('body'):
+                area = 'full authored rules' if group == 'full_rules' else None
+                expected = record.get('rendered_text', record['body'])
+                assert contains(record, expected, area), ('missing full rule', record['name'])
+    for record in manifest['primitive_records']:
+        if record.get('rule'):
+            # Continuation headers interrupt a verbatim search of the whole PDF.
+            expected = record.get('rendered_text', record['rule'])
+            assert contains(record, expected), ('missing primitive', record['ref'])
+
+
+def verify_folio_records(manifest, pages):
+    """Verify authored content, not the legacy renderer's added labels.
+
+    The folio typesets ownership and component references as headers. Item
+    counts are fields on the inventory and the prose is on a separate card.
+    Look for each purchase on its own actual pages, never a similarly named
+    acquisition in a different section or a copy on the character front.
+    """
+    from character_pdf.markdown import markdown_plain
+    active = set(manifest["options"]["modules"])
+    recorded = manifest["rule_placements"]
+    fragments = manifest["rule_segments"]
+    for segment in fragments:
+        body = segment.get("rendered_text", segment["text"])
+        assert norm(body) in pages[segment["page"] - 1], ("missing painted fragment", segment["ref"])
+    names = {"full_rules": "primitives", "items": "inventory", "identity": "identity",
+             "capabilities": "compositions", "effects": "compositions"}
+    for group, records in manifest["source_records"].items():
+        if names[group] not in active:
+            continue
+        for r in records:
+            if not r.get("body"):
+                continue
+            ref = r["ref"]
+            matching = [p for p in recorded if p.get("ref") == ref and p.get("name") == r["name"]]
+            if group == "full_rules":
+                matching = [p for p in matching if p["area"] == "full authored rules"]
+                pieces = [s for s in fragments if s["area"] == "full authored rules" and s["ref"] == ref]
+                actual = "".join(norm(s.get("rendered_text", s["text"])) for s in pieces)
+                assert pieces, ("missing full rule", ref)
+                for section in r["sections"]:
+                    if section["text"] == "Table-resolved rule" and len(r["sections"]) > 1:
+                        continue
+                    assert norm(markdown_plain(section["text"])) in actual, ("lost text", ref, section["kind"])
+                if r.get("identifier"):
+                    assert any(norm(r["identifier"]) in pages[s["page"]-1] for s in pieces), ("identifier", ref)
+                continue
+            actual = "".join(pages[i-1] for i in dict.fromkeys(p["page"] for p in matching))
+            prose = r["rendered_text"]
+            if group in ("capabilities", "items"):
+                prose = prose.partition("\n")[2]
+            if prose.startswith("Owned references:"):
+                prose = prose.partition("\n")[2]
+            assert matching and norm(prose) in actual, ("missing printed text", group, ref, r["name"])
+            if group in ("effects", "capabilities"):
+                for key in r.get("refs", []):
+                    assert norm(key) in actual, ("missing linked reference", ref, key)
+            if group == "items":
+                assert norm(r["name"]) in actual, ("missing gear", ref)
+    if "primitives" in active:
+        full = {r["ref"] for r in manifest["source_records"].get("full_rules", [])}
+        assert all(r["ref"] in full for r in manifest["primitive_records"]), "acquisition missing from reference"
+
+
+def verify_navigation(reader, manifest):
+    """Check all internal destinations in the final, post-attachment document."""
+    numbers = {p.indirect_reference.idnum: i for i, p in enumerate(reader.pages, 1)}
+    links = set()
+    for i, page in enumerate(reader.pages, 1):
+        for ann in page.get("/Annots", []):
+            obj = ann.get_object()
+            if obj.get("/Subtype") != "/Link":
+                continue
+            left, bottom, right, top = map(float, obj["/Rect"])
+            assert 0 <= left < right <= float(page.mediabox.width) + .1
+            assert 0 <= bottom < top <= float(page.mediabox.height) + .1
+            action = obj.get("/A")
+            if action is not None:
+                action = action.get_object()
+                if action.get("/S") == "/URI":
+                    url = urlsplit(action["/URI"])
+                    assert url.scheme.lower() in ("https", "http") and url.netloc, ("invalid external link", i)
+                    continue
+                assert action.get("/S") == "/GoTo", ("unexpected link action", i)
+            target = obj.get("/Dest") or action["/D"]
+            dest = numbers.get(target[0].idnum)
+            assert dest, ("bad PDF target", i)
+            links.add((i, dest))
+    for entry in reader.outline:
+        assert 0 <= reader.get_destination_page_number(entry) < len(reader.pages), "bad chapter"
+    if "guide" in manifest["options"]["modules"]:
+        assert (1, 2) in links and (2, 1) in links, "missing front / guide link"
+        # The guide groups multi-page records by section. A continuation
+        # of an ally belongs to the same entry as its first page.
+        groups = {}
+        for role in manifest["roles"]:
+            section = role["role"]
+            if section in ("guide", "item capabilities"):
+                continue
+            if section in ("companion", "companion notes", "companion continuation"):
+                section = "vehicles" if role.get("vehicle") else "companions"
+            if section.startswith("workbench /"):
+                section = "workbench"
+            groups.setdefault(section, role["page"])
+        for section, first in groups.items():
+            assert (2, first) in links, ("missing chapter link", section, first)
+    return len(links)
+
+
+def painted_operations(reader, content, resources, fonts, visiting=()):
+    """Visit each painted instance, including the deferred directory on page 2.
+
+    A form has its own resources and an implicit graphics-state save/restore.
+    Looking up all image names in the parent page misses its portrait and icons.
+    """
+    for ref in resources['/Font'].values() if '/Font' in resources else ():
+        font = ref.get_object()
+        fonts.add(str(font['/BaseFont']))
+        assert '/ToUnicode' in font, ('font lacks Unicode map', font['/BaseFont'])
+        desc = font['/FontDescriptor'].get_object()
+        assert any(k in desc for k in ('/FontFile', '/FontFile2', '/FontFile3'))
+    for operands, op in ContentStream(content, reader).operations:
+        if op == b'Do':
+            obj = resources['/XObject'][operands[0]].get_object()
+            if obj['/Subtype'] == '/Form':
+                assert id(obj) not in visiting and len(visiting) < 16, 'recursive PDF form'
+                nested = obj['/Resources'] if '/Resources' in obj else resources
+                yield [], b'q', resources
+                if '/Matrix' in obj:
+                    yield obj['/Matrix'], b'cm', resources
+                yield from painted_operations(reader, obj, nested, fonts, (*visiting, id(obj)))
+                yield [], b'Q', resources
+                continue
+        yield operands, op, resources
+
+
 def verify(manifest):
     m=json.loads(Path(manifest).read_text()); path=Path(m['path'])
     assert sha(path.read_bytes())==m['sha256'], ('changed PDF',path)
     r=PdfReader(path)
     assert len(r.pages)==m['pages']
     required_notices={'Aubrey-OFL.txt','Syne-OFL.txt','Oxanium-OFL.txt','UnicaOne-OFL.txt'}
+    if 'modules' in m['options']:
+        required_notices.add('Tinos-OFL.txt')
     assert required_notices.issubset(set(r.attachments)), 'missing embedded font notice'
     if m.get('media_credits'):
         assert 'SwordWeave-image-and-icon-credits.txt' in r.attachments
     assert not r.get_fields()
-    full='\n'.join(p.extract_text() for p in r.pages)
+    page_text = [p.extract_text() for p in r.pages]
+    full='\n'.join(page_text)
     assert not any(bad in full for bad in ('\ufffd','<br/>','$undefined'))
     color_edition=m.get('options',{}).get('color',False)
     assert isinstance(color_edition,bool)
@@ -70,15 +233,10 @@ def verify(manifest):
     for page_no,page in enumerate(r.pages,1):
         width,height=map(float,(page.mediabox.width,page.mediabox.height))
         assert near((width,height),m['page_size'])
-        for ref in page['/Resources']['/Font'].values():
-            font=ref.get_object(); fonts.add(str(font['/BaseFont']))
-            assert '/ToUnicode' in font
-            desc=font['/FontDescriptor'].get_object()
-            assert any(k in desc for k in ('/FontFile','/FontFile2','/FontFile3'))
         expected=[a for a in m['art_placements'] if a['page']==page_no]
         media=[a for a in m.get('media_placements',[]) if a['page']==page_no]
         stack=[]; ctm=(1,0,0,1,0,0); active_clips=[]; path_ops=[]; pending_clip=False; found=[]
-        for operands,op in ContentStream(page.get_contents(),r).operations:
+        for operands,op,resources in painted_operations(r,page.get_contents(),page['/Resources'],fonts):
             v=[float(x) for x in operands] if op in (b'cm',b're',b'm',b'l',b'c',b'rg',b'RG',b'k',b'K') else operands
             if op==b'q': stack.append((ctm,list(active_clips)))
             elif op==b'Q': ctm,active_clips=stack.pop()
@@ -102,11 +260,12 @@ def verify(manifest):
                     curves+=any(p[0]=='c' for p in path_ops)
                 path_ops=[];pending_clip=False
             elif op==b'Do':
-                im=page['/Resources']['/XObject'][operands[0]].get_object()
-                assert im['/Subtype']=='/Image', 'unexpected nested form; extend verifier'
+                im=resources['/XObject'][operands[0]].get_object()
+                assert im['/Subtype']=='/Image', 'unknown XObject'
                 assert str(im['/ColorSpace']) in ('/DeviceGray','/DeviceRGB')
                 if not color_edition: assert str(im['/ColorSpace'])=='/DeviceGray'
                 found.append((ctm,list(active_clips),im))
+        assert not stack, 'unbalanced graphics state'
         assert len(found)==len(expected)+len(media), (path.name,page_no,'image count',len(found),len(expected)+len(media))
         remaining=list(found)
 
@@ -166,19 +325,19 @@ def verify(manifest):
         assert not remaining, 'unverified embedded image'
     if color_edition: assert color_operations>len(r.pages)*10, 'missing native color styling'
     families=' '.join(fonts).replace('-','').lower()
-    for face in ('aubrey','syne','unicaone','oxanium'): assert face in families, ('missing app font',face)
-    # Verify each painted fragment in its actual page, then reconstruct source
-    # records across panel/page labels inserted by continuation headings.
-    for segment in m['rule_segments']:
-        assert norm(segment.get('rendered_text',segment['text'])) in norm(r.pages[segment['page']-1].extract_text()), ('missing painted fragment',segment['ref'])
-    for group in m['source_records'].values():
-        for record in group:
-            painted=''.join(s.get('rendered_text',s['text']) for s in m['rule_segments'] if s['ref']==record.get('ref') and s['name']==record['name'])
-            if record.get('body'): assert norm(record.get('rendered_text',record['body'])) in norm(painted), ('missing full rule',record['name'])
-    for record in m['primitive_records']:
-        if record.get('rule'): assert norm(record.get('rendered_text',record['rule'])) in norm(full), ('missing primitive',record['ref'])
+    # Some sections have no display name. Check all actual faces above, then
+    # require the expected family for each style of text on these pages.
+    modular = 'modules' in m['options']
+    if modular:
+        for alias, face in (('Body','aubrey'),('Label','syne'),('Head','oxanium'),('Display','unicaone'),('FolioSerif','tinos')):
+            if any(t["font"] == alias for t in m["text_boxes"]):
+                assert face in families, ('missing app font',face)
+    else:
+        for face in ('aubrey','syne','unicaone','oxanium'): assert face in families, ('missing app font',face)
+    navigation = verify_navigation(r, m) if modular else None
+    verify_rule_text(m, page_text)
     for value in m['numeric_values']:
-        assert value['value'] in r.pages[value['page']-1].extract_text(), ('missing number',value)
+        assert value['value'] in page_text[value['page']-1], ('missing number',value)
     for pair in m.get('metric_pairs',[]):
         lx,ly,lr,lb=pair['label_box'];vx,vy,vr,vb=pair['value_box']
         cx,cy,cr,cb=pair['card'];sx,sy,sr,sb=pair['cell']
@@ -213,6 +372,7 @@ def verify(manifest):
                     left,right=m['fold_gutter']; assert ch['x1']<=left or ch['x0']>=right, ('actual glyph at fold',ch['text'])
                 glyphs+=1
     return {'file':str(path),'sha256':m['sha256'],'pages':len(r.pages),'color_edition':color_edition,'native_color_operations':color_operations,'images':images,'actual_clip_paths':clips,
+            'internal_page_pairs':navigation,
             'actual_curved_clips':curves,'minimum_native_ppi':round(min_ppi,2),'fonts':sorted(fonts),'glyphs':glyphs,
             'source_rules':'PASS','decoded_image_and_alpha_bytes':'PASS','transforms_and_clips':'PASS','bounds_and_fold':'PASS',
             'inline_roll_markers_and_attribute_clearance':'PASS'}

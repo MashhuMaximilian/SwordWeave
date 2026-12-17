@@ -1,7 +1,10 @@
 # Generated PDF streams must retain their exact bytes, even when ASCII encoded.
 public/press/materials/*.pdf binary
+public/press/materials/**/*.pdf binary
 public/character-sheets/**/*.pdf binary
 public/books/v0.1-alpha/quick-core-2026-10-21/*.pdf binary
 
 # Preserve the upstream formatting of supplied font license notices.
 docs/publications/quick-core/font-notices/*.txt whitespace=-blank-at-eol
+assets/character-pdf/fonts/*-OFL.txt -text whitespace=-blank-at-eol
+public/licenses/*-OFL.txt -text whitespace=-blank-at-eol

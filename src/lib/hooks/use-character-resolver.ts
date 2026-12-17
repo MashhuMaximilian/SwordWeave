@@ -21,6 +21,8 @@ import { useCharacterSupplyGraph } from "./use-character-supply-graph";
 import { effectiveAvailability, instanceSupplyPaths } from "@/lib/character/workspace/model";
 import { activeRestrictions } from "@/lib/character/consequences/types";
 import { useMemo } from "react";
+import { attackAccess, type AttackAccess, type AttackSource } from "@/lib/engine/attack-output";
+import { characterAttackSource, itemAttackSources } from "@/lib/character/attack-source";
 import type { RuntimeCondition } from "./use-runtime-conditions";
 import { applyConditionOverrides, runtimeConditionModifiers } from "@/lib/character/condition-overrides";
 import type { HardModifier } from "@/types/swordweave";
@@ -48,6 +50,7 @@ export interface UseCharacterResolverInput {
   };
   primitiveLinks: ReadonlyArray<{
     instanceId?: string;
+    versionId?: string | null;
     directSource?: string | null;
     originItemId?: string | null;
     primitiveId: number;
@@ -62,6 +65,8 @@ export interface UseCharacterResolverInput {
       category: string;
       isMirrorable: boolean;
       mirrorVector: string | null;
+      mechanicalRule?: unknown;
+      mechanicalOutputText?: string | null | undefined;
       hardModifiers: readonly unknown[];
     };
   }>;
@@ -75,6 +80,7 @@ export interface UseCharacterResolverInput {
    */
   offCapabilityIds?: ReadonlySet<string>;
   offEffectIds?: ReadonlySet<string>;
+  activeItemCapabilities?: ReadonlySet<string> | undefined;
   /**
    * Phase 8.L round 49 (Mashu 2026-08-14): runtime conditions
    * (FAB scratchpad). Each active condition contributes its
@@ -102,6 +108,9 @@ export interface UseCharacterResolverInput {
 }
 
 export interface UseCharacterResolverResult {
+  attackAccess: AttackAccess;
+  /** Same order as primitiveLinks. The play drawer must respect unavailable supply paths. */
+  activeSlots: boolean[];
   /** Re-evaluate the same active slots when a proficient attribute is selected in the drawer. */
   resolveForAttribute: (attribute: "physical" | "mental" | "magical") => ResolvedModifiers;
   maxVitality?: number;
@@ -155,6 +164,8 @@ export function useCharacterResolver(
         isToggledOff: false,
       }));
 
+    const names = new Map(graph?.nodes.map(n => [n.key, n.name]));
+    const sources: AttackSource[] = [];
     const slots: ResolvedPrimitiveSlot[] = input.primitiveLinks.map((link, index) => {
       // Phase 8.L round 38: derive live toggle state from the
       // localStorage-fed sets. A primitive is OFF when:
@@ -170,8 +181,10 @@ export function useCharacterResolver(
         link.originEffectId !== null &&
         offEff.has(link.originEffectId);
       const paths = pathsByLink?.[index] ?? [];
-      const toggledOff = graph
-        ? !effectiveAvailability(`primitive:${link.primitiveId}`, paths, restrictions, offCap, offEff).available
+      const available = graph && effectiveAvailability(`primitive:${link.primitiveId}`, paths, restrictions, offCap, offEff, input.activeItemCapabilities);
+      sources.push(characterAttackSource(link, index, available?.availablePaths.filter(path => !path.item) ?? [], names));
+      const toggledOff = available
+        ? !available.available
         : fromCapOff || fromEffOff || restrictions.some(r => r.kind === "primitive" && r.entityId === String(link.primitiveId));
       return {
         primitiveId: link.primitive.id,
@@ -212,6 +225,8 @@ export function useCharacterResolver(
 
     const r = resolveModifiers(resolverInput, input.sourceNames);
     return {
+      activeSlots: slots.map(slot => !slot.isToggledOff && !slot.isMirrored),
+      attackAccess: attackAccess(graph ? [...sources, ...itemAttackSources(graph, input.primitiveLinks, restrictions, offCap, offEff, input.activeItemCapabilities)] : sources),
       resolveForAttribute: (attribute: "physical" | "mental" | "magical") =>
         resolveModifiers({ ...resolverInput, chosenAttribute: attribute }, input.sourceNames),
       maxVitality: Math.max(0, Math.ceil((10 + (r.totals["proficiency_bonus"] ?? input.pb)) * input.level + (r.totals["max_vitality"] ?? 0))),
@@ -235,6 +250,7 @@ export function useCharacterResolver(
     input.sourceNames,
     input.offCapabilityIds,
     input.offEffectIds,
+    input.activeItemCapabilities,
     input.runtimeConditions,
     input.conditionContext,
   ]);

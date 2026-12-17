@@ -1,4 +1,6 @@
 import type { EntityKey } from "@/lib/character/workspace/model";
+import { bestiaryIdentityColumn } from "@/lib/monsters/profile-filters";
+import { bestiarySummary, type BestiaryIdentity } from "@/lib/monsters/profile";
 import { monsterArtwork } from "@/lib/monsters/art";
 import { sql } from "drizzle-orm";
 import { monsters } from "@/db/schema/monsters";
@@ -13,6 +15,7 @@ export const monsterLibraryColumns = {
  id:monsters.id,userId:monsters.userId,name:monsters.name,description:monsters.description,
  visibility:monsters.visibility,createdAt:monsters.createdAt,forkedFromId:monsters.forkedFromId,
  version:monsters.version,budget:sql<number>`(${monsters.definition}->>'budget')::integer`,
+ profile:bestiaryIdentityColumn(monsters.definition),
  size:sql<string>`${monsters.definition}->>'size'`,
  sourceOrigin:sql<string|null>`${monsters.definition}->>'sourceOrigin'`,
  compositionReferences:sql<MonsterReference[] | null>`${monsters.definition}->'references'`,
@@ -20,7 +23,7 @@ export const monsterLibraryColumns = {
  compositionSlots:sql<MonsterSlot[] | null>`${monsters.definition}->'resolvedSlots'`,
  imageUrl:sql<string|null>`${monsters.definition}->>'imageUrl'`,
 };
-export type MonsterLibraryRow={id:string;userId:string;name:string;description:string;visibility:"PUBLIC"|"FOLLOWERS_ONLY"|"PRIVATE";createdAt:Date;forkedFromId:string|null;version:number;budget:number;size:string;compositionReferences?:MonsterReference[]|null;compositionPins?:MonsterComponentPin[]|null;compositionSlots?:MonsterSlot[]|null;imageUrl?:string|null;sourceOrigin?:string|null};
+export type MonsterLibraryRow={id:string;userId:string;name:string;description:string;visibility:"PUBLIC"|"FOLLOWERS_ONLY"|"PRIVATE";createdAt:Date;forkedFromId:string|null;version:number;budget:number;size:string;profile?:BestiaryIdentity|null;compositionReferences?:MonsterReference[]|null;compositionPins?:MonsterComponentPin[]|null;compositionSlots?:MonsterSlot[]|null;imageUrl?:string|null;sourceOrigin?:string|null};
 export function monsterLibraryPublication(row: Pick<MonsterLibraryRow, "userId" | "createdAt" | "visibility" | "forkedFromId">) {
   return {
     publishedAt: row.visibility === "PRIVATE" ? null : row.createdAt,
@@ -41,7 +44,7 @@ export function monsterToLibraryItem(row:MonsterLibraryRow):LibraryItem {
  })));
 
  return {id:`MONSTER:${row.id}`,targetType:"MONSTER",targetId:row.id,name:row.name,description:row.description,
- compositionPaths, mechanicalDescription:`${row.size.toLowerCase()} · ${row.budget} BU budget`,category:"Monster / NPC",buCost:row.budget,
+ compositionPaths, mechanicalDescription:`${row.size.toLowerCase()} · ${row.budget} BU budget`,category:bestiarySummary(row.profile),buCost:row.budget,
  authorId:row.userId,authorUsername:null,authorDisplayName:null,authorAvatarUrl:null,authorIsAdmin:false,
  ...monsterLibraryPublication(row),visibility:row.visibility,versionNumber:row.version,
  likesCount:0,dislikesCount:0,forkCount:0,tags:[],

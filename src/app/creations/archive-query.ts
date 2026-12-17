@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
+import { bestiaryFilterSchema } from "@/lib/monsters/profile";
+import { bestiaryConditions } from "@/lib/monsters/profile-filters";
 import { collectionMembershipCondition } from "@/lib/publishing/library-query";
 
 const sources = {
@@ -23,7 +25,7 @@ export const archiveTabs = {
   collections: [],
 } satisfies Record<string, Source[]>;
 
-export const archiveFilters = z.object({
+export const archiveFilters = bestiaryFilterSchema.extend({
   tab: z.enum(["mechanics", "heritages", "characters", "monsters", "encounters", "collections"]),
   type: z.enum(["all", "primitive", "effect", "capability", "template", "item", "character", "build", "monster"]),
   status: z.enum(["draft", "all"]),
@@ -71,6 +73,7 @@ export async function archivePageKeys(owner: string, f: ArchiveFilters) {
     const target = kind === "template" ? sql`t.kind::text || '_TEMPLATE'` : sql`${type}::text`;
     const origin = kind === "monster" ? sql`CASE WHEN t.forked_from_id IS NOT NULL THEN 'fork:' END` : sql`t.source_origin`;
     const conditions = [sql`t.user_id=${owner}`];
+    if (kind === "monster") conditions.push(...bestiaryConditions(sql`t.definition`, f));
     if (f.search) conditions.push(sql`strpos(lower(t.name), lower(${f.search})) > 0`);
     if (kind === "template" && f.heritageKind !== "all") conditions.push(sql`(${target})=${f.heritageKind}`);
     if (f.kind !== "all") conditions.push(sql`coalesce(${origin} LIKE 'fork:%',false)=${f.kind === "fork"}`);

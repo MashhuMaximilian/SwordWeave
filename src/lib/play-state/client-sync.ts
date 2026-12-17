@@ -3,8 +3,10 @@ import { consequenceJson } from "@/lib/character/consequences/json";
 import { browserUuid } from "@/lib/browser-uuid";
 import type { VitalityRuntimeUpdate } from "@/lib/character/vitality-update";
 import { emitCharacterLogAdded, emitVitalityChanged } from "@/lib/character/character-events";
-import { emptyPlayState, type PlayMutation, type PlayOverrides, type PlayState, type SubjectKind } from "./model";
-export type PlaySessionSnapshot = { state: PlayState; buildRefs: string[]; ready: boolean; pending: number; status: "loading" | "saved" | "pending" | "offline" | "conflict" | "legacy" | "error"; error: string | null; conflicts: string[] };
+import { emptyPlayState, splitPlayChanges, type PlayMutation, type PlayOverrides, type PlayState, type SubjectKind } from "./model";
+import type { ResourceTarget } from "./resource-links";
+import { isResourceField } from "./resources";
+export type PlaySessionSnapshot = { state: PlayState; buildRefs: string[]; resourceTargets?: ResourceTarget[]; ready: boolean; pending: number; status: "loading" | "saved" | "pending" | "offline" | "conflict" | "legacy" | "error"; error: string | null; conflicts: string[] };
 type Session = { confirmedReadRevision?: number; accountId: string; controller: AbortController; verified: boolean; kind: SubjectKind; id: string; endpoint: string; method: "POST" | "PATCH"; users: number; snapshot: PlaySessionSnapshot; queue: PlayMutation[]; acknowledged: string[]; legacy: PlayOverrides | null; busy: boolean; applying: boolean; listeners: Set<() => void>; timer?: ReturnType<typeof setTimeout>; stop: () => void; delay: number; runtime?: VitalityRuntimeUpdate; max?: number };
 const sessions = new Map<string, Session>();
 const key = (kind: SubjectKind, id: string) => `${kind}:${id}`;
@@ -41,7 +43,7 @@ function announce(s: Session, patch: Partial<PlaySessionSnapshot> = {}) {
   if (s.kind === "CHARACTER") window.dispatchEvent(new CustomEvent("sw:consequences-sync"));
 }
 function persist(s: Session) {
-  try { localStorage.setItem(storageKey(s), JSON.stringify({ state: s.snapshot.state, buildRefs: s.snapshot.buildRefs, ready: s.snapshot.ready, runtime: s.runtime, max: s.max, queue: s.queue, acknowledged: s.acknowledged, legacy: s.legacy })); return true; }
+  try { localStorage.setItem(storageKey(s), JSON.stringify({ state: s.snapshot.state, buildRefs: s.snapshot.buildRefs, resourceTargets: s.snapshot.resourceTargets, ready: s.snapshot.ready, runtime: s.runtime, max: s.max, queue: s.queue, acknowledged: s.acknowledged, legacy: s.legacy })); return true; }
   catch { announce(s, { status: "error", error: "Browser storage is unavailable. Keep this tab open and export a session backup." }); return false; }
 }
 function readLocal(id: string, account?: string): PlayOverrides {
@@ -95,6 +97,7 @@ async function request(s: Session, operation?: PlayMutation) {
   const result = await response.json();
   if (!active(s)) throw new DOMException("Session disconnected", "AbortError");
   if (!response.ok) throw Object.assign(new Error(result.error ?? "Session sync failed."), { status: response.status, result });
+  if (Array.isArray(result.resourceTargets)) s.snapshot = { ...s.snapshot, resourceTargets: result.resourceTargets };
   if (compact && result.unchanged) return { state: s.snapshot.state };
   if (operation || result.canCheckRevision === false) delete s.confirmedReadRevision;
   else s.confirmedReadRevision = result.state.revision;
@@ -123,8 +126,8 @@ async function sync(s: Session) {
         announce(s, { status: "legacy", error: null }); persist(s); return;
       }
       s.legacy = null; install(s); persist(s);
-      // A fresh run/copy GET is already authoritative when nothing is queued.
-      if ((s.kind === "ENCOUNTER_RUN" || s.kind === "MONSTER_PLAY_COPY") && !s.queue.length) {
+      // The authorized GET includes the current build and all play fields.
+      if (!s.queue.length) {
         announce(s, { status: "saved", error: null, conflicts: [] });
         return;
       }
@@ -133,12 +136,17 @@ async function sync(s: Session) {
     const before = s.snapshot.state.revision;
     const result = await request(s, operation); if (!active(s)) return;
     if (result.runtime) s.runtime = result.runtime; if (typeof result.max === "number") s.max = result.max;
-    if (operation) { s.acknowledged = [...new Set([...s.acknowledged, operation.opId])].slice(-256); s.queue = s.queue.filter(op => op.opId !== operation.opId); if (s.kind === "CHARACTER") emitCharacterLogAdded(s.id); }
+    if (operation) { s.acknowledged = [...new Set([...s.acknowledged, operation.opId])].slice(-256); s.queue = s.queue.filter(op => op.opId !== operation.opId); if (s.kind === "CHARACTER" && operation.changes.some(c => !isResourceField(c.field))) emitCharacterLogAdded(s.id); }
     s.snapshot = { ...s.snapshot, state: result.state, buildRefs: result.buildRefs ?? s.snapshot.buildRefs };
     // Later locally queued operations retain their original conflict baseline.
     // Only rebase fields changed by this device's acknowledged operation.
     if (operation) for (const later of s.queue) {
-      if (later.baseRevision === operation.baseRevision && later.changes.every(c => (result.state.fieldRevisions[c.field] ?? 0) <= operation.baseRevision || operation.changes.some(sent => sent.field === c.field))) later.baseRevision = result.state.revision;
+      // A retried receipt returns the latest server state, potentially including
+      // another device's newer adjustment. Never rebase over that adjustment.
+      if (later.baseRevision === operation.baseRevision && later.changes.every(c =>
+        (result.state.fieldRevisions[c.field] ?? 0) <= operation.baseRevision ||
+        operation.changes.some(sent => sent.field === c.field && equal(sent.value, result.state.overrides[c.field]))
+      )) later.baseRevision = result.state.revision;
     }
     install(s);
     if (s.kind === "CHARACTER" && result.runtime && typeof result.state.overrides.currentVitality === "number") emitVitalityChanged(s.id, result.state.overrides.currentVitality, result.max, result.runtime);
@@ -148,7 +156,12 @@ async function sync(s: Session) {
   } catch (error) {
     if (!active(s)) return;
     const e = error as Error & { status?: number; result?: { state?: PlayState; conflicts?: string[] } };
-    if (e.status === 409 && e.result?.state) {
+    if (e.status === 401 || e.status === 403 || e.status === 404) {
+      // Retain pending edits under this account, but hide cached private play data
+      // and require an authorized read again before allowing any further edits.
+      s.verified = false;
+      announce(s, { status: "error", ready: false, error: e.message, conflicts: [] });
+    } else if (e.status === 409 && e.result?.state) {
       s.snapshot = { ...s.snapshot, state: e.result.state }; install(s);
       announce(s, { status: "conflict", error: e.message, conflicts: e.result.conflicts ?? [] });
     } else announce(s, { status: !navigator.onLine || !e.status ? "offline" : "error", error: e.message });
@@ -166,7 +179,7 @@ export function connectPlayState(kind: SubjectKind, id: string, endpoint = `/api
     s = { accountId: options.accountId, controller: new AbortController(), verified: false, kind, id, endpoint, method: options.method ?? "POST", users: 0, snapshot: { ...emptyPlaySessionSnapshot, state: emptyPlayState(), buildRefs }, queue: [], acknowledged: [], legacy: null, busy: false, applying: false, listeners: new Set(), stop: () => {}, delay: 10000 };
     try {
       const raw = localStorage.getItem(storageKey(s));
-      if (raw) { const saved = JSON.parse(raw); s.snapshot = { ...s.snapshot, state: saved.state, buildRefs: saved.buildRefs ?? buildRefs, ready: saved.ready ?? true }; s.queue = saved.queue ?? []; s.acknowledged = saved.acknowledged ?? []; s.legacy = saved.legacy ?? null; if (saved.runtime) s.runtime = saved.runtime; if (typeof saved.max === "number") s.max = saved.max; }
+      if (raw) { const saved = JSON.parse(raw); s.snapshot = { ...s.snapshot, state: saved.state, buildRefs: saved.buildRefs ?? buildRefs, resourceTargets: saved.resourceTargets, ready: saved.ready ?? true }; s.queue = saved.queue ?? []; s.acknowledged = saved.acknowledged ?? []; s.legacy = saved.legacy ?? null; if (saved.runtime) s.runtime = saved.runtime; if (typeof saved.max === "number") s.max = saved.max; }
       else if (!localStorage.getItem(legacyOwnerKey(kind, id)) || localStorage.getItem(legacyOwnerKey(kind, id)) === s.accountId) {
         const old = localStorage.getItem(`sw:session:${key(kind, id)}`);
         if (old) {
@@ -195,7 +208,7 @@ export function connectPlayState(kind: SubjectKind, id: string, endpoint = `/api
           current.acknowledged = [...new Set([...current.acknowledged, ...(saved.acknowledged ?? [])])].slice(-256);
           const combined = new Map<string, PlayMutation>([...current.queue, ...(saved.queue ?? [])].map(op => [op.opId, op]));
           current.queue = [...combined.values()].filter(op => !current.acknowledged.includes(op.opId));
-          if (saved.state.revision >= current.snapshot.state.revision) current.snapshot = { ...current.snapshot, state: saved.state, ready: saved.ready, buildRefs: saved.buildRefs };
+          if (saved.state.revision >= current.snapshot.state.revision) current.snapshot = { ...current.snapshot, state: saved.state, ready: saved.ready, buildRefs: saved.buildRefs, resourceTargets: saved.resourceTargets };
           install(current); announce(current);
           // Merge rather than dropping a second tab's unacknowledged work.
           if (!equal(current.queue, saved.queue)) persist(current);
@@ -222,7 +235,7 @@ export function subscribePlaySession(kind: SubjectKind, id: string, listener: ()
 export function queuePlayChanges(kind: SubjectKind, id: string, changes: PlayMutation["changes"], source?: "manual" | "long_rest" | "short_rest") {
   const s = activeSession(kind, id); if (!s) throw new Error("Open the sheet before editing session state.");
   if (!s.snapshot.ready || s.snapshot.status === "legacy") throw new Error("Choose the session to continue before editing.");
-  for (let offset = 0; offset < changes.length; offset += 64) s.queue.push({ ...(source ? { source } : {}), opId: browserUuid(), baseRevision: s.snapshot.state.revision, changes: changes.slice(offset, offset + 64) });
+  for (const batch of splitPlayChanges(changes)) s.queue.push({ ...(source ? { source } : {}), opId: browserUuid(), baseRevision: s.snapshot.state.revision, changes: batch });
   const status = s.snapshot.status === "conflict" ? "conflict" : navigator.onLine ? "pending" : "offline";
   announce(s, { status }); persist(s); install(s); void sync(s);
 }

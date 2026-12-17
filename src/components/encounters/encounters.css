@@ -897,3 +897,48 @@ html:root body[data-ui="v12"] .sw-encounter-entry-engagement button{color:var(--
 html:root body[data-ui="v12"] .sw-encounter-entry-engagement button :is(span,svg){color:inherit!important}
 html:root body[data-ui="v12"] .sw-encounter-entry-engagement button:is(:hover,:focus-visible,[aria-pressed="true"]){background:var(--sw-metal-gold)!important;color:#17140f!important}
 @media(pointer:coarse){html:root body[data-ui="v12"] .sw-encounter-entry-engagement button{min-height:44px;min-width:44px}}
+
+/* Comparison rows describe one participating copy each. Give them the same
+   controls and drawer spacing as the existing encounter preparation. */
+.sw-encounter-participants {
+  display:grid;
+  min-width:0;
+  gap:12px;
+  padding-block:16px;
+  border-top:1px solid var(--border);
+}
+.sw-encounter-participants fieldset {
+  min-width:0;
+  display:grid;
+  gap:10px;
+}
+.sw-encounter-participants :is(h3, p, label) {margin:0;}
+.sw-encounter-participants :is(legend, strong) {overflow-wrap:anywhere;line-height:1.45;}
+.sw-encounter-participants legend {padding-block:8px;color:var(--muted-foreground);font-size:12px;}
+.sw-encounter-participants .sw-metal-button {min-width:0;white-space:normal;overflow-wrap:anywhere;}
+.sw-encounter-participant {padding-block:8px;border-block-start:1px solid var(--border);}
+.sw-encounter-participant-cost {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.sw-encounter-participant-cost input[readonly] {opacity:.85;}
+.sw-encounter-participant-cost input, .sw-encounter-assignment select {min-width:0;width:100%;}
+.sw-encounters .sw-encounter-participant .sw-encounter-independent {display:flex;align-items:center;gap:8px;}
+html:root body[data-ui="v12"] .sw-encounter-selected .sw-encounter-entry > label.sw-encounter-assignment {
+  display:grid;
+  grid-column:1/-1;
+  grid-row:2;
+  grid-template-columns:auto minmax(0, 1fr);
+  gap:.75rem;
+  align-items:center;
+  padding-inline:4px;
+}
+.sw-encounter-selected .sw-encounter-assignment select {font-size:12px;min-height:40px;}
+.sw-encounter-selected .sw-encounter-entry[data-preview-trigger]:is(:hover,:focus-within) .sw-encounter-assignment {color:#17140f;}
+.sw-encounter-readout th:first-child {width:44%;}
+.sw-encounter-catalogue-copy > small {white-space:normal;overflow-wrap:anywhere;}
+.sw-encounter-shuffle-kit > details {grid-column:1/-1;min-width:0;}
+.sw-encounter-shuffle-kit > details summary {cursor:pointer;padding-block:.5rem;}
+:is(.sw-encounter-catalogue-opener,.sw-encounter-group-creature,.sw-encounter-entry,.sw-encounter-review-creature)
+  > .v12-entry-glyph > .sw-entity-type-icon {max-width:85%;max-height:85%;}
+@media (min-width:760px) {
+  .sw-encounter-panel .sw-encounter-participant {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;}
+  .sw-encounter-panel .sw-encounter-participant > .sw-encounter-text-action {justify-self:start;}
+}

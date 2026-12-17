@@ -1,0 +1,39 @@
+{
+  "revision": "playtest-2026-12-16",
+  "status": "local candidate",
+  "pdfs": [
+    {
+      "id": "swordweave-first-session-run-sheet",
+      "pages": 2,
+      "textFields": 15,
+      "checkboxes": 6,
+      "links": 6,
+      "copyUnitsChecked": 42,
+      "wordsChecked": 515,
+      "path": "public/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf",
+      "bytes": 55591,
+      "sha256": "85c33e055bbb534c2b9495949fa3a2290cd2656bf448d8b295f091c993fbf357",
+      "markdown": "public/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.md",
+      "markdownSha256": "032671ae2b35b2a5e76ca2594def453ce43a3b9059cc5b7d14b72036376cab38",
+      "preview": "public/press/previews/playtest-2026-12-16/first-session-run-sheet.jpg",
+      "previewSha256": "6d9901c526f3bca9af547f427e713833ebd436d4e7ea35b5aca10c06c3735af9"
+    },
+    {
+      "id": "swordweave-build-with-neris",
+      "pages": 3,
+      "textFields": 4,
+      "checkboxes": 0,
+      "links": 10,
+      "copyUnitsChecked": 134,
+      "wordsChecked": 1036,
+      "path": "public/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf",
+      "bytes": 899038,
+      "sha256": "223a977c8b5094afe2e34c8c576c0d24ad0fcbd7f40cf0e79f158004ac8a0694",
+      "markdown": "public/press/materials/playtest-2026-12-16/swordweave-build-with-neris.md",
+      "markdownSha256": "f22c9e07023709eb1cc68d4e9524b22ab8149e7c9685db09e998eafe0b391464",
+      "preview": "public/press/previews/playtest-2026-12-16/build-with-neris.jpg",
+      "previewSha256": "e350b6c4669da1c280bb5053ea392bd5c438c4048418bcd3f58a9eab7d7b8d24"
+    }
+  ],
+  "checks": "A4, text, embedded display and reading fonts, portraits, links, bookmarks, unchanged field names, printable annotations, saved values and visible answers in disposable copies. No physical printer test."
+}

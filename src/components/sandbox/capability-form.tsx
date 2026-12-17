@@ -1,4 +1,6 @@
 "use client";
+import { eligibleDie, type RuleInput } from "@/lib/engine/attack-output";
+import { recipeRole as resolvedSlotRole } from "@/lib/capabilities/recipe-access";
 import { MarkdownEditor } from "@/components/ui/markdown-editor";
 import { useAtelierExperiment } from "./atelier-experiment";
 import { PhonePiecePicker } from "./phone-piece-picker";
@@ -83,8 +85,8 @@ const SLOT_ROLES = [
   "OTHER",
 ] as const;
 
-function defaultRoleForCategory(category: string): string {
-  switch (category) {
+function defaultRole(primitive: RuleInput): string {
+  switch (primitive.category) {
     case "VERB_TIER":
       return "VERB";
     case "DOMAIN":
@@ -98,9 +100,8 @@ function defaultRoleForCategory(category: string): string {
     case "DURATION":
       return "DURATION";
     case "OUTPUT":
-      return "OUTPUT";
     case "INTENSITY_DICE":
-      return "OUTPUT";
+      return eligibleDie(primitive) ? "OUTPUT" : "OTHER";
     case "CONDITION":
       return "OTHER";
     case "STRUCTURAL":
@@ -132,10 +133,6 @@ function parseTableAxisNote(notes?: string) {
   return { axis: encoded.slice(0, separator) as TableAxisKey, value: encoded.slice(separator + 1) };
 }
 
-function resolvedSlotRole(slot: Pick<CapabilitySlot, "role" | "primitive">): string {
-  const inferred = defaultRoleForCategory(slot.primitive.category);
-  return DEDICATED_ROLES.includes(inferred as DedicatedRole) ? inferred : slot.role;
-}
 
 const blankForm: CapabilityFormState = {
   name: "",
@@ -178,6 +175,7 @@ export function CapabilityForm({
     name: string;
     category: string;
     buCost: number;
+    mechanicalRule?: unknown;
     mechanicalOutputText?: string | null;
     narrativeRule?: string | null;
   }>;
@@ -226,7 +224,7 @@ export function CapabilityForm({
   const [slots, setSlots] = useState<CapabilitySlot[]>(() => {
     const seeded = initialPrimitiveIds.flatMap((id, index) => {
       const primitive = availablePrimitives.find((entry) => entry.id === id);
-      return primitive ? [{ primitiveId: id, primitive, quantity: 1, isMirrored: false, role: defaultRoleForCategory(primitive.category), sortOrder: index, slotLabel: null, ...initialPrimitiveSlots[id] }] : [];
+      return primitive ? [{ primitiveId: id, primitive, quantity: 1, isMirrored: false, role: defaultRole(primitive), sortOrder: index, slotLabel: null, ...initialPrimitiveSlots[id] }] : [];
     });
     if (seeded.length || initialCapability) return seeded;
     const touch = availablePrimitives.find((primitive) => primitive.category === "RANGE" && primitive.name.toLowerCase() === "touch range");
@@ -330,7 +328,7 @@ export function CapabilityForm({
         if (!prim) continue;
         restoredSlots.push({
           primitiveId: sid,
-          role: defaultRoleForCategory(prim.category),
+          role: defaultRole(prim),
           quantity: 1,
           sortOrder: restoredSlots.length,
           slotLabel: prim.name,
@@ -448,7 +446,7 @@ export function CapabilityForm({
   function addSlot(primitiveId: number, referenceOnly = false, metadata: CharacterSlotMetadata = {}) {
     const primitive = availablePrimitives.find((p) => p.id === primitiveId);
     if (!primitive) return;
-    const role = metadata.role ?? defaultRoleForCategory(primitive.category);
+    const role = metadata.role ?? defaultRole(primitive);
     setIsDirty(true);
     setSlots((prev) => {
       if (referenceOnly && prev.some(s=>s.primitiveId===primitiveId)) return Object.keys(metadata).length ? prev.map((slot) => slot.primitiveId === primitiveId ? { ...slot, ...metadata } : slot) : prev;
@@ -463,8 +461,9 @@ export function CapabilityForm({
         primitive,
         ...metadata,
       };
-      if (DEDICATED_ROLES.includes(role as DedicatedRole)) {
-        const retained = prev.filter((slot) => resolvedSlotRole(slot) !== role);
+      const dedicated = resolvedSlotRole(next);
+      if (DEDICATED_ROLES.includes(dedicated as DedicatedRole)) {
+        const retained = prev.filter((slot) => resolvedSlotRole(slot) !== dedicated);
         return [...retained, {...next, sortOrder: retained.length}];
       }
       return [...prev, next];
@@ -648,7 +647,9 @@ export function CapabilityForm({
   const rangeSlot = slots.find((slot) => resolvedSlotRole(slot) === "RANGE");
   const outputSlot = slots.find((slot) => resolvedSlotRole(slot) === "OUTPUT");
   const selectedRange = rangeSlot?.primitive.name.replace(/\s+Range$/i, "") || "Touch";
-  const selectedOutput = (outputSlot ? `${outputSlot.primitive.name} ${outputSlot.primitive.mechanicalOutputText ?? ""}` : "").match(/d(?:4|6|8|10|12|20)\b/i)?.[0].toLowerCase() || "None";
+  const selectedOutput = outputSlot
+    ? (!outputSlot.isMirrored && eligibleDie(outputSlot.primitive)) || "Check source"
+    : "None";
 
   const primitiveSearchText = (primitive: (typeof availablePrimitives)[number]) =>
     `${primitive.name} ${primitive.mechanicalOutputText ?? ""}`.toLowerCase();
@@ -661,8 +662,7 @@ export function CapabilityForm({
     ));
   };
   const outputPrimitive = (die: string) => availablePrimitives.find((primitive) =>
-    (primitive.category === "INTENSITY_DICE" || primitive.category === "OUTPUT") &&
-    primitiveSearchText(primitive).includes(die.toLowerCase()),
+    eligibleDie(primitive) === die.toLowerCase(),
   );
   const tableAxisSlot = (axis: TableAxisKey) => slots
     .map((slot, index) => ({ slot, index, meta: parseTableAxisNote(slot.notes) }))
@@ -703,7 +703,7 @@ export function CapabilityForm({
     if (die === "None") {
       setTableDraft((current) => ({ ...current, output: die }));
       chooseRulePrimitive("OUTPUT", null);
-      setMessage("Output die removed from Pieces.");
+      setMessage("Removed the die reference from this recipe. Check other sources and BU before saving.");
       return;
     }
     const primitive = outputPrimitive(die);
@@ -714,7 +714,7 @@ export function CapabilityForm({
         const retained = current.filter((slot) => resolvedSlotRole(slot) !== "OUTPUT");
         return [...retained, { primitiveId: primitive.id, primitive, role: "OUTPUT", quantity: 1, isMirrored: false, sortOrder: retained.length, slotLabel: primitive.name }];
       });
-      setMessage(`${primitive.name} included in Pieces. An output die requires this purchased access.`);
+      setMessage(`${primitive.name} included in Pieces. This recipe uses that die. Check dependencies and BU before removing access elsewhere.`);
     } else {
       setMessage(`No ${die} output primitive is available in this library.`);
     }
@@ -747,7 +747,7 @@ export function CapabilityForm({
               chooseRulePrimitive(role, primitive.id);
               if (role === "RANGE") setTableDraft((current) => ({ ...current, range: primitive.name.replace(/\s+Range$/i, "") }));
               if (role === "OUTPUT") {
-                const die = `${primitive.name} ${primitive.mechanicalOutputText ?? ""}`.match(/d(?:4|6|8|10|12|20)/i)?.[0];
+                const die = eligibleDie(primitive);
                 if (die) setTableDraft((current) => ({ ...current, output: die.toLowerCase() }));
               }
             }} key={primitive.id}>{primitive.name} · {primitive.buCost} BU</button>)}
@@ -837,7 +837,7 @@ export function CapabilityForm({
         <header className="mb-2 flex items-center justify-between gap-2">
           <div>
             <p className="v12-kicker">Mechanical references</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">Vocabulary, reach, and output.</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Vocabulary, reach and output. Keep separate damage bonuses in the other pieces.</p>
           </div>
           <span className="shrink-0 text-xs uppercase tracking-[0.14em] text-muted-foreground">Optional</span>
         </header>
@@ -845,7 +845,7 @@ export function CapabilityForm({
           {renderDedicatedSlot("VERB", "Verb tier", (primitive) => primitive.category === "VERB_TIER")}
           {renderDedicatedSlot("DOMAIN", "Domain", (primitive) => primitive.category === "DOMAIN")}
           {renderDedicatedSlot("RANGE", "Range", (primitive) => primitive.category === "RANGE")}
-          {renderDedicatedSlot("OUTPUT", "Output die", (primitive) => primitive.category === "INTENSITY_DICE" || primitive.category === "OUTPUT")}
+          {renderDedicatedSlot("OUTPUT", "Output die", (primitive) => !!eligibleDie(primitive))}
         </div>
       </section>
       <section className="v12-capability-primitives rounded-md border border-border bg-background p-3">
@@ -865,7 +865,7 @@ export function CapabilityForm({
                 key={`${slot.primitiveId}-${idx}`}
                 className="v12-author-recipe-piece flex items-center gap-2 rounded-md border border-border bg-card p-2"
               >
-                <RecipePrimitiveIdentity primitive={{...availablePrimitives.find(p => p.id === slot.primitiveId),...slot.primitive,id:slot.primitiveId}} />
+                <RecipePrimitiveIdentity mirrored={slot.isMirrored} primitive={{...availablePrimitives.find(p => p.id === slot.primitiveId),...slot.primitive,id:slot.primitiveId}} />
                 <div className="v12-recipe-member-controls flex shrink-0 items-center">
                   <button
                     type="button"
@@ -1081,16 +1081,16 @@ export function CapabilityForm({
         <AuthorChapter id="table" title="At the table">
       <RollResolutionEditor value={resolution} onChange={value=>{setResolution(value);setIsDirty(true);}}/>
       <label className="v12-table-optional"><input type="checkbox" checked={includeTable} onChange={event=>{setIncludeTable(event.target.checked);setIsDirty(true);}}/> Add scaling options</label>
-      <p>Optional examples, not the capability’s core rules. Shape, targets, size, placement, duration, and timing need no extra primitive. Range and output dice use purchased pieces. Negotiate greater intent and its Strain before rolling.</p>
+      <p>Describe shape, targets, size, placement, duration and timing. Use acquired reach and output dice. Check new behaviors separately. Agree the stakes and Cost before rolling.</p>
       <div hidden={!includeTable} className="v12-table-builder grid gap-2 md:grid-cols-2">
         {(Object.keys(TABLE_AXIS_OPTIONS) as TableAxisKey[]).map(renderTableAxis)}
         <section className="v12-table-axis"><h3>Range</h3><div>{["Touch", "Close", "Near", "Far", "Very Far", "Extreme"].map(value=><button type="button" key={value} aria-pressed={selectedRange===value} title={TABLE_HELP["range"]?.[value]} onClick={()=>chooseTableRange(value)}>{value}</button>)}</div><p>{TABLE_HELP["range"]?.[selectedRange]}</p>{rangeSlot ? <div className="v12-table-pin" role="status"><span><b>{rangeSlot.primitive.name}</b> is also included in Pieces as a Primitive.</span><button type="button" onClick={() => chooseTableRange("Touch")}>Remove range access</button></div> : <small>Touch is the default declaration. Choosing another range pins or replaces its primitive in Pieces.</small>}</section>
-        <section className="v12-table-axis"><h3>Output die</h3><div>{["None", "d4", "d6", "d8", "d10", "d12", "d20"].map(value=><button type="button" key={value} aria-pressed={selectedOutput===value} onClick={()=>chooseTableOutput(value)}>{value}</button>)}</div>{outputSlot ? <div className="v12-table-pin" role="status"><span><b>{outputSlot.primitive.name}</b> is also included in Pieces as a Primitive.</span><button type="button" onClick={() => chooseTableOutput("None")}>Remove output die</button></div> : <small>Choosing a die pins or replaces its primitive in Pieces.</small>}</section>
+        <section className="v12-table-axis"><h3>Output die</h3><p>One eligible hit uses the attacker’s current PB in dice at no extra Strain. Check exceptions and healing separately.</p><div>{["None", "d4", "d6", "d8", "d10", "d12", "d20"].map(value=><button type="button" key={value} aria-pressed={selectedOutput===value} onClick={()=>chooseTableOutput(value)}>{value}</button>)}</div>{outputSlot ? <div className="v12-table-pin" role="status"><span><b>{outputSlot.primitive.name}</b> is also included in Pieces as a Primitive.</span><button type="button" onClick={() => chooseTableOutput("None")}>Remove output die</button></div> : <small>Choosing a die pins it to this recipe. Other acquisitions remain available.</small>}</section>
         <div className="v12-table-readout">
           <div className="v12-table-intent"><p className="v12-kicker">Spoken intent</p><h3>{form.name || "Untitled capability"}</h3><p>{tableAxisValue("casting")} · {tableAxisValue("target")} · {tableAxisValue("shape")} · {tableAxisValue("size")} · {tableAxisValue("placement")} · {selectedRange} · {selectedOutput} · {tableAxisValue("duration")}</p></div>
-          <dl className="v12-table-metrics"><div><dt>Base BU</dt><dd>{previewBu}</dd></div><div><dt>Scaled CV</dt><dd>{previewBu}</dd></div><div><dt>Strain</dt><dd>DM</dd></div></dl>
-          <p className="v12-table-recipe-count">{slots.length} direct pieces · {effectIds.length} effects · {previewBu} BU total</p>
-          <details className="v12-table-disclaimer"><summary>Scaling reference and optional pinned defaults</summary><p>A creator may save examples, but the player declares scaling at the table. Player and DM negotiate its cost from the scaled CV and the fiction. Consequences may spend vitality, impose a story complication, suspend access to a capability, or apply a numeric penalty to a relevant value.</p></details>
+          <dl className="v12-table-metrics"><div><dt>Recipe BU</dt><dd>{previewBu}</dd></div><div><dt>CV</dt><dd>Optional</dd></div><div><dt>Strain</dt><dd>DM</dd></div></dl>
+          <p className="v12-table-recipe-count">{slots.length} direct {slots.length === 1 ? "piece" : "pieces"} · {effectIds.length} {effectIds.length === 1 ? "effect" : "effects"}. Combining owned primitives costs no extra BU.</p>
+          <details className="v12-table-disclaimer"><summary>Scaling reference and optional pinned defaults</summary><p>A creator may save examples, but the player declares scaling at the table. Agree stakes, timing, outcome and Cost from the scene. Compare numerical CV only if it helps. Nothing about the dice alone sets Strain. Consequences may spend vitality, impose a story complication, suspend access to a capability, or apply a numeric penalty to a relevant value.</p></details>
         </div>
       </div>
 
@@ -1118,8 +1118,11 @@ export function CapabilityForm({
             chooseRulePrimitive(phoneSlot,id);
             const primitive=availablePrimitives.find(entry=>entry.id===id);
             if(phoneSlot === "RANGE" && primitive) setTableDraft(current=>({...current,range:primitive.name.replace(/\s+Range$/i,"")}));
-            if(phoneSlot === "OUTPUT" && primitive) {const die=`${primitive.name} ${primitive.mechanicalOutputText ?? ""}`.match(/d(?:4|6|8|10|12|20)/i)?.[0];if(die)setTableDraft(current=>({...current,output:die.toLowerCase()}));}
-          }}><option value="">Not set</option>{availablePrimitives.filter(primitive=>phoneSlot === "VERB" ? primitive.category === "VERB_TIER" : phoneSlot === "OUTPUT" ? ["INTENSITY_DICE","OUTPUT"].includes(primitive.category) : primitive.category === phoneSlot).map(primitive=><option key={primitive.id} value={primitive.id}>{primitive.name} · {primitive.buCost} BU</option>)}</select></label>
+            if (phoneSlot === "OUTPUT" && primitive) {
+              const die = eligibleDie(primitive);
+              if (die) setTableDraft(current => ({ ...current, output: die }));
+            }
+          }}><option value="">Not set</option>{availablePrimitives.filter(primitive=>phoneSlot === "VERB" ? primitive.category === "VERB_TIER" : phoneSlot === "OUTPUT" ? !!eligibleDie(primitive) : primitive.category === phoneSlot).map(primitive=><option key={primitive.id} value={primitive.id}>{primitive.name} · {primitive.buCost} BU</option>)}</select></label>
           {phoneSlot === "VERB" || phoneSlot === "DOMAIN" ? <label>Optional flavor<input value={readFlavorReference(form.verboseDescription,phoneSlot === "VERB" ? "verb" : "domain")} onChange={event=>updateForm("verboseDescription",writeFlavorReference(form.verboseDescription,phoneSlot === "VERB" ? "verb" : "domain",event.target.value))}/><small>Flavor describes the idea; it grants no purchased access.</small></label> : null}
           <button type="button" className="v12-metal-button" onClick={()=>setPhoneSlot(null)}>Done</button>
         </div>

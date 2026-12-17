@@ -113,12 +113,24 @@ def matching_primitive_refs(link, rows):
     return [row['ref'] for row in candidates]
 
 
-def primitive_records(character):
+def primitive_records(character, *, modular=False):
     result = []
     for index, link in enumerate(character.get('primitiveLinks') or [], 1):
         primitive = link.get('primitive') or {}
         preferred = primitive.get('mechanicalOutputText') or primitive.get('narrativeRule') or ''
-        result.append({'ref': f'P{index:02}', 'name': clean(primitive.get('name') or 'Unnamed primitive'),
+        category = primitive.get('category') or ''
+        rule = primitive.get('mechanicalRule') or {}
+        binding = (rule.get('bindings') or {}).get('dice') or ''
+        explicit = re.fullmatch(r'Unlock \[(1?d\d+)\] damage or healing output\.?', preferred.strip(), re.I)
+        grant = (rule.get('family') in (None, 'DICE') and
+                 not (rule.get('conditionText') or rule.get('condition')) and
+                 (explicit or (not preferred and rule.get('family') == 'DICE' and re.fullmatch(r'1?d\d+', str(binding)))))
+        # Current exports carry the shared rules engine's assessment. Keep
+        # the conservative fallback for archived snapshots and older sheets.
+        if 'ordinaryDie' in primitive:
+            grant = primitive.get('ordinaryDie')
+        needs_review = (category == 'INTENSITY_DICE' or rule.get('family') == 'DICE') and not grant and not link.get('isMirrored')
+        result.append({'ref': f'P{index:02}', 'needs_review': needs_review, 'name': clean(primitive.get('name') or 'Unnamed primitive'),
                        'rule': clean(preferred), 'rendered_text': markdown_plain(clean(preferred)),
                        'narrative': clean(primitive.get('narrativeRule')),
                        'mechanical': clean(primitive.get('mechanicalOutputText')) if
@@ -127,11 +139,18 @@ def primitive_records(character):
                            ('verboseDescription', 'narrativeRule', 'description', 'narrativeDescription')]),
                        'category': primitive.get('category') or '', 'source_id': primitive.get('id'),
                        'instance_id': link.get('instanceId'), 'version_id': pinned_version(link, primitive),
+                       'price': primitive.get('buCost'), 'units': link.get('quantity', 1),
                        'is_mirrored': bool(link.get('isMirrored')),
                        'bindings': (primitive.get('mechanicalRule') or {}).get('bindings') or {},
                        'entity_kind': 'primitive',
                        'front_priority': primitive_front_priority(primitive),
                        'preferred': 'mechanical' if primitive.get('mechanicalOutputText') else 'narrative'})
+        if modular:
+            from .permissions import describe
+            # A legacy, binding-only grant matched the entire die, whereas
+            # the explicit Unlock sentence captured the die in group 1.
+            die = grant[1 if grant.lastindex else 0] if isinstance(grant, re.Match) else grant
+            result[-1]['permission'] = describe(primitive, result[-1], die)
     return result
 
 
@@ -165,7 +184,7 @@ def access_value(record):
                 return distance
         return name.replace(' Range', '')
     if category == 'INTENSITY_DICE':
-        match = re.search(r'd(?:4|6|8|10|12|20)\b', name + ' ' + record['rule'], re.I)
+        match = re.search(r'd(?:4|6|8|10|12|20)\b', str(bindings.get('dice', '')) + ' ' + record['rule'] + ' ' + name, re.I)
         return match.group(0).lower() if match else name
     return name
 
@@ -226,9 +245,71 @@ def ordinary_bu_spent(character):
     return max(0, spent - used_credit) if used_credit is not None else spent
 
 
-def supporting_records(character, primitives):
+def play_records(subject, include_resources=False):
+    """The application has resolved die access and private display labels.
+    No play-state key, roster or secondary query is needed by the renderer."""
+    records = []
+    attacks = subject.get('attacks') or {}
+    if attacks.get('summary'):
+        records.append({'ref': '', 'name': 'Ordinary damage / ' + clean(attacks['summary']),
+                        'body': unique_text([*attacks.get('lines', []),
+                            'Use the acting PB in dice on each eligible hit at no extra Strain. Add explicit modifiers. '
+                            'Respect written exceptions and save outcomes. Healing, costs and later ticks keep their own rules.'])})
+    if include_resources:
+        for resource in subject.get('resources') or []:
+            links = ', '.join(resource.get('links') or [])
+            records.append({'ref': '', 'name': 'Resource / ' + clean(resource['name']) + ' / ' + clean(resource['amount']),
+                            'body': unique_text([resource.get('source'), resource.get('note'),
+                                'Linked to ' + links if links else '', 'Adjust manually. Use the agreed recovery rule.'])})
+    return records
+
+
+def owned_access(rows):
+    # A legacy damage modifier can mention a die without granting it.
+    # Such a row stays in the ledger and full rules pending a table ruling.
+    return {category: {access_value(row) for row in rows
+            if row['category'] == category and not row['is_mirrored']
+            and not row.get('needs_review')} for category in ACCESS}
+
+
+def item_ingredients(item, direct, acquired):
+    """Include nested capability/effect rules that a shallow item list omits.
+    Reuse a matching purchase within the same item before adding another ref.
+    Printed references never change accounting, quantities or stored data."""
+    result = list(direct)
+    seen = {pinned_identity('primitive', link, link.get('primitive') or {}) for link in direct}
+    visited = set()
+
+    def walk(kind, link):
+        child = link.get(kind) or {}
+        identity = pinned_identity(kind, link, child)
+        if identity in visited:
+            return
+        visited.add(identity)
+        for part in (child.get('primitiveLinks') or []) + (link.get('primitiveLinks') or []):
+            definition = part.get('primitive') or {}
+            key = pinned_identity('primitive', part, definition)
+            if not definition.get('name') or key in seen or matching_primitive_refs(part, acquired):
+                continue
+            seen.add(key)
+            result.append(part)
+        for effect in (child.get('effectLinks') or []) + (link.get('effectLinks') or []):
+            walk('effect', effect)
+
+    for kind in ('capability', 'effect'):
+        for link in item.get(kind+'Links') or []:
+            walk(kind, link)
+    return result
+
+
+def supporting_records(character, primitives, *, modular=False):
     """Keep source ownership and full authored text; private DM notes never print."""
     groups = {'capabilities': [], 'effects': [], 'items': [], 'identity': [], 'full_rules': []}
+    groups['identity'].extend(play_records(character, character.get('viewerPermission') in ('OWNER', 'EDITOR')))
+    groups['identity'].append({'ref': '', 'name': 'Reach / timing', 'body':
+        '* Touch includes self, contact or ordinary melee reach as applicable. Close reaches about 10 ft. Dots show acquired rules. A longer reach can include nearer targets. '
+        'Extreme continues beyond Very Far (120 ft) to roughly three miles. Use one setting ruler for reach, movement and areas. '
+        'When order matters, declare in Council. Resolve Fast (0-1), Measured (2-3), then Heavy (4+). Follow dependencies.'})
     groups['identity'].append({'ref': '', 'name': 'Character / concept',
                                'body': unique_text([character.get('name'), character.get('concept')]),
                                'entity_kind': 'character', 'source_id': character.get('id')})
@@ -289,7 +370,7 @@ def supporting_records(character, primitives):
         slots = link.get('equippedSlotCost', item.get('slotCost') if link.get('equipped') else 0)
         bu = item.get('buCost')
         parts = [f"Quantity {quantity}; Load {number(load) or '?'}; equipped slots {number(slots) or '?'}; Item BU {number(bu * quantity) if isinstance(bu, (int, float)) else '?'}; {'equipped' if link.get('equipped') else 'carried'}.", text_body(item)]
-        item_primitives = item.get('primitiveLinks') or []
+        item_primitives = list(item.get('primitiveLinks') or [])
         # Graph edges can carry pinned item primitives absent from a shallow link.
         if not item_primitives:
             for edge in graph.get('edges') or []:
@@ -301,10 +382,11 @@ def supporting_records(character, primitives):
                     if effective:
                         data['mechanicalOutputText'] = effective
                     item_primitives.append({'primitive': data, 'isMirrored': edge.get('isMirrored')})
+        item_primitives = item_ingredients(item, item_primitives, primitives)
         for pindex, primitive_link in enumerate(item_primitives, 1):
             primitive = primitive_link.get('primitive') or {}
             parts.append(f"{ref}.P{pindex:02} / {clean(primitive.get('name'))}: " + unique_text([primitive.get('mechanicalOutputText'), primitive.get('narrativeRule')]))
-        for primitive in primitive_records({'primitiveLinks': item_primitives}):
+        for primitive in primitive_records({'primitiveLinks': item_primitives}, modular=modular):
             item_primitives_by_ref.append(dict(primitive, ref=ref+'.'+primitive['ref']))
         groups['items'].append({'ref': ref, 'name': name, 'body': unique_text(parts), 'quantity': quantity,
                                 'load': load, 'slots': slots, 'item_bu': bu * quantity if isinstance(bu, (int, float)) else None,
@@ -352,7 +434,8 @@ def supporting_records(character, primitives):
                  unique_text([cap.get('mechanicalOutputText'), cap.get('verboseDescription'), cap.get('narrativeDescription'), cap.get('description')])]
         groups['capabilities'].append({'ref': ref, 'name': clean(cap.get('name')), 'body': unique_text(parts),
                                        'source_id': identity[0], 'version_id': identity[1], 'is_mirrored': identity[2],
-                                       'entity_kind': 'capability'})
+                                       'entity_kind': 'capability', 'mechanic': clean(cap.get('mechanicalOutputText')),
+                                       'refs': list(dict.fromkeys(refs)), 'owners': cap_owners[identity]})
     for index, (identity, effect, link) in enumerate(effects, 1):
         refs = []
         for primitive in (effect.get('primitiveLinks') or []) + (link.get('primitiveLinks') or []):
@@ -363,7 +446,8 @@ def supporting_records(character, primitives):
                                   ('Owned references: ' + ', '.join(dict.fromkeys(refs)) + '.') if refs else '',
                                   effect.get('mechanicalOutputText'), effect.get('description'), effect.get('narrativeDescription')]),
                                   'source_id': identity[0], 'version_id': identity[1], 'is_mirrored': identity[2],
-                                  'entity_kind': 'effect'})
+                                  'entity_kind': 'effect', 'mechanic': clean(effect.get('mechanicalOutputText')),
+                                  'refs': list(dict.fromkeys(refs))})
     for row in reference_primitives:
         # Every acquisition gets a complete source entry, including those
         # already printed on the front. Keep pins, repeated purchases and
@@ -371,15 +455,33 @@ def supporting_records(character, primitives):
         note = ('Original authored narrative; this acquisition is mirrored. The effective mechanical rule above governs.'
                 if row['is_mirrored'] and row['verbose'] else '')
         owner = row['ref'].split('.')[0] if row['ref'].startswith('I') else None
+        price = number(row.get('price'))
+        units = number(row.get('units', 1))
+        account = (price + ' BU each / ' + units + ' acquired') if price and not row['is_mirrored'] else ''
+        if owner and account:
+            account = price + ' BU per ingredient / included in item accounting'
+        if row.get('needs_review'):
+            account = unique_text([account, 'Check die access separately. Preserve the printed rule.'])
+        info = row.get('permission')
         sections = [('note', '', f'Item-bound rule / {owner}. Applies through this item.' if owner else ''),
+                    ('account' if info else 'note', '', account),
                     ('mechanical', 'Mechanical', row['mechanical']),
-                    ('note', '', note), ('narrative', 'Narrative / verbose', row['verbose'])]
+                    ('note', '', note), ('narrative', 'Narrative / verbose',
+                     '' if row['verbose'].strip() == row['mechanical'].strip() else row['verbose'])]
+        if info:
+            sections.extend(('note', '', s) for s in info['additions'])
         sections = [{'kind': kind, 'label': label, 'text': text} for kind, label, text in sections if text]
         body = unique_text([(section['label']+'\n' if section['label'] else '')+section['text'] for section in sections])
         groups['full_rules'].append({'ref': row['ref'], 'name': row['name'], 'body': body,
                                      'sections': sections, 'entity_kind': 'primitive',
                                      'source_id': row['source_id'], 'version_id': row['version_id'],
                                      'is_mirrored': row['is_mirrored']})
+        if info:
+            from .permissions import redundant_name
+            condition = '' if info['status'] == 'No condition recorded' else info['status']
+            groups['full_rules'][-1].update(
+                identifier='  /  '.join(filter(None, (info['label'], condition))),
+                label_only=redundant_name(row['name'], info['label']))
     for index, link in enumerate(character.get('heritageLinks') or [], 1):
         heritage = link.get('heritage') or {}
         kind = clean(heritage.get('kind') or 'Heritage').replace('_', ' ').title()
@@ -417,9 +519,13 @@ def supporting_records(character, primitives):
     return groups
 
 
-def register_fonts():
+FOLIO_FONTS = {'FolioSerif': 'Tinos-Regular', 'FolioItalic': 'Tinos-Italic'}
+FONT_NOTICES = ('Aubrey', 'Syne', 'UnicaOne', 'Oxanium')
+
+
+def register_fonts(modular=False):
     mapping = {}
-    for alias, family in FONT_FILES.items():
+    for alias, family in (FONT_FILES | FOLIO_FONTS if modular else FONT_FILES).items():
         path = ASSETS / 'fonts' / (family + '.ttf')
         if not path.is_file():
             raise ValueError(f'Missing application PDF font: {path.name}')
@@ -447,7 +553,7 @@ class RuntimeFolio(APPROVED_FOLIO):
         self.left, self.right = 36., self.width - 36.
         self.gap = 10. if self.landscape else 15.
         set_panel_dimensions(self.width, self.height, self.left)
-        self.font_mapping = register_fonts()
+        self.font_mapping = register_fonts(modular='modules' in options)
         self.stream = BytesIO()
         canvas_type = theme.ColorCanvas if self.color_edition else canvas.Canvas
         self.c = canvas_type(self.stream, pagesize=self.page_size, pageCompression=1, invariant=1, initialFontName='Body')
@@ -476,9 +582,11 @@ class RuntimeFolio(APPROVED_FOLIO):
         self.art_image = self.assets['original']['image']
         self.iw, self.ih = self.assets['original']['size']
         self.stats = stats(character)
-        self.rows = primitive_records(character)
-        self.groups = supporting_records(character, self.rows)
-        self.front_rows = sorted((row for row in self.rows if row['category'] not in ACCESS),
+        modular = 'modules' in options
+        self.rows = primitive_records(character, modular=modular)
+        self.groups = supporting_records(character, self.rows, modular=modular)
+        self.front_rows = sorted((row for row in self.rows if row['category'] not in ACCESS
+                                  or row.get('needs_review') or row['is_mirrored']),
                                  key=lambda row: row['front_priority'])
         self.density_measurements = {}
         self.media_map = character.get('pdfMedia') or {}
@@ -742,8 +850,11 @@ class RuntimeFolio(APPROVED_FOLIO):
                 label += ' / ' + ('DENSE' if getattr(self, 'front_density', self.options['density']) == 'compact' else 'NORMAL')
             self.text(label, self.right - 5, 68, 6.7, 'Head', align='right')
         else:
-            self.text('S W O R D W E A V E', self.left + 20, 68, 8.5, 'Label')
-            self.text('v0.1 ALPHA', 164, 70, 5.2, 'Label', g=.3)
+            if role == 'front' and 'modules' in self.options:
+                self.text('S W O R D W E A V E', self.left+2, 68, 7.6, 'Label')
+            else:
+                self.text('S W O R D W E A V E', self.left+20, 68, 8.5, 'Label')
+                self.text('v0.1 ALPHA', 164, 70, 5.2, 'Label', g=.3)
             label = self.name.upper() + ' / ' + str(self.page).zfill(2)
             if role == 'front':
                 label += ' / ' + subtitle.split(' / ')[0]
@@ -880,9 +991,12 @@ class RuntimeFolio(APPROVED_FOLIO):
         """Give a legend its own measured space beside the structural heading."""
         label_width = pdfmetrics.stringWidth(title, 'Head', 7.2)+44
         size = 6.3
-        if label_width+8+pdfmetrics.stringWidth(hint, 'Body', size) <= width:
+        # The Aegis portrait's etched joint projects into this band's gutter.
+        reserve_joint = self.key == 'aegis' and title == 'PRIMITIVES / REUSABLE EFFECTS' and hint == PRACTICE_KEY
+        gap = 40 if reserve_joint else 8
+        if label_width+gap+pdfmetrics.stringWidth(hint, 'Body', size) <= width:
             self.band(title, x, y, label_width, True)
-            self.text(hint, x+label_width+8, y+5, size, 'Body', g=.3)
+            self.text(hint, x+label_width+gap, y+5, size, 'Body', g=.3)
             return True
         self.band(title, x, y, width, True)
         return False
@@ -994,7 +1108,7 @@ class RuntimeFolio(APPROVED_FOLIO):
         self.write(x+42, y+164, width-51, 15, 'movement_used')
 
     def access(self, x, y, width, c=None, vertical=False, source_rows=None):
-        owned = {category: {access_value(row) for row in self.rows if row['category'] == category} for category in ACCESS}
+        owned = owned_access(self.rows)
         self.band_hint('OWNED ACCESS', x, y, width, PRACTICE_KEY)
         domain = ' / '.join(row['ref'] + ' ' + access_value(row) for row in self.rows if row['category'] == 'DOMAIN')
         if vertical:
@@ -1011,7 +1125,7 @@ class RuntimeFolio(APPROVED_FOLIO):
             self.text('OUTPUT DIE', x+12, y+225, 6.8, 'Head')
             for index, label in enumerate(DICE):
                 self.check(x+12+(index%4)*36, y+242+(index//4)*20, label, 'output_die', label in owned['INTENSITY_DICE'], 8)
-            self.plain('Dots record owned pieces. Full scope follows each P reference.', x+12, y+286, width-25, 7.6, 9.1)
+            self.plain('Dots show owned rules. Check P references for scope and shorter reaches.', x+12, y+286, width-25, 7.6, 9.1)
         elif width < 400:
             self.text('Verbs:', x+7, y+24, 8, 'Body')
             for index, roman in enumerate(TIER_LABELS):
@@ -1037,13 +1151,14 @@ class RuntimeFolio(APPROVED_FOLIO):
             for index, label in enumerate(DICE):
                 self.check(x+353+(index%4)*34, y+41+(index//4)*12, label, 'output_die', label in owned['INTENSITY_DICE'], 7.5)
         for row in self.rows:
-            if row['category'] in ACCESS:
+            if row['category'] in ACCESS and not row.get('needs_review') and not row['is_mirrored']:
                 self.placed.append({'page': self.page, 'panel': self.panel, **row, 'area': 'owned_access', 'display_value': access_value(row)})
 
     def make_queue(self, records, primitive=False, density=None):
         queue = deque()
         for record in records:
-            title = (record.get('ref', '') + ' / ' if record.get('ref') else '') + record['name']
+            parts = [record.get('ref'), None if record.get('label_only') else record['name'], record.get('identifier')]
+            title = ' / '.join(filter(None, parts))
             body = record.get('rule', '') if primitive else record.get('body', '')
             portrait = self.media(record, portrait=True) if record.get('entity_kind') in ('character', 'heritage') else None
             icon = None if portrait else self.media(record)
@@ -1290,7 +1405,7 @@ class RuntimeFolio(APPROVED_FOLIO):
     def landscape_access(self, y):
         x, width = self.left, self.right-self.left
         self.band_hint('OWNED ACCESS', x, y, width, PRACTICE_KEY)
-        owned = {category: {access_value(row) for row in self.rows if row['category'] == category} for category in ACCESS}
+        owned = owned_access(self.rows)
         self.text('Verbs:', x+4, y+20, 8.4, 'Body')
         for index, roman in enumerate(TIER_LABELS):
             self.check(x+52+index*70, y+19, TIER_LABELS[roman], 'verb_tier', roman in owned['VERB_TIER'], 8.6)
@@ -1303,15 +1418,30 @@ class RuntimeFolio(APPROVED_FOLIO):
         for index, label in enumerate(DICE):
             self.check(x+35+index*(width-40)/7, y+73, label, 'output_die', label in owned['INTENSITY_DICE'], 8.5)
         for row in self.rows:
-            if row['category'] in ACCESS:
+            if row['category'] in ACCESS and not row.get('needs_review') and not row['is_mirrored']:
                 self.placed.append({'page': self.page, 'panel': self.panel, **row, 'area': 'owned_access', 'display_value': access_value(row)})
+
+    def declaration(self, y):
+        """Keep the original grid, with count and per-hit spaces on its existing top line."""
+        x, width = self.left, self.right-self.left
+        self.band_hint('AT THE TABLE / DECLARE YOUR SCALE', x, y, width,
+                       'Agree scope and Cost. CV optional.')
+        yy = y + (18 if self.landscape else 22)
+        hint = 'Ordinary hit = PB in dice'
+        output = clean((self.character.get('attacks') or {}).get('summary'))
+        if not self.landscape and output and 'per eligible hit' in output:
+            hint += ' / ' + output
+        elif not self.landscape:
+            hint += ' / Use the eligible die and written modifiers.'
+        self.text(self.one_line(hint, width-188, 'Body', 7.6), x+5, yy, 7.6, 'Body')
+        self.text('ATTACKS', self.right-174, yy+1, 6, 'Head')
+        self.write(self.right-132, yy-5, 37, 13, 'attack_count')
+        self.text('PER HIT', self.right-86, yy+1, 6, 'Head')
+        self.write(self.right-48, yy-5, 41, 13, 'dice_count')
 
     def landscape_scaling(self, y, compact=False):
         x, width = self.left, self.right-self.left
-        self.band('AT THE TABLE / DECLARE YOUR SCALE', x, y, width, True)
-        self.text('Intent, not purchases. Agree access, CV, Strain and Cost.', x+4, y+18, 7.5, 'Body')
-        self.text('DICE COUNT', x+253, y+19, 6, 'Head')
-        self.write(x+307, y+12, width-311, 14, 'dice_count')
+        self.declaration(y)
         yy = y+(27 if compact else 36)
         for label, values in AXES:
             label_width = 72 if compact else 83
@@ -1431,7 +1561,10 @@ class RuntimeFolio(APPROVED_FOLIO):
         return records
 
     def companion_records(self, companion):
-        records = []
+        records = play_records(companion, True)
+        if companion.get('identity'):
+            records.insert(0, {'name': clean(companion['identity']),
+                               'body': unique_text(companion.get('operationNotes') or [])})
         known = {practice for _, practices in GROUPS for practice in practices}
         extra_practices = [entry for entry in companion['practices'] if entry['name'].lower() not in known]
         if extra_practices:
@@ -1465,7 +1598,7 @@ class RuntimeFolio(APPROVED_FOLIO):
         template = ' '.join(clean(companion['templateName']).split())
         source = f"{template} / version {companion['templateVersion']} / {companion['size'].title()}"
         identity_overflow = []
-        for value, y, point_size, font in [(name, 88, 17, 'Display'), ('Companion of ' + parent, 113, 10, 'Body'),
+        for value, y, point_size, font in [(name, 88, 17, 'Display'), (('Vehicle of ' if companion.get('vehicle') else 'Companion of ') + parent, 113, 10, 'Body'),
                                           (source, 131, 8.5, 'Body')]:
             line = self.one_line(value, name_width, font, point_size)
             self.text(line, name_left, y, point_size, font)
@@ -1501,7 +1634,7 @@ class RuntimeFolio(APPROVED_FOLIO):
         else:
             card = (width-2*self.gap)/3
             for index in range(3):
-                self.attribute_card(index, self.left+index*(card+self.gap), 213, card, 76, dense=True, stats=stats)
+                self.attribute_card(index, self.left+index*(card+self.gap), 213, card, 81, dense=True, stats=stats)
             top = 302
         self.text('VITALITY / SESSION CHANGES', self.left+4, top+5, 6.3, 'Head')
         self.write(self.left+133, top, width-141, 15, 'companion_vitality_changes')
@@ -1535,6 +1668,7 @@ class RuntimeFolio(APPROVED_FOLIO):
             if self.panel:
                 raise RuntimeError('A companion must start on a fresh physical page')
             name = ' '.join(clean(companion['name']).split())
+            kind = 'VEHICLE' if companion.get('vehicle') else 'COMPANION'
             consequences = self.make_queue(self.companion_consequences(companion))
             abilities = self.make_queue(self.companion_records(companion))
             first = True
@@ -1543,7 +1677,7 @@ class RuntimeFolio(APPROVED_FOLIO):
                 pending = bool(consequences or abilities)
                 role = 'companion' if first else 'companion continuation' if pending else 'companion notes'
                 title = 'COMPANION' if first else 'COMPANION / CONTINUED' if pending else 'COMPANION / ACTIVE CONSEQUENCES AND FIELD NOTES'
-                self.begin(role, name + ' / ' + title)
+                self.begin(role, name + ' / ' + title.replace('COMPANION', kind))
                 self.roles[-1]['companion'] = name
                 if first:
                     top, identity_overflow = self.companion_identity(companion, name, width)
@@ -1670,7 +1804,7 @@ class RuntimeFolio(APPROVED_FOLIO):
                     self.text('OUTCOME / SCOPE / RESOLUTION', x+10, y+49, 6, 'Head')
                     for offset in (57, 70):
                         self.write(x+10, y+offset, cw-23, 13, 'scope_resolution')
-                    self.text('CV / Strain / Cost', x+10, y+89, 6.8, 'Body')
+                    self.text('Cost / optional CV', x+10, y+89, 6.8, 'Body')
                     self.write(x+107, y+84, cw-121, 17, 'complexity_cost')
                     self.text('Upkeep / ending', x+10, y+109, 6.8, 'Body')
                     self.write(x+104, y+103, cw-118, 17, 'upkeep_ending')
@@ -1700,7 +1834,7 @@ class RuntimeFolio(APPROVED_FOLIO):
             self.write(x+107, y+3, width-121, 20, 'composition_name')
             self.text('Owned refs / outcome', x+10, y+34, 7.8, 'Body')
             self.write(x+130, y+27, width-144, 20, 'ingredient_refs_outcome')
-            self.text('CV / Strain / Cost', x+10, y+57, 7.8, 'Body')
+            self.text('Cost / optional CV', x+10, y+57, 7.8, 'Body')
             self.write(x+119, y+50, width-133, 20, 'complexity_cost')
             self.text('Upkeep / ending', x+10, y+80, 7.8, 'Body')
             self.write(x+109, y+73, width-123, 20, 'upkeep_ending')
@@ -1719,8 +1853,7 @@ class RuntimeFolio(APPROVED_FOLIO):
         self.write(self.left+247, 531, 40, 20, 'bu_remaining')
         self.end()
 
-    def generate(self):
-        density = self.choose_density()
+    def draw_pages(self, density):
         if self.landscape:
             self.front_landscape(density)
         else:
@@ -1738,11 +1871,17 @@ class RuntimeFolio(APPROVED_FOLIO):
                 self.write(self.left+5, y, self.right-self.left-10, 16, 'session_notes')
             self.end()
         self.companion_pages()
+
+    def generate(self):
+        density = self.choose_density()
+        self.draw_pages(density)
         self.c.save()
         reader = PdfReader(BytesIO(self.stream.getvalue()))
         writer = PdfWriter()
         writer.clone_document_from_reader(reader)
-        for name in ('Aubrey', 'Syne', 'UnicaOne', 'Oxanium'):
+        if hasattr(self, 'connect'):
+            self.connect(writer)
+        for name in FONT_NOTICES + (('Tinos',) if 'modules' in self.options else ()):
             notice = ASSETS / 'fonts' / f'{name}-OFL.txt'
             if not notice.is_file():
                 raise FileNotFoundError('Character PDF font notice is missing')
@@ -1783,6 +1922,10 @@ class RuntimeFolio(APPROVED_FOLIO):
         return result
 
 
+MODULES = ('front', 'guide', 'primitives', 'compositions', 'inventory', 'identity', 'totals',
+           'companions', 'vehicles', 'advancement', 'workbench', 'recovery', 'journal', 'cards')
+
+
 def validate_request(request):
     if not isinstance(request, dict) or not isinstance(request.get('character'), dict):
         raise ValueError('Expected a character snapshot object')
@@ -1800,13 +1943,26 @@ def validate_request(request):
         raise ValueError('Density must be auto, normal, or compact')
     if normalized['orientation'] not in ('portrait', 'landscape'):
         raise ValueError('Orientation must be portrait or landscape')
+    if 'modules' in options:
+        modules = options['modules']
+        if not isinstance(modules, list) or not modules or any(key not in MODULES for key in modules):
+            raise ValueError('Choose valid PDF sections')
+        if len(set(modules)) != len(modules) or ('guide' in modules and 'front' not in modules):
+            raise ValueError('Choose unique sections and include the front with its page guide')
+        normalized['modules'] = modules
+        normalized['workbench'] = 'workbench' in modules
     return request['character'], normalized
 
 
 def render(request, output, manifest_path=None):
     character, options = validate_request(request)
     output = Path(output).resolve()
-    folio = RuntimeFolio(character, options, output)
+    # Existing requests (including old publication tooling) retain their layout.
+    cls = RuntimeFolio
+    if 'modules' in options:
+        from .folio import CharacterFolio
+        cls = CharacterFolio
+    folio = cls(character, options, output)
     result = folio.generate()
     if manifest_path:
         manifest_path = Path(manifest_path).resolve()

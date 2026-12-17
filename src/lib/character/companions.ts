@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { characterMonsterCompanions, monsterCopies, playStates } from "@/db/schema";
 import { resolveAuthorByClerkId } from "@/lib/auth/author-resolver";
+import { bestiarySummary } from "@/lib/monsters/profile";
 import { monsterArtwork } from "@/lib/monsters/art";
 import { prepareMonsterCopy, searchVisibleMonsterTemplates } from "@/lib/monsters/service";
 import { canResolveCharacter, CharacterAccessDenied } from "./can-resolve-character";
@@ -125,6 +126,7 @@ export async function listCharacterCompanionCandidates(characterId: string, cler
       description: template.definition.concept ?? "", size: template.definition.size,
       imageUrl: monsterArtwork({ ...template.definition, id: template.id }),
       vitality, budget: template.definition.budget,
+      classification: bestiarySummary(template.profile),
       origin: template.canonical ? "system" : "community",
       ...(template.definition.catalogue?.environment ? { habitat: template.definition.catalogue.environment } : {}),
       ...(template.definition.catalogue?.role ? { role: template.definition.catalogue.role } : {}),

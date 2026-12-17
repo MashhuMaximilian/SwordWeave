@@ -1,22 +1,19 @@
 /**
- * BU Market canonical seed — Phase 4.5-B + Phase 7.
+ * Legacy BU Market bootstrap — Phase 4.5-B + Phase 7.
  *
  * Source: BU Market of Primitive components — Complete System (Notion)
  * Page ID: 37eed8479ccd8155b917c373194dbdf4
  *
- * This seed carries the full 139-row BU Market canonical. It is the
- * single source-of-truth for primitive catalog rows in this repo:
- *   - data/bu-market-primitives.ts (50 rows) is DEPRECATED — partial
- *     historical subset, do not edit.
- *   - scripts/seed-library-augmentations.ts (25 rows) covers
- *     template-linked augments (HERITAGE / BACKGROUND / CHARACTER_SHEET
- *     / ITEM) — out of Phase 7 scope.
- *   - DB holds 139 core library primitives (user_id IS NULL) seeded
- *     from this script's content.
+ * Do not run this against a populated catalogue. Its 146 rows predate
+ * current action permissions and versioned authoring. Matching origins
+ * can overwrite owner, public flag and rules without creating versions.
+ * A changed origin can create a duplicate. DRY_RUN=1 only lists the
+ * planned values and does not check the actual target or its versions.
+ * See docs/implementation/playtest-catalogue-audit.md for release checks.
  *
  * Each entry mirrors a row in the Notion reference table with:
  *   - name (canonical identity)
- *   - category (one of the 25 primitive_category enum values)
+ *   - category (primitive_category)
  *   - buCost (per Notion)
  *   - isMirrorable + mirrorBuCredit (Variable Vector / mirrorable)
  *   - costTier (Notion tier label)
@@ -24,15 +21,6 @@
  *   - narrativeRule (how the DM interprets it)
  *   - mirrorEligibilityNotes (only when mirrorable)
  *   - targetScope { layer, value } — Phase 7, modifier primitives only
- *
- * Idempotency: rows upsert on (name, category, user_id) so re-runs
- * update fields but never delete. Rows not in this seed keep their
- * existing source_origin / DB state.
- *
- * Run: `set -a && . ./.env.local && set +a && npx tsx scripts/seed-bu-market.ts`
- *
- * Dry-run: `DRY_RUN=1 npx tsx scripts/seed-bu-market.ts` prints the
- * planned UPSERT plan (insert/update counts) without DB writes.
  */
 import { db } from "../src/db/client";
 import { sql } from "drizzle-orm";
@@ -66,14 +54,12 @@ type SeedRow = {
 };
 
 /**
- * Default source_origin for all 139 BU Market rows.
+ * Historical default source_origin for BU Market rows.
  *
  * Migration 0030 simplified this from the original seed-name suffix
  * `'system:phase5-commit-c-library-seed'` (introduced by migration
  * 0020 as a transient backfill marker) to the stable identity
- * `'system'`. The (name, source_origin) unique constraint remains
- * the public-identity contract; the simplified string lets canonical
- * seeders UPSERT into existing rows without suffix-drift hazard.
+ * `'system'`. Later catalogues also use versioned and SRD origins.
  *
  * The migration that rewrote all 139 rows is
  * `src/db/migrations/0030_simplify_system_source_origin.sql`.
@@ -595,11 +581,7 @@ const SEED: SeedRow[] = [
   // ===========================================================================
   // PHASE 7: ADDITIONAL CANONICAL ROWS — bring seed up to full DB coverage
   // ===========================================================================
-  // The DB has 139 primitives; this seed previously had 91. These 48 rows
-  // were missing — verifier (scripts/_seed-vs-db.ts) confirms the gap.
-  // Mirror/targetScope flags are aligned with the live DB so re-running
-  // the seeder against an existing DB is a no-op apart from re-writing
-  // target_scope where the row carries one.
+  // Phase 7 added 48 rows to the 91 in the then-current seed.
   //
   // Categorized by table in the BU Market Notion page. Modifier-shaped
   // rows (sheet augments, practice progression, defensive metrics,
@@ -664,11 +646,11 @@ const SEED: SeedRow[] = [
   { name: "Touch Range", category: "RANGE", buCost: 0,
     costTier: "Tier 0: Touch (0 BU)",
     mechanicalOutputText: "",
-    narrativeRule: "Immediate contact or self-contained (Touch / Self / Melee 5ft)" },
+    narrativeRule: "Touch covers self, contact or ordinary melee reach as applicable." },
   { name: "Close Range", category: "RANGE", buCost: 2,
     costTier: "Tier 1 — Minor (2 BU)",
     mechanicalOutputText: "",
-    narrativeRule: "Same-zone / melee proximity (Close 5-10ft)" },
+    narrativeRule: "Close reaches a nearby target, about 10 ft away. Use the table’s scale for movement, reach and areas." },
   { name: "Near Range", category: "RANGE", buCost: 4,
     costTier: "Tier 1 — Minor (4 BU anchor)",
     mechanicalOutputText: "",
@@ -684,7 +666,7 @@ const SEED: SeedRow[] = [
   { name: "Extreme Range", category: "RANGE", buCost: 24,
     costTier: "Tier 4 — Core Axis (24 BU)",
     mechanicalOutputText: "",
-    narrativeRule: "Scene-wide / near-remote presence (Extreme 240ft-3mi)" },
+    narrativeRule: "Extreme continues beyond Very Far (120 ft) to roughly 3 miles if the targeting method can still identify the target." },
   { name: "World Range", category: "RANGE", buCost: 48,
     costTier: "Tier 4 — Core Axis (48 BU)",
     mechanicalOutputText: "",
@@ -880,8 +862,7 @@ async function main() {
 
     // Upsert on (name, source_origin) unique constraint (schema migration
     // 0020 introduced it, replacing the prior (name, category, user_id)
-    // constraint). All canonical BU Market rows share SEED_SOURCE_ORIGIN
-    // so existing rows are matched and updated in place.
+    // constraint). Only rows with this exact origin match.
     const result = await db.execute(sql`
       INSERT INTO primitives (
         name, category, cost_tier, bu_cost, mechanical_output_text, narrative_rule,

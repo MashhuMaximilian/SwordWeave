@@ -300,7 +300,7 @@ function TokenPicker({
             key={d}
             type="button"
             onClick={() => onPick({ kind: "dice", expression: `1${d}` })}
-            title={`Add a 1${d} dice expression. The count X scales at runtime. Use this type as a multiplier in equations: 5 × D6 = 5d6.`}
+            title={`Add a 1${d} dice expression. A formula uses its own count. An ordinary damaging hit uses current PB dice.`}
             className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-xs text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
           >
             + D{d.replace(/^d/, "")}
@@ -308,7 +308,7 @@ function TokenPicker({
         ))}
       </div>
       <p className="mt-1 px-1 text-[9px] text-muted-foreground">
-        Die type only (D4, D6, D10, D12, D20, D100). Count scales at runtime. Try <code className="font-mono">5 × D6</code> in the equation.
+        Use current PB dice per ordinary hit. Keep explicit formulas for exceptions, costs and healing. A dice modifier alone does not grant die access.
       </p>
     </CollapsibleSection>
   ) : null;

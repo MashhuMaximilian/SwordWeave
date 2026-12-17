@@ -139,6 +139,8 @@ export type ItemLinkSnapshot = {
 };
 
 export type CharacterSheetInput = {
+  /** Resolve the alternative attack attributes only for the print sheet. */
+  readonly includeAttackBonuses?: boolean;
   characterId?: string;
   level: number;
   attrPhysical: number;
@@ -187,6 +189,7 @@ export type CharacterSheetInput = {
 };
 
 export type CharacterSheet = {
+  readonly attackBonuses?: Readonly<Record<"physical" | "mental" | "magical", number>>;
   readonly rollMarkers?: Readonly<Record<string, AxisMarkerState>>;
   readonly buBalance: BUBalance;
   readonly volatility: {
@@ -660,7 +663,7 @@ export function aggregateCharacterSheet(
       isToggledOff: false,
     }))),
   ];
-  const sheetResolver = resolveModifiers({
+  const resolverInput: Parameters<typeof resolveModifiers>[0] = {
     characterId: input.characterId ?? "",
     level: input.level,
     pb: proficiencyBonus(input.level),
@@ -675,7 +678,13 @@ export function aggregateCharacterSheet(
     },
     slots: resolverSlots,
     ...(input.conditionContext !== undefined ? { conditionContext: input.conditionContext } : {}),
-  });
+  };
+  const sheetResolver = resolveModifiers(resolverInput);
+  const attackFor = (chosenAttribute: "physical" | "mental" | "magical") => {
+    const resolved = chosenAttribute === (resolverInput.proficientAttribute ?? "physical")
+      ? sheetResolver : resolveModifiers({ ...resolverInput, chosenAttribute });
+    return resolved.totals["attack_bonus"]!;
+  };
   const pbOverride = sheetResolver.totals["proficiency_bonus"];
 
   // Phase 8.L round 61: use the resolver's FINAL attributes
@@ -1185,6 +1194,9 @@ behaviorVariables.sort((a, b) => a.key.localeCompare(b.key));
     }));
 
   return {
+    ...(input.includeAttackBonuses ? { attackBonuses: {
+      physical: attackFor("physical"), mental: attackFor("mental"), magical: attackFor("magical"),
+    } } : {}),
     rollMarkers: axisMarkerMap(sheetResolver.byTarget),
     buBalance,
     volatility: {

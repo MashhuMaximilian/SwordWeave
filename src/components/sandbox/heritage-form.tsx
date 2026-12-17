@@ -669,7 +669,7 @@ export function HeritageForm({
                 key={p.id}
                 className="v12-author-recipe-piece flex flex-col gap-3 rounded-md border border-border bg-card p-3 text-sm"
               >
-                <RecipePrimitiveIdentity primitive={p} />
+                <RecipePrimitiveIdentity mirrored={isMirroredIds.has(p.id)} primitive={p} />
                 <div className="v12-recipe-member-controls flex flex-wrap items-center gap-2">
                   <button
                     type="button"

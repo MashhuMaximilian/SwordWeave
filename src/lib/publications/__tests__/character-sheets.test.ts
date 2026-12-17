@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { CHARACTER_SHEET_DEFAULT_EDITION, CHARACTER_SHEET_FILES, CHARACTER_SHEET_PACK, CHARACTER_SHEET_MONOCHROME_PACK, characterSheetDownloadEvent } from '../character-sheets';
+import { CHARACTER_SHEET_DEFAULT_EDITION, CHARACTER_SHEET_FILES, CHARACTER_SHEET_PACK, CHARACTER_SHEET_MONOCHROME_PACK, CHARACTER_SHEET_README, characterSheetDownloadEvent } from '../character-sheets';
 import { validEvent } from '@/lib/analytics/contract';
 
 describe('published Aegis print-pack downloads', () => {
@@ -17,11 +17,23 @@ describe('published Aegis print-pack downloads', () => {
 
   it('serves the exact reviewed bytes from stable public paths', () => {
     for (const file of [...CHARACTER_SHEET_FILES, CHARACTER_SHEET_PACK, CHARACTER_SHEET_MONOCHROME_PACK]) {
-      expect(file.href).toMatch(/^\/character-sheets\/aegis-v0\.1-alpha-2026-10-27-r3\/[^/]+\.(pdf|zip)$/);
+      expect(file.href).toMatch(/^\/character-sheets\/aegis-v0\.1-alpha-2026-12-16-r4\/[^/]+\.(pdf|zip)$/);
       const bytes = readFileSync(join(process.cwd(), 'public', file.href));
       expect(bytes.byteLength).toBe(file.bytes);
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(file.sha256);
     }
+  });
+
+  it('keeps printed guide references and the worksheet order in sync with both packs', () => {
+    const files = CHARACTER_SHEET_FILES;
+    expect(files.map(file => file.pages)).toEqual([1, 1, 1, 1, 13, 13, 7, 9]);
+    expect(files.slice(-2).map(file => file.id)).toEqual(['aegis-example-tarn', 'aegis-example-orren']);
+    const guide = readFileSync(join(process.cwd(), 'public', CHARACTER_SHEET_README), 'utf8');
+    for (const [page, title] of [[6, 'Companion or vehicle'], [7, 'Resources and rulings'],
+      [8, 'Advancement and gear'], [11, 'What carries forward']]) {
+      expect(guide).toMatch(new RegExp(`^ *${page}\\s+${title}$`, 'm'));
+    }
+    expect(CHARACTER_SHEET_MONOCHROME_PACK.pages).toBe(CHARACTER_SHEET_PACK.pages);
   });
 
   it('makes the regenerated color pack the default and keeps a separate monochrome pack', () => {

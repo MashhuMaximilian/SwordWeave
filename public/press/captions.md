@@ -1,6 +1,6 @@
 # Image captions and credits
 
-SwordWeave v0.1 alpha · 2026-10-23
+SwordWeave v0.1 alpha · 2026-12-16
 
 ## Mark for a light background
 
@@ -42,7 +42,7 @@ Rights: Project identity; no trademark, endorsement or new standalone reuse lice
 
 File: `previews/phb-cover.jpg` · 739 × 1000 nominal dimensions
 
-Cover of the illustrated v0.1-alpha Player’s Handbook, Interwoven edition, 19 October 2026. Actual PDF page 1.
+Cover of the illustrated v0.1-alpha Player’s Handbook, Interwoven edition. The playtest revision of 16 December 2026 retains the original cover.
 
 Credit: SwordWeave / Marius Ion. AI-generated illustration made with OpenAI image-generation tools under Marius Ion’s direction.
 
@@ -52,25 +52,25 @@ Rights: Existing book preview, not an open artwork license. The complete-book no
 
 ## First-session run sheet
 
-File: `previews/first-session-run-sheet.jpg` · 849 × 1200 nominal dimensions
+File: `previews/playtest-2026-12-16/first-session-run-sheet.jpg` · 849 × 1200 nominal dimensions
 
 Page 1 of the original two-page first-session run sheet. Prepare your table and record actions, costs and consequences; print it or fill in its 21 PDF fields.
 
 Credit: SwordWeave / Marius Ion
 
-Source: https://www.swordweave.quest/press/materials/swordweave-first-session-run-sheet.pdf
+Source: https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf
 
 Rights: Designated original game text and instructional diagrams use CC BY 4.0. Branding, artwork and fonts keep their separate notices.
 
 ## Build with Neris Cinderthread
 
-File: `previews/build-with-neris.jpg` · 849 × 1200 nominal dimensions
+File: `previews/playtest-2026-12-16/build-with-neris.jpg` · 849 × 1200 nominal dimensions
 
 Page 1 of the original three-page Neris construction companion, with his three heritage portraits. The full PDF includes the 19-acquisition ledger, a resolved treatment and fillable prompts for your own variation.
 
 Credit: SwordWeave / Marius Ion. Existing heritage illustrations created with OpenAI image-generation tools under Marius Ion’s direction.
 
-Source: https://www.swordweave.quest/press/materials/swordweave-build-with-neris.pdf
+Source: https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf
 
 Rights: Original companion text and forms use CC BY 4.0. The three heritage portraits, branding and fonts keep their separate notices.
 

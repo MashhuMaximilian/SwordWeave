@@ -1,0 +1,81 @@
+# Catalogue audit and optional data release
+
+16 December 2026 · Source audit, read-only catalogue checks and a local transaction rehearsal. No seed, migration or production write. Recheck the public records on the release target before making any change.
+
+**Ship the application and book changes independently.** The only proposed catalogue correction for this release is a new version of Extreme Range on its existing identity. It needs separate approval. Everything under “Review queue” is a candidate for later author review. No automatic additions to saved builds.
+
+## Keep, change, hold
+
+| Decision | Content | Reason |
+| --- | --- | --- |
+| Keep | Close Range #33 at 2 BU | The market and the bootstrap Gate agree on price. The Gate is a separate legacy name. Never insert it as a repair for #33. |
+| Change in source | Touch, Close and Extreme in [the market seed](../../scripts/seed-bu-market.ts), Close in [the smaller bootstrap](../../src/db/seed/primitives.ts) | Touch covers self, contact or ordinary melee reach. Close is about 10 ft. Extreme continues beyond Very Far (120 ft) to roughly three miles with no gap. The table sets the ruler. No prices, IDs, modifiers, die grants or action permissions changed. The deprecated `data/bu-market-primitives.ts` remains a historical record. |
+| Propose for data release | Extreme Range #37, 24 BU | The release check found old 240 ft wording. The current [canonical expression](../../src/lib/primitives/canonical-market.ts) and sheet guidance already use continuous reach. Preserve Very Far, targeting restrictions and separate legacy World Range #38. |
+| Keep | Haste Vector #189 v4, Legendary Cadence #394–396 v4, Multiattack #23972 v1, Scaling Multiattack #23973 v1 | Respectively 16, 18/32/45, 12 and 32 BU per [release investigation](playtest-update-plan.md). Haste grants another Main Intent. Use one Cadence tier at the stated timing. Fixed Multiattack has two separate checks. Only Scaling Multiattack permits scaling their count. All six already exist. |
+| Hold | Earlier Haste and Cadence wording in the market seed and Chronomantic Haste in [Phase 7](../../scripts/seed-phase7.ts) | “Standard Action Window”, mandatory end-of-turn timing and blanket Council refills can conflict with the published permissions. The old market has one entry each for Haste and the three Cadences, zero for either Multiattack. Its omissions do not justify adding either. Check the resolved version before explaining or updating a legacy ability. |
+
+### Why a reseed is unsafe
+
+- `db:seed` targets seven old examples. Five omit the nullable source origin. The unique name/origin pair can admit another row with a null origin. `db:seed-library` actually invokes `seed-library.ts`, despite the old package deprecation message.
+- The 146-row market spans 27 categories. It upserts on name and `system`, forces public and null owner fields, and skips version creation. A different origin can produce another record. Its dry run only prints proposed values. `seed-phase7.ts` starts with whole-table deletes. The broad `migrate-v12-library.ts` also updates classifications and other definitions. **Run none of these for this release.**
+- The [October identity map](../../scripts/srd-content-registry-2026-10.json) lists 960 entries across 537 primitives, 54 effects, 104 capabilities, 108 heritages, 149 items and eight characters. Its two Verb Access Tier I IDs (#20 and #22352) show why matching names alone is unsafe. `srd-seed-identity.ts` distinguishes a displayed SRD label from a historical import origin. Verify identity, current owner, audience and version separately.
+
+## Review queue
+
+### Die permissions and specific outputs
+
+- The six current DICE expressions are d4/d6/d8/d10/d12/d20 for 0/2/4/8/16/32 BU. The October map identifies #19 and #22690–22694. Keep a single die size in a grant. Derive full PB dice on each ordinary successful hit using the actual attacker. Never write those derived dice back into the ingredient.
+- Five older names ending in `(1dX)` (#389–393) have original grant text in the market, but [a later patch](../../scripts/apply-phase79-002.ts) gives them stackable `action.damage` additions. The small bootstrap also combines Minor Die Block unlock text with an additive modifier. Inspect the exact pin, structured operation, restrictions and text. A modifier such as +1d6 stays a modifier. Never turn it into a die choice or apply it twice. Preserve any six-unit limit on that specific record. [Attack resolution](../../src/lib/engine/attack-output.ts) recognizes the exact original wording and flags ambiguous rules for review.
+- [Item shelf](../../scripts/item-library-144-data.ts) adds “roll the attached output die” to 24 recipes. The two-handed 13 reference the older d6 label, the other 11 reference Minor Die Block. Twelve get Near and twelve Touch. Review wording and actual grant together before publishing new item versions. Test equipped and removed cases. A scoped item grant cannot become a permanent character grant.
+- [Heritage recipes](../../scripts/phase4-heritage-data.ts) give Longshot Near and Deliberate Shot, which still needs a legitimate attack and output. Striker references the suffix d8 and Driving Blow. Check that specific d8 pin before promising damage. Neither an Attack bonus nor the name of a technique supplies a die.
+- Phase 7 Healing Tonic claims 1d6+4 and stabilization but lists #19 and #389. [Library augmentations](../../scripts/seed-library-augmentations.ts) instead describe restoring 1d6. Require an editorial choice and supporting mechanics before revising either. Keep [Stored Remedy and Barbed Wound](../../scripts/phase4-expansion-data-2026-10.ts) at their explicit healing and timed tick amounts. PB does not multiply them.
+
+### Recharges and points
+
+Four market entries explicitly mention scene, day, encounter or long-rest limits. Retain their prices and restrictions pending review.
+
+| Record | Current wording to check |
+| --- | --- |
+| Volatile Vent #200 · 24 BU | Once per scene, reduce the specified Strain. |
+| Existential Imperative #397 · 20 BU | Once daily, override a failed Defensive Save. |
+| Mythic Safeguard #398 · 35 BU | Title and narrative say three daily. The mechanical text says three per encounter. Resolve this conflict and review price before revising. |
+| Last Breath #854 · 6 BU | Once per long rest. Keep the separate three-round bleeding consequence. |
+
+No explicit `RP`, “resource point” or “recharge” label surfaced in the 20 `scripts/seed*.ts` files, `src/db/seed`, Phase 4 data, item shelf, Bestiary or encounter recipes. This does not cover live custom content. Third Beat still requires two qualifying successes, clears on a qualifying failure or expenditure, and uses the next ordinary action. For each optional resource record its gain, spend, cap if any, timing and recovery. No blanket rest reset, BU conversion or free permission.
+
+### Bestiary and companions
+
+**The counts describe source recipes.** They establish which records need checking. They cannot establish which versions are saved or usable.
+
+To reproduce, parse the literal [Bestiary groups](../../src/lib/monsters/catalogue/system-bestiary.ts). Follow each trait, main capability and optional item through named primitive and effect links in the Phase 4 heritage and expansion files and Phase 7 arrays. Resolve numeric IDs through the October primitive registry. Include all 36 item overlays and the subsequent two-handed and category rules. The indexed sources contain 104 distinct capability names, 54 effects and 149 items. Deduplicate names within each recipe. Count exact die-block and range names. Never infer output from tactics, class, title or prose. Cross-reference the [scene roster](../../src/lib/encounters/catalogue/system-encounters.ts) and sum quantities separately.
+
+- 100 templates in 10 environments, 47 carrying an item. 13 have a die label via the main capability and 12 via gear, with two overlaps. Of the 23 distinct candidates, 14 mention d4 and nine have only the ambiguous suffix d6. Of 77 without a match, many are support, signals, control or exploration. 42 have a named range. No automatic d4, Touch, ranged reach or damaging attack follows from a label.
+- 30 scenes reference 72 distinct templates in 74 version-one roster entries for 83 copies. The [Bestiary bootstrap](../../scripts/seed-system-bestiary-2026-10.ts) selects public names by preference, pins references and can raise the proposed budget to cover spend. It refuses to overwrite a changed definition. Check the actual version, source, full audience and BU before any revision. Preserve older rosters.
+
+| Priority | Examples and action |
+| --- | --- |
+| Missing attack source | Nine Driving Blow recipes have no listed die, range or equipment. They are Thornpath Jackal, Shale Nibbler, Faultglass Scorpion, Siltfin Biter, Saltwound Leviathan, Copperpin Raptor, Candlebone Porter, Furnacejaw Runner and Sunken Observatory Lion. Six scenes use ten copies. Driving Strike requires an existing attack. Confirm one or propose a priced version with the required ingredients. Check Resinwing Mantis, Latchjaw Maintenance Unit and Reefglass Needlefish for similar assumptions. |
+| Conditional output | The nine d6-only candidates affect five scenes. Check The Mountain’s Loose Tooth, Rainspout Artillerist, Stormnest Weaver, Skyhook Corsair, The Weather Vulture, Rustheart Cavalier, Gateplate Sentinel, The Borrowed Horizon and Bronze Path Archer. Both Watchline Crossbow and Survey Bow provide Near and the old d6 reference. Deeprail Rivet Rat instead gets Near and d4 through Archive Dart Tube. All three use Deliberate Shot. Check equipment, availability, attack access and any active modifiers separately. |
+| Reach and overrides | Cinderbrush Spitter and Sulfur Glass Spitter have ranged tactics but Glassfall Spray says Touch, exposed contact and explicit 1d4. Resolve tactics or buy the intended reach in a future version. Check Forking Lumen’s single divided d4 pool on Currentglass Ray and Prismspill Doppel. Preserve the split and never copy full damage to both targets. |
+| Prose and ingredients | Spore Choke promises ticking damage without a die. Gravity Anchor Trap mentions a slam without one. Check Verdant Pulse Matriarch, Sinkhole Maw, Magnet Maw Collector and Stillpoint Orb. Phase 7 also uses #24 for Decay, Force or Wind and #25 for other subjects, while the later registry labels them Metal and Pressure. Never infer a domain by old number. Hypnotic Suggester names Compelled Focus in prose, but the Phase 7 loop inserts only primitive links. Verify the effect pin. |
+| Incomplete evidence | Seven recipes use six capability names absent from those arrays. Locate The Quiet Compartment, The Open Door Argument, Kindly, Collect Yourself, The Memory Salon, A Word Behind the Eyes and The Uncivil Moment by approved identity before assessing them. Another seven contain legacy IDs #21, #26 or #64 absent from the registry. Neither gap proves a missing live ingredient. |
+
+Check the [owner extract](../../src/lib/character-pdf/companions.ts) against each approved pinned play copy. The release resolves component names from the saved copy, with explicit notices for incomplete references. It preserves nested effects even when a label is missing. Check the full rule, nested effect, item source, version, picture, current Vitality, unresolved consequences and counters against the play sheet. Record any missing authorized detail, without filling it from a newer template. Verify two copies retain independent state. Shared and anonymous readers must not inherit owner-only extracts. A role label alone grants neither an attachment nor an independent turn.
+
+## Rehearsed Extreme Range change
+
+The public record is the system’s SRD expression #37 v7, at 24 BU. Its output, narrative and range binding still give 240 ft as the start. The current rule starts just beyond Very Far (120 ft), through roughly three miles, while retaining the targeting condition. The app can show this guidance beside an old pin. The stored text remains unchanged until an approved data release.
+
+The existing active public listing has version number 1. This is separate from the current primitive snapshot v7. Keep that listing and its audience. Preserve both the legacy price label (Tier 4) and the navigation classification (tier 5). Neither field is a reason to change the price. Historical content hashes recur, so a hash alone is insufficient to identify the old version.
+
+The [release command](../../scripts/revise-extreme-range.ts) uses [one checked transaction](../../scripts/lib/extreme-range-revision.ts). Use `pnpm exec tsx scripts/revise-extreme-range.ts --inspect` with the intended environment to get a database-enforced read-only preview. Privately record the result and confirm it still matches this decision. The digest includes the exact row, market metadata, publication, version history and proposed change. Any intervening edit invalidates that preview. The write command is `pnpm exec tsx scripts/revise-extreme-range.ts --apply "$APPROVED_PREVIEW_DIGEST"` **only after explicit approval and backup verification**. This command is separate from the site and publication scripts.
+
+Seven local tests using synthetic history on an isolated PostgreSQL 16.12 cluster passed. They covered read-only inspection, wrong digest, intervening metadata drift, changed visibility, rollback after an injected version-insert failure, a concurrent writer, and a single v8 append followed by an idempotent retry. Versioned reads retained v7 and returned v8 separately. The cluster was shut down and removed. This rehearsal did not run the command on production.
+
+## Optional #37 release checklist
+
+1. **Approve one record.** Obtain explicit production authorization and verify a fresh restorable backup first. Capture the full original row, version history, latest UUID, version number, hash, classification, source lineage, publication and downstream pins securely. Confirm exactly one authorized system record, one latest version and expected stale wording. Stop on ownership, audience, version or hash drift. If already correct, take no action.
+2. **Rehearse in isolation.** Compare against `range-extreme` in canonical-market. Align `mechanicalOutputText`, `narrativeRule` and `mechanicalRule.bindings.range`. Update a duplicate top-level range binding only if present and consistent. Preserve empty bindings, template associations, ID, price, modifiers, publication identity, owner and visibility. Dry-run an explicit before/after diff. Test old and new pins, retries and a concurrent edit on synthetic records.
+3. **Write atomically only after authorization.** Lock and recheck the row and its latest version. Use [the canonical payload and hash](../../src/lib/publishing/hash-content.ts) and [version identity](../../src/lib/versions/content-hash.ts). Check for an existing version with that identity first. On conflict stop for reconciliation. Update the existing row with prior hash and version guards, supersede the latest marker and append one FULL version with the next number. Preserve every historical snapshot and pin. Abort if any expected count differs. Use the normal publication, audit and cache invalidation paths.
+4. **Verify.** Exactly one latest #37, one new version, no new primitive, no change to #33 or the six actions, and no new grants. Re-read new and historical pins in the Library, Atelier, builder, saved sheet, Bestiary, Companion and PDF. Check 120 ft, just beyond it and roughly three miles, including a different table scale. Confirm no break in targeting limits. A repeated dry run must show no change.
+5. **Recover.** Roll back the transaction on any failed precommit check. After commit, pause distribution and compare against the captured baseline. Restore the earlier current content through an approved history-preserving operation. Version UUIDs derive from content, so blindly inserting an identical snapshot again can collide. Rehearse exact identity reuse or a reviewed corrective version in isolation first. Never delete or rewrite historical versions, move existing pins or restore the whole project over subsequent play. Revalidate readers and caches, then record the outcome.

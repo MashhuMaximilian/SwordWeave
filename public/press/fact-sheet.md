@@ -1,6 +1,6 @@
 # SwordWeave creator fact sheet
 
-v0.1 alpha · Updated 2026-10-23
+v0.1 alpha · Updated 2026-12-16
 
 ## One sentence
 
@@ -12,7 +12,7 @@ SwordWeave is a free modular tabletop RPG by Marius Ion (Mashu). Players build c
 
 ## Longer description
 
-SwordWeave is a free modular tabletop roleplaying game and a set of browser tools by Marius Ion (Mashu). Characters, effects and capabilities draw on a shared vocabulary of primitives. The same owned ingredients can support several actions: players and the GM agree what is being attempted, which permissions apply, and the costs and consequences in the scene. Public rules and books can be read without an account; an account is used to save work in the browser tools. The illustrated Player’s Handbook and Game Master’s Guide are available for the current v0.1 alpha. The GM Guide’s organic-edge revision is supplied as a reading PDF and a full-resolution PDF. The standalone System Reference Document is now available in its 78-page Reference edition, and current online readers can differ from downloadable PDF editions. This is a one-person project in active development. Questions, independent assessments and feedback from actual sessions are welcome.
+SwordWeave is a free modular tabletop roleplaying game and a set of browser tools by Marius Ion (Mashu). Characters, effects and capabilities draw on a shared vocabulary of primitives. The same owned ingredients can support several actions: players and the GM agree what is being attempted, which permissions apply, and the costs and consequences in the scene. Public rules and books can be read without an account; an account is used to save work in the browser tools. The illustrated Player’s Handbook and Game Master’s Guide each run to 280 pages in the 16 December update. Both come in reading and full-resolution PDFs. The 90-page illustrated System Reference Document collects the core rules. The online readers and dark PDFs use different pagination. This is a one-person project in active development. Questions, independent assessments and feedback from actual sessions are welcome.
 
 ## Facts
 
@@ -24,11 +24,11 @@ SwordWeave is a free modular tabletop roleplaying game and a set of browser tool
 
 - **Digital access:** Free rules, readers and core-book PDFs
 
-- **Player’s Handbook:** Illustrated alpha complete · 268 pages
+- **Player’s Handbook:** Illustrated playtest revision · 280 pages
 
-- **Game Master’s Guide:** Illustrated current alpha · 268 pages · organic-edge revision
+- **Game Master’s Guide:** Illustrated playtest revision · 280 pages
 
-- **System Reference Document:** Current alpha · 78 pages · Reference edition
+- **System Reference Document:** Playtest revision · 90 pages · Reference edition
 
 - **Accounts:** Public reading needs no account; saving work uses an account
 
@@ -36,9 +36,9 @@ SwordWeave is a free modular tabletop roleplaying game and a set of browser tool
 
 ## Original table companions
 
-- [Your first SwordWeave session](https://www.swordweave.quest/press/materials/swordweave-first-session-run-sheet.pdf): 2 pages. Original preparation and action/consequence run sheet, with 21 interactive fields. [Full text](https://www.swordweave.quest/press/materials/swordweave-first-session-run-sheet.md)
+- [Your first SwordWeave session](https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.pdf): 2 pages. Original preparation and action/consequence run sheet, with 21 interactive fields. [Full text](https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-first-session-run-sheet.md)
 
-- [Build with Neris Cinderthread](https://www.swordweave.quest/press/materials/swordweave-build-with-neris.pdf): 3 pages. Original source-checked construction companion, complete 19-acquisition ledger, resolved treatment and personal variation prompts; four interactive fields. [Full text](https://www.swordweave.quest/press/materials/swordweave-build-with-neris.md)
+- [Build with Neris Cinderthread](https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-build-with-neris.pdf): 3 pages. Original source-checked construction companion, complete 19-acquisition ledger, resolved treatment and personal variation prompts; four interactive fields. [Full text](https://www.swordweave.quest/press/materials/playtest-2026-12-16/swordweave-build-with-neris.md)
 
 ## Alpha limitations
 
@@ -46,17 +46,17 @@ SwordWeave is a free modular tabletop roleplaying game and a set of browser tool
 
 - Some Library content is provisional. The founder is still gathering feedback from play.
 
-- The PHB, GM Guide and SRD are not yet a synchronized final set. Check the book and edition before quoting a rule.
+- The 16 December update covers the readers and the illustrated and dark PDFs. Page numbers differ by edition. Identify the book and format when quoting a rule.
 
 - There is no claim of compatibility with another game’s rules or character builders.
 
 ## Current books
 
-- [Player’s Handbook](https://www.swordweave.quest/books/players-handbook): Start here. The illustrated alpha teaches the player procedures and includes examples and worksheets.
+- [Player’s Handbook](https://www.swordweave.quest/books/players-handbook): Start with the player procedures for actions, damage, consequences and optional resources. Includes a traveller’s record.
 
-- [Game Master’s Guide](https://www.swordweave.quest/books/game-masters-guide): For preparing and running the table. The illustrated current-alpha organic-edge revision has reading and full-resolution PDFs; the online reader may differ.
+- [Game Master’s Guide](https://www.swordweave.quest/books/game-masters-guide): Prepare encounters with companions and vehicles. Compare both sides and use the blank encounter worksheet.
 
-- [System Reference Document](https://www.swordweave.quest/books/srd): For mechanical reference and compatible creation. The current-alpha standalone Reference edition is available as a 78-page PDF; the online reader may differ.
+- [System Reference Document](https://www.swordweave.quest/books/srd): Check permissions, actions, save procedures, attack sequences and External BU in the 90-page reference.
 
 ## Official links
 

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./fonts/legacy.css";
 
 /* Local reports/books/build artifacts are excluded from deployment inputs.
  * Do not turn their HTML snippets into accidental application utilities. */

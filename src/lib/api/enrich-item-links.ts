@@ -40,6 +40,7 @@ export interface EnrichedItemLink {
   item: Record<string, unknown> & {
     primitiveLinks: Array<{
       primitiveId: number;
+      isMirrored: boolean;
       primitive: {
         id: number;
         name: string;
@@ -48,6 +49,8 @@ export interface EnrichedItemLink {
         isMirrorable: boolean;
         mirrorBuCredit: number;
         narrativeRule: string | null;
+        mechanicalRule?: unknown;
+        mechanicalOutputText?: string | null;
       };
     }>;
     capabilityLinks: Array<{
@@ -95,6 +98,7 @@ export async function enrichItemLinksWithNestedBundle(
       itemId: itemPrimitives.itemId,
       primitiveId: itemPrimitives.primitiveId,
       sortOrder: itemPrimitives.sortOrder,
+      isMirrored: itemPrimitives.isMirrored,
       pId: primitivesTable.id,
       pName: primitivesTable.name,
       pCategory: primitivesTable.category,
@@ -102,6 +106,8 @@ export async function enrichItemLinksWithNestedBundle(
       pIsMirrorable: primitivesTable.isMirrorable,
       pMirrorBuCredit: primitivesTable.mirrorBuCredit,
       pNarrativeRule: primitivesTable.narrativeRule,
+      pMechanicalRule: primitivesTable.mechanicalRule,
+      pOutput: primitivesTable.mechanicalOutputText,
     })
     .from(itemPrimitives)
     .innerJoin(
@@ -167,6 +173,7 @@ export async function enrichItemLinksWithNestedBundle(
     item["primitiveLinks"] = (primsByItemId.get(link.itemId) ?? []).map(
       (r) => ({
         primitiveId: r.primitiveId,
+        isMirrored: r.isMirrored,
         primitive: {
           id: r.pId,
           name: r.pName,
@@ -175,6 +182,8 @@ export async function enrichItemLinksWithNestedBundle(
           isMirrorable: r.pIsMirrorable,
           mirrorBuCredit: r.pMirrorBuCredit,
           narrativeRule: r.pNarrativeRule,
+          mechanicalRule: r.pMechanicalRule,
+          mechanicalOutputText: r.pOutput,
         },
       }),
     );

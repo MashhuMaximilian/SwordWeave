@@ -1,5 +1,7 @@
 "use client";
 
+import { LinkedResources } from "./linked-resources";
+
 /**
  * Phase 8.3e commit 2 (Mashu 2026-07-27): EffectPreviewCard
  *
@@ -274,6 +276,7 @@ export function EffectPreviewCard({
       {effectLink.narrativeDescription ? (
         <Markdown className="mt-2 text-xs leading-relaxed text-muted-foreground line-clamp-3">{effectLink.narrativeDescription}</Markdown>
       ) : null}
+      <LinkedResources targetKey={`effect:${effectLink.effectId}`} />
 
       <div className="mt-3 flex flex-wrap gap-2">
         <button

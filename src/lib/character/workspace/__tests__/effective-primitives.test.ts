@@ -25,6 +25,17 @@ describe("shared pinned primitive overlay", () => {
     expect(query.calls).toBe(1); expect(result.map(l => l.primitive.buCost)).toEqual([4,12,4]);
     expect(result.map(l => l.instanceId)).toEqual(["a","b","c"]);
   });
+  it("never borrows a new die when a pin is missing or malformed", () => {
+    const block = { ...live, mechanicalRule: { family: "DICE", bindings: { dice: "1d8" } } };
+    for (const id of ["lost", "bad"]) {
+      const result = effectivePrimitiveDefinition(block, id, [
+        ...versions, { id: "bad", number: 3, latest: false, deltaKind: "FULL", snapshot: {} },
+      ]);
+      expect(result).toHaveProperty("workspaceVersionIssue");
+      expect(result.mechanicalRule).toBeNull();
+      expect(result.buCost).toBe(block.buCost);
+    }
+  });
   it("does not query versions for entirely unpinned primitive lists", async () => {
     expect(await effectivePrimitiveLinks([{ primitiveId: 1, primitive: live }])).toEqual([{ primitiveId: 1, primitive: live }]);
     expect(query.calls).toBe(0);

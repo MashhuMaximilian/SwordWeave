@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { groupStartingRules } from "@/lib/character/starting-rules";
 import { Markdown } from "@/components/ui/markdown";
 import styles from "./review.module.css";
 
@@ -77,13 +78,6 @@ function Attributes({ value, proficiency }: { value: unknown; proficiency?: unkn
   </dl>;
 }
 
-const startingRules = [
-  ["verbTier", "VERB_TIER", "Verb tier", ""],
-  ["domain", "DOMAIN", "Domain", ""],
-  ["range", "RANGE", "Range", "Touch"],
-  ["dieType", "INTENSITY_DICE", "Die type", "1d4"],
-] as const;
-
 function PieceList({ pieces }: { pieces: Record<string, unknown>[] }) {
   return <ul className={styles["pieces"]}>{pieces.map((piece, index) => {
     const authored = record(piece["authored"]);
@@ -129,8 +123,7 @@ export function CharacterDraft({ summary }: { summary: Record<string, unknown> }
   const character = record(summary["normalized"]);
   const access = record(character["startingAccess"]);
   const placements = entries(character["placements"]);
-  const owned = placements.filter(piece => !piece["isMirrored"]);
-  const extras = owned.filter(piece => !startingRules.some(([, category]) => category === piece["category"]));
+  const { groups, extras } = groupStartingRules(access, placements);
   const drawbacks = placements.filter(piece => piece["isMirrored"]);
   const capabilities = entries(character["capabilities"]);
   const backstory = Object.entries(record(character["backstory"])).filter((entry): entry is [string, string] =>
@@ -140,13 +133,13 @@ export function CharacterDraft({ summary }: { summary: Record<string, unknown> }
     <Section title="Attributes"><Attributes value={character["attributes"]} /></Section>
     <Section title="Starting rules">
       <div className={styles["ruleGroups"]}>
-        {startingRules.map(([key, category, label, baseline]) => {
-          const selected = owned.filter(piece => piece["category"] === category);
+        {groups.map(({ key, label, baseline, selected, free, hint }) => {
           return <div className={styles["rule"]} key={key}>
             <h3>{label}</h3>
-            {access[key] === "freeBaseline"
+            {free
               ? <div className={styles["pieceHeading"]}><strong>{baseline}</strong><span>Free</span></div>
               : selected.length ? <PieceList pieces={selected} /> : <p className={styles["muted"]}>Still to choose</p>}
+            {hint && <p className={styles["muted"]}>{hint}</p>}
           </div>;
         })}
       </div>

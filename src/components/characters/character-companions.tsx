@@ -181,7 +181,7 @@ export function CompanionDraftPanel({
   for (const operation of operations) {
     if (operation.type !== "companion") continue;
     if (operation.payload.action === "add") {
-      companions.set(operation.id, { name: operation.payload.name || "Monster companion", added: true });
+      companions.set(operation.id, { name: operation.payload.name || "Bestiary companion", added: true });
     } else {
       companions.delete(operation.payload.attachmentId);
     }
@@ -212,6 +212,13 @@ export function CompanionDraftPanel({
   return (
     <section className="space-y-3" aria-labelledby="companion-draft-heading">
       <h2 id="companion-draft-heading" className="text-lg font-semibold">Companions</h2>
+      <p className="text-sm text-muted-foreground">Attach a Bestiary entry, including a mount or vehicle. Saving gives it a private play copy with its own Vitality and consequences. The Companion role is optional.</p>
+      <details className="text-sm text-muted-foreground space-y-2">
+        <summary className="cursor-pointer">Playing, improving and printing a companion</summary>
+        <p>After saving, open the companion’s play sheet from the Companions tab. Agree who directs it and when it can move or react. A crewed function normally uses its operator’s action and PB.</p>
+        <p>A copy keeps its chosen version. To improve one companion, fork its Bestiary entry, adjust that build and attach the new version. Carry over current injuries and consequences before retiring the old attachment. Growth needs no fixed level.</p>
+        <p>The character owner’s sheet PDF includes separate pages for the attached play copies. Sharing the character does not grant access to those private sheets.</p>
+      </details>
       {!saved ? <p role="status">Loading companions…</p> : saved.error ? (
         <p role="alert" className="text-sm text-muted-foreground">{saved.error}</p>
       ) : companions.size === 0 ? (

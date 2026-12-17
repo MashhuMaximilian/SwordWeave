@@ -1,6 +1,6 @@
 # SwordWeave Game Master's Guide
 
-Rules edition: **v0.1 alpha** · 12 October 2026 · Free digital edition.
+Rules edition: **v0.1 alpha** · Revised 16 December 2026 · Free digital edition.
 
 ## Begin with a playable situation
 
@@ -68,11 +68,19 @@ SwordWeave's DIY nature makes clear conversation more useful than a secret exhau
 
 Use the relevant current attribute directly. Training adds applicable PB; expertise uses twice PB where granted. Opposing bias cancels one-for-one; remaining stacks add resolution dice. There is no imported automatic natural-20 success, natural-1 failure or critical multiplier. State any table variation before relying on it.
 
+**Checks and hits.** Keep the d20 attack bonus on the check. For an ordinary damaging attack by a player or monster, roll the attacker's current PB in dice of the eligible type on each hit. At PB +4, d6 gives 4d6 total with no extra Strain for reaching it. Apply explicit damage modifiers and specific exceptions. When a save replaces a check, use the written or agreed outcomes. A success could avoid damage entirely, reduce it or change a different consequence. Never assume half damage.
+
+**Read an old sheet together.** Ask what each die measures. If one d6 names the die type, derive ordinary hit damage from PB. A fixed amount, a payment, protection, healing, recurring damage or the die for a number of attacks follows its own text. Check unclear or mixed sources with the author. Changing today's output leaves past rolls intact.
+
 ### Present the stakes before commitment
 
 Say what success accomplishes, what the agreed uncertainty concerns, and what failure or Cost would change. A player can narrow or revise an attempt. “You can cross now, but the route is exposed; if the guard wins the timing clash, they can close it first” is clearer than revealing that restriction after the roll.
 
 Separate access from effort. A water-shaping character may attempt a demanding diversion within their permissions. Paying a large Cost does not silently grant resurrection, mind reading or a new domain. If their idea needs a missing ingredient, discuss acquiring it, borrowing an actual source, choosing another approach or agreeing a clearly bounded Rule of Cool exception.
+
+**Agree the ruler.** Use the setting's units. The suggested ladder starts at Touch for self, contact or ordinary melee reach as applicable. Close reaches about 10 ft (2 BU), Near 30 ft (4), Far 60 ft (8) and Very Far 120 ft (12). Extreme (24) continues from there without a gap to roughly three miles. Mark one or two landmarks at known distances. Keep area, movement and the relative reach of each band consistent.
+
+**Try it in play.** A Watcher wants to turn the flow of a leaking channel into a warning that people can see. It knows Water and Verb II. Existing water 15 ft away is within Near. A short arc over the gate can be simple. A sustained screen across a crowded quay needs a new agreement about placement, timing, people affected, maintenance, risk and ending. Offer a smaller arc or a later start. Revealing hidden names in the water would require different access. Unspent BU could support a new acquisition through the usual review.
 
 **Optional guidance.** If a failed check would only prompt the same unchanged roll again, advance time, reveal a different obstacle, offer another approach or simply resolve the safe repetition. Do not secretly convert every failure into a new penalty. Choose the stakes together when the scene can support them.
 
@@ -106,6 +114,8 @@ If a ruling proves awkward, discuss a revision between scenes. Keep ownership, p
 
 Council → Fast → Measured → Heavy is a shared rhythm, not a row of personal turns. The useful question is how the participants' intentions interact. Make the opposition legible, let the party coordinate, then resolve the dependencies that actually arise.
 
+Use it outside combat as well when order matters. In a flood, someone can steady the ladder in Fast so a rescuer can make the dependent crossing in Measured. Ask the helper what they actually change. Reliable footing could remove the uncertainty, free a hand or support an agreed advantage. Keep the helper's time and position in the scene. When order makes no difference, let the group describe the work directly.
+
 :::figure rhythm
 
 ### Council: establish the moving parts
@@ -121,6 +131,8 @@ Place actions by complexity: 0–1 in Fast, 2–3 in Measured, 4+ in Heavy. Comp
 If Neri tries to reach the timber before the Watcher closes the route, resolve a timing clash where their opposing intents meet. Each rolls d20 with the suitable attribute, applicable PB and modifiers. Highest goes first; a tie is simultaneous or resolved from stronger fictional position as agreed. Losing timing does not erase Neri's entire intent. They can pivot to a different reachable approach if the changed scene supports it.
 
 If Mira and the Watcher directly oppose control of the same current, a contest can determine whose effort prevails. The question is now force/control, not merely timing. Choose suitable approaches and apply the actual permissions and stakes. Do not call every opposed roll “initiative.”
+
+One Active Contest can settle a single opposed effort. Add a timing clash only if the order has its own consequence. Did the signal go out before the Watcher diverted the current? That can matter even if the Watcher later loses control of the water. A hit alone interrupts nothing unless a required condition actually fails or a source says otherwise.
 
 ### Reactions interrupt the moment, not the whole round
 
@@ -192,6 +204,8 @@ For a small flow with time to work, you might agree negligible Cost and no roll.
 
 Do not charge her again for the Water permission because it appears in both an effect and its parent capability. Do not assume the d8 ingredient makes every manipulation deal damage. Output applies when an appropriate authored construction and the proposed use establish damage or healing.
 
+If several die types apply, let Mira choose at declaration. A working pinned to d6 keeps that restriction until the group revises the reference or accepts another construction. Removing a reference may leave the acquisition intact. Losing the final source can change several workings. Review dependencies, BU and active consequences before accepting retraining. A larger purchase never deletes smaller dice automatically.
+
 ### Write a consequence people can use
 
 A consequence should change decisions at the table. It can be damage, a mechanical penalty, a restriction, lost access, an obligation, exposure, an environmental change or another narrative result. A number is useful where the result is numerical. An understandable restriction is useful where a number would hide what happened.
@@ -207,6 +221,14 @@ A consequence should change decisions at the table. It can be damage, a mechanic
 | End/recovery | The restriction ends when she releases the channel or the repair removes the need for it. |
 
 This is a possible ruling for this scene. It does not establish a universal one-capability limit. Several maintained capabilities can coexist; their agreed requirements and costs accumulate. Multiple effects inside one maintained capability share its one upkeep track and one Strain appraisal.
+
+### When a counter earns its place
+
+**Optional.** First try a consequence with a clear ending. A signal keeper might need to climb back to the lamp before sending again. If the setting cares how many flares remain, keep one supply for the functions that share it. A named reserve on one vehicle, companion or character belongs to that copy. Give different cases their own counts when they can run out separately.
+
+A rescue lamp begins with two glass stars. Mark one spent at ignition. The housing holds two. Replacing a star takes a cool lamp, a workshop and a spare. A rest alone changes nothing. One star can be the whole agreed Cost of marking the quay. Asking it to light the valley changes the scope and stakes. The counter grants no new permission and no second penalty follows automatically.
+
+Record a current value, any maximum, the source and the actual gain, spend and recovery terms. Link the relevant workings or gear if helpful. Keep reusable mechanics on their BU ledger. Before changing an existing recharge, review whether the limitation affected its price. Avoid blanket resets or removals.
 
 Contrast three possible costs before choosing one:
 
@@ -231,16 +253,39 @@ For positive creature budget B, use rank r = sqrt(B/25), base attribute points c
 | 25 | 1 | 3 | 2 | 13 |
 | 50 | Approximately 1.414 | 5 | 3 | 25 |
 | 100 | 2 | 6 | 3 | 50 |
+| 150 | Approximately 2.449 | 8 | 4 | 75 |
 | 225 | 3 | 9 | 4 | 113 |
+| 250 | Approximately 3.162 | 10 | 5 | 125 |
 | 400 | 4 | 12 | 5 | 200 |
 
 Choose the proficient attribute and relevant acquired training. Check current values, practices, saves, DC, movement and senses. A high title or budget grants neither immunity nor extra actions. Give every ability its actual ingredients and readable behavior. The Canal Watcher record later in this book is complete, with definitions, totals, check bonuses and two useful workings.
+
+At 150 BU the baseline PB is +4, so a d6 attack deals 4d6 on an ordinary hit. At 250 BU the baseline is +5 and the hit deals 5d6. Use the actual PB after modifiers. If the latter creature's PB falls to +4, its ordinary hit becomes 4d6. Do not copy the displayed hit dice into its die permission.
 
 ### Give the creature a small readable repertoire
 
 **Optional design guidance.** Start with one recognizable signature behavior, one practical alternate approach and a reason to change tactics. A creature that controls a passage and retreats when its nest is safe can create more play than a long list of nearly identical damage powers.
 
 For each ability, record what it does, the eligible targets, access, range, delivery, typical expression, chosen resolution and ending/continuation terms. Its normal expression is a starting use, not an unconditional entitlement to any amount of scaling. If it has an additional action, reaction or special rhythm, write the grant explicitly.
+
+### Decide what gets another action
+
+| Published primitive | Permission | BU |
+| --- | --- | ---: |
+| Core Action Multiplication (Haste Vector) | One extra Main Intent per round while active. Declare both at Council and place each on its proper track. | 16 |
+| Legendary Cadence I | One legendary action each round | 18 |
+| Legendary Cadence II | Two legendary actions each round | 32 |
+| Legendary Cadence III | Three legendary actions each round | 45 |
+| Multiattack | Two attacks with the designated attack in one Main Intent. Damage can scale. | 12 |
+| Scaling Multiattack | Roll one eligible owned die for the attack count in one Main Intent. Both count and damage can scale. | 32 |
+
+Use the selected Cadence tier. It refreshes at Council. The creature specifies which actions qualify and when they occur. Check those terms before combining grants or repeating special effects. No grant here supplies extra movement or Reaction Slots by itself.
+
+For either Multiattack, settle the whole sequence first. Declare the designated attack, targets, timing, possible count, damage, special effects, stakes and Cost. With Scaling Multiattack choose the count die at declaration and roll the count once. Check every attack separately. Each ordinary hit uses full PB dice of the applicable output type. A miss contributes no hit damage. Preserve specific exceptions. Neither sequence buys unrelated actions.
+
+A high roll within the agreement carries no surprise surcharge. Judge the possible sequence in the scene. The purpose, risk, setting and Rule of Cool all matter. A large attempt can be demanding, but no dice total fixes a Strain grade.
+
+**Example.** A clockwork ferryman has Legendary Cadence II. Its sheet allows one chime after Fast and one gate adjustment after Measured, once each if the corresponding mechanism still works. It refreshes two opportunities at Council. It cannot replace the broken chime with another gate adjustment. Haste Vector could give it a second declared Main Intent while active. Check exactly which actions each grant permits before stacking them.
 
 ### Roles suggest behavior, not hidden bonuses
 
@@ -262,6 +307,22 @@ Before publishing, test the creature's ordinary use, a situation favoring its st
 
 In the platform, preserve the selected immutable version. A template is reusable; a play copy records one creature's current state. Two copies of the same Watcher should not share damage or consequences. Updating the public template should not secretly rewrite an existing run's pinned content.
 
+### Decide who acts in the Bestiary
+
+Ask three questions. What is this individual? What roles does it play here? Which actions can it take for itself? Choose a nature such as creature, construct or vehicle and the relevant overlapping roles. Filter the Bestiary by the qualities you need. A tag does not create an attachment or share an individual's sheet.
+
+**NPC.** Fen, the ferrymaster, bargains with the party and knows the channel. Give Fen a Bestiary build if all you need is a playable pilot and a few checks. Use a character build if the table wants Fen's full progression and acquisitions. Use the chosen build once, including its actual PB. Changing sides does not create a second Fen.
+
+**Independent companion.** Brin the ferry hound travels with Fen when the skiff is in service. The table gives Fen's player control of Brin during rescues. Brin moves on his own allowance and has his own intent and eligible reaction. A valid trigger can let him catch a drifting guide line. His strained paw prevents jumping until someone binds it. Neither calling him a mount nor adding another rider grants an extra move or reaction.
+
+**Crewed vehicle.** The Reed Skiff needs one pilot at the tiller. Allow two passengers and cargo up to 20 Load. A difficult passage uses the pilot's Main Intent and Finesse check, including the pilot's PB if trained. Steering cannot also produce a separate skiff intent. Track the hull's Vitality on the skiff. A fouled rudder stops turns until the line is cleared. Patching the hull needs dry timber and time ashore. Agree whether a collision throws an unbraced passenger overboard. Damage to the hull does not automatically transfer to everyone aboard.
+
+**Mixed operation.** Fit a revised skiff with an autonomous float that can ring a warning when the water rises. Write the grant, trigger and timing. In this example the float spends the skiff's own reaction and uses the skiff's roll and PB if needed. Steering still costs the pilot's action. A jammed float silences the warning until someone clears it. The named autonomy grants no other independent maneuver.
+
+**Growth.** Keep each individual's pinned version, permissions, current Vitality, resources and ongoing consequences. Agree changes to that copy separately from a new shared definition. No mandatory companion or vehicle levels apply. Review permanent upgrades against available BU and existing credits. Equipment upgrades go in Item BU. Never quietly resize a base to match spending.
+
+**Watch the threshold.** If the table deliberately changes base BU from 100 to 101, PB rises from 3 to 4, attribute points from 6 to 7 and baseline maximum Vitality from 50 to 51. Choose the new allocation and check affected rolls and attacks. An individual on 31 Vitality is still on 31.
+
 ## Prepare encounters around choices
 
 An encounter is a situation with participants and competing aims. It can be social, exploratory, combative or several of those at once. Prepare what is happening and what will change; give the party more than one possible useful decision.
@@ -270,15 +331,19 @@ An encounter is a situation with participants and competing aims. It can be soci
 
 ### Write a one-screen preparation
 
-Record a name, a short opening description, the objective/pressure, useful environmental facts and the participants' motivations. Add the chosen templates, pinned versions and quantities. Record Party BU and Party Item BU separately; party size is optional. Linked characters are a convenience, not a requirement.
+Record a name, the opening situation, objectives, pressure, terrain and motives. Add the actual participants and quantities with their pinned versions. For each side, show primary base BU and External BU with its breakdown. Record independent actors when known. A manual roster works. Linked sheets can help.
 
 Manual totals are the primary workflow. If you calculate from linked owned/shared characters, inspect each contribution and explicitly apply the result. Refresh on demand when sheets change; do not silently rewrite a saved preparation. A shared character's visibility does not give permission to change their gameplay state.
 
 ### Read the budget comparison honestly
 
-Enemy monster BU is the chosen base budget multiplied by quantity. Enemy Item BU is the resolved equipment budget multiplied by quantity. Do not add mirror credit as another creature budget, and do not count equipment in both columns.
+**External BU = Item BU + Companion BU + Vehicle BU + other agreed contributions.** For either side, add External BU to the primary participants' base BU. Use character progression budgets and each Bestiary entry's chosen base, multiplied by the number of participating copies. Spending, spare BU and mirror credit never add a second budget. Equipment on every participating copy goes in Item BU once.
 
-**Worked comparison.** Two 25-BU Watchers with no equipment yield 50 creature BU and 0 Item BU. A party with 50 Party BU and 8 Party Item BU totals 58. Enemy combined total is 50: enemy minus party −8; ratio 50/58, about 0.86. With two party members, creature counts match. Each Watcher holds half the enemy creature budget.
+A companion that also serves as a mount counts once. A separately listed participant linked as a companion already contributes its base. Two distinct copies of a single template both count. Include a shared vehicle once across the party, regardless of crew. Leave absent roster members out. Keep any shared allowance optional. Preserve equipment-only records as Item BU when there are no other external contributions.
+
+Compare opposition minus party and opposition divided by party. Use a known, positive denominator for the ratio. Show independent actors alongside those numbers. Crewed functions use the operator's opportunities. An autonomous participant counts once even if it has several actions. The comparison never alters anyone's level, rank, PB or Vitality.
+
+**Equipment alone.** Two 25-BU Watchers with no equipment total 50. A party with 50 base BU and 8 Item BU has 8 External BU and totals 58. The difference is 50 − 58 = −8. The ratio is 50/58, about 0.86. With two independent party members the counts match. Each Watcher holds half the enemy base budget.
 
 These facts are not an “easy” rating. Water control in a narrow sluice, an exposed approach, an evacuation task or a successful negotiation can matter more than that difference. Look for concentrated output, control, area effects, support and burst opportunities. Comparable BU totals do not guarantee comparable difficulty.
 
@@ -382,9 +447,9 @@ These compact forms are optional aids. Complete only the fields useful for your 
 | --- | --- |
 | Situation and opening image | What can the participants immediately perceive? |
 | Objective and pressure | What do people want, and what changes if nobody acts? |
-| Party reference | Party BU; Party Item BU; optional size; linked sheets if useful |
-| Opposition | Names; chosen base BU; Item BU; quantities; pinned versions |
-| Budget appraisal | Separate totals; combined difference/ratio if calculable; count and concentration |
+| Party | Primary base BU, External BU breakdown, independent actors, optional linked sheets |
+| Opposition | Names, pinned versions, quantities, base and External BU, independent actors |
+| Appraisal | Count each active copy once. Compare totals, difference, ratio and concentration. |
 | Environment | Distances; paths; cover; available resources; visible warnings |
 | Tactical notes | Control, area effects, support, burst, dependencies and counter-approaches |
 | Alternatives | Negotiation, escape, repair, diversion or another plausible objective |
@@ -438,7 +503,7 @@ Her practices use the full parent attribute. Prowess, Finesse and Fieldcraft are
 | Verb Access II | Permission to change existing states/properties within owned domain access: reshape, redirect, combine, separate, transfer or stabilize | 8 |
 | Water Domain I | Grounded water is an eligible subject; no permission to control every grounded domain or abstract meaning of water | 4 |
 | Near Range | Permit eligible workings up to 30 ft; use actual target location and path | 4 |
-| d8 Output | Permit d8 output in an appropriate damage/healing construction; no automatic number of dice or new behavior | 4 |
+| d8 Output | Permit d8 for eligible damage or healing. An ordinary damaging hit at PB +2 uses 2d8. | 4 |
 | Knowledge Proficiency | Add PB to applicable Knowledge checks where that training is not already supplied | 4 |
 
 **River Caravan Upbringing** organizes Verb II, Water I and Knowledge proficiency: 16 BU of the existing ledger. It describes canal work, communal repairs and the habit of asking where a current will go. It does not add a second charge for those acquisitions.
@@ -478,7 +543,7 @@ The baseline follows r = sqrt(25/25) = 1; attribute points ceil(3r) = 3; PB 1 + 
 
 **Turn the Current.** A capability referencing Guided Water's Verb II, Water I and Near Range ingredients. Redirect or reshape existing located water within 30 ft. State the actual path, volume, recipients and opposition before resolving. This does not automatically move a creature against its will; contest or another agreed resolution can be needed.
 
-**Water Impact.** Uses those ingredients and d8 output to drive existing water into one located target within 30 ft. **Example normal expression:** 1d8 Magical Water damage, projected through the actual path. At this table it uses an attack check with Magical training, +3, against the target's DC; it does not also demand a save by default. Appraise changed volume, recipients, timing or effort separately. This sample expression grants no healing, resistance or extra actions.
+**Water Impact.** Use those ingredients and d8 output to drive existing water along a clear projected path into one located target within 30 ft. Roll the trained Magical attack at +3 against the target's DC. A hit deals **2d8 Magical Water** damage because the Watcher has PB +2. This example calls for no additional save. Appraise changed volume, recipients, timing or effort separately. The attack grants no healing, resistance or extra actions.
 
 **Behavior and tells.** The Watcher points toward the spawning bed before attacking. It prefers turning the current to injuring people. It retreats or talks when the threat to the bed ends. A dry bank deprives it of useful existing water; its unused BU does not grant water creation, armor or teleportation.
 
@@ -524,11 +589,14 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 | Reaction | One independent slot per round; valid trigger, immediate Complexity 0–1, self/touch or one target |
 | Movement | One round allowance; split among tracks/reactions as the situation permits |
 | Continuing work | One upkeep track per maintained capability; requirements of several capabilities accumulate |
-| Damage defenses | Matching resistance half rounded up; vulnerability double; immunity zero |
+| Ordinary damaging hit | Current PB dice of the eligible type per hit, plus explicit damage modifiers. Respect specific exceptions. |
+| Save | Apply the source or agreed outcomes for success and failure. Half damage requires a rule or agreement. |
+| Damage defenses | Matching resistance half rounded up, vulnerability double, immunity zero |
 | Collapse | Rescue promptly; stabilization stops dying but does not heal or wake |
 | Short rest | Finite allowance ceil(max Vitality/2); consume actual healing, carry unused recovery |
 | Long rest | Agreed overnight recovery; normally full healing, refresh short-rest allowance |
-| Purchases | Count acquisitions once; character BU, Item BU and execution Cost remain separate |
+| Purchases | Count each acquisition once. Track personal BU, equipment and execution Cost separately. |
+| Encounter | Primary base BU + External BU on each side. Count participating copies once and list independent actors. |
 
 ### Glossary
 
@@ -541,6 +609,8 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 **Capability:** a working or talent organized from actual primitives, effects and readable rules.
 
 **Clash:** a timing resolution when opposing intents meet; distinct from a contest of effort.
+
+**Companion.** An ally with an agreed relationship to a character. A tag alone grants no control or access to a private play copy.
 
 **Complexity:** the dependencies of an action, used in placing it in the shared rhythm; distinct from power or Strain.
 
@@ -556,6 +626,8 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Effect:** a reusable grouping of ingredients or outcomes; it is not an automatic new purchase.
 
+**External BU.** Equipment, participating companions, vehicles and other agreed contributions on one side of an encounter. Each contribution counts once. External BU changes the comparison only.
+
 **Heritage:** Lineage, Upbringing or Manifest: a narrative organization of actual acquired content.
 
 **Intent:** the outcome an actor wants, stated before the resolution procedure is chosen.
@@ -566,13 +638,17 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Mirror:** an eligible reversed rule with actual scope and an accepted drawback; not an unrestricted cancellation trick.
 
-**PB:** proficiency bonus. Apply applicable training once; expertise uses twice PB when granted.
+**Multiattack.** Two attacks within one Main Intent. Scaling Multiattack uses a rolled count instead. Resolve hits separately.
+
+**PB.** Proficiency Bonus. Apply training once where granted. Expertise uses twice PB where granted. An ordinary damaging attack uses the attacker's current PB for the total dice per hit.
 
 **Practice:** an approach to a check associated with an attribute; ordinary attempts do not require training.
 
 **Primitive:** a reusable permission or rule, with its own recipients, conditions and accounting.
 
 **Reaction:** an immediate eligible response through an available independent slot and actual trigger.
+
+**Resource.** An optional record of a specific supply or reserve. Agree gains, spending, timing, recovery and any maximum. A counter grants no access.
 
 **Strain:** contextual appraisal of how an attempt pushes the actor and situation, graded 0–6 as guidance.
 
@@ -584,13 +660,15 @@ Compatible pairs are Add/Subtract, Multiply/Divide, Minimum/Maximum and Grant/Re
 
 **Upkeep:** an agreed ongoing requirement of a maintained working; not necessarily damage.
 
+**Vehicle.** A conveyance whose functions may be crewed, autonomous or a mixture. Record the operator and whose action, roll and PB each function uses.
+
 **Verb:** the kind of change an extraordinary permission allows.
 
 **Vitality:** current capacity to remain in action; its maximum and current value are separate.
 
 ### Credits, rights and edition
 
-SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, digital publication 12 October 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books).
+SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, first published 12 October 2026. Revised 16 December 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books).
 
 The original rules, explanatory game text, worked examples, tables and instructional diagrams in this edition are licensed under **Creative Commons Attribution 4.0 International**: [creativecommons.org/licenses/by/4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and redistribute that material, including commercially, with appropriate attribution, a license link and an indication of changes. No royalty is required. Reuse does not imply official endorsement.
 

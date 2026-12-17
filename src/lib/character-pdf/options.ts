@@ -1,3 +1,4 @@
+import { PDF_MODULES } from "./modules";
 import { z } from "zod";
 
 export const CHARACTER_PDF_STYLES = [
@@ -26,3 +27,9 @@ export function characterPdfFilename(name: string, options: CharacterPdfOptions)
     .replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "character";
   return `swordweave-${safeName.toLowerCase()}-${options.style}-${options.orientation}${options.color ? "-color" : ""}.pdf`;
 }
+
+// Keep the Companion tool's strict schema and query string unchanged.
+export const websiteCharacterPdfOptionsSchema = characterPdfOptionsSchema.extend({
+  modules: z.array(z.enum(PDF_MODULES)).min(1).max(PDF_MODULES.length).optional(),
+}).refine(({ modules }) => !modules || (new Set(modules).size === modules.length &&
+  (!modules.includes("guide") || modules.includes("front"))));

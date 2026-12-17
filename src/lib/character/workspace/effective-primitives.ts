@@ -9,10 +9,18 @@ export function effectivePrimitiveDefinition<P extends Record<string, unknown>>(
 ): P {
   if (!versionId) return primitive;
   const effective = resolvePinnedNode("primitive", { row: primitive, links: [], versions }, [versionId]);
+  if (effective.row["workspaceVersionIssue"]) {
+    // Preserve the saved purchase and its audit identity. The current live
+    // permission cannot stand in for an unreadable historical definition.
+    return { ...primitive, workspaceVersionIssue: effective.row["workspaceVersionIssue"],
+      mechanicalRule: null, mechanicalOutputText: "Check the missing or incomplete pinned rule before use." } as P;
+  }
   if (!effective.row["workspacePinnedSnapshot"] && !effective.row["workspaceHistoricalVersion"]) return primitive;
   // Optional mechanics absent in an older snapshot must not leak in from its
   // newer live definition. Identity/audit fields remain the slotted entity's.
   return { ...primitive, ...effective.row, hardModifiers: effective.row["hardModifiers"] ?? [],
+    mechanicalRule: effective.row["mechanicalRule"] ?? null,
+    mechanicalOutputText: effective.row["mechanicalOutputText"] ?? null,
     consequenceBehavior: effective.row["consequenceBehavior"] ?? null } as P;
 }
 

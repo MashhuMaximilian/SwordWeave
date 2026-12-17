@@ -1,3 +1,35 @@
+/* Keep the rule about eligibility beside the category, including in narrow pickers. */
+body[data-ui="v12"] p.sw-primitive-category-note {
+  margin: 8px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--v12-brass);
+  color: var(--v12-text);
+  font: 16px/1.35 var(--font-v12-body);
+  text-wrap: pretty;
+}
+body[data-ui="v12"] .sw-primitive-category-note strong {
+  font: 600 13px/1.4 var(--font-v12-system);
+}
+body[data-ui="v12"] .v12-library-browser .v12-market-hero p.sw-primitive-category-note,
+body[data-ui="v12"] .v12-primitive-author .v12-author-chapter p.sw-primitive-category-note {
+  font: 16px/1.35 var(--font-v12-body);
+}
+body[data-ui="v12"] .v12-primitive-author .sw-primitive-category-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+body[data-ui="v12"] .v12-primitive-author .v12-author-chapter select {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (min-width:768px) {
+  body[data-ui="v12"] .v12-primitive-author .sw-primitive-category-note { order: 5; }
+  /* The visibility field moved to Publish. Give long family labels its space. */
+  body[data-ui="v12"] .v12-primitive-author .v12-market-fields:has(> :nth-child(3):last-child) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 82px;
+  }
+}
+
 /* Compact source cards share one layout at every Atelier width.
    Repeated data-ui specificity keeps old descendant hover frames from winning. */
 html:root body[data-ui="v12"][data-ui="v12"] .sw-source-record.sw-source-record {

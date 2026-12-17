@@ -1,16 +1,14 @@
+import files from './download-metadata.json';
+
 /** Compact core PDFs, separately versioned from the expanded illustrated books. */
 export const QUICK_CORE_GUIDES = [
-  { id: 'play', title: 'Play SwordWeave', pages: 4, bytes: 65997,
-    href: '/books/v0.1-alpha/quick-core-2026-10-21/play.pdf',
-    description: 'Intent, checks, the shared round, targeting, Costs, damage and recovery.' },
-  { id: 'run', title: 'Run SwordWeave', pages: 4, bytes: 74873,
-    href: '/books/v0.1-alpha/quick-core-2026-10-21/run.pdf',
-    description: 'Prepare and rule, create creatures, appraise encounters, and award advancement.' },
-  { id: 'create', title: 'Create SwordWeave', pages: 5, bytes: 78984,
-    href: '/books/v0.1-alpha/quick-core-2026-10-21/create.pdf',
-    description: 'Make characters, primitives, capabilities, heritages and items; keep the ledgers clear.' },
-  { id: 'create-and-publish', title: 'Create & Publish', pages: 4, bytes: 65478,
-    href: '/books/v0.1-alpha/quick-core-2026-10-21/create-and-publish.pdf',
+  { id: 'play', title: 'Play SwordWeave', ...files['play'],
+    description: 'Resolve checks, repeated attacks, damage, consequences, optional resources and recovery.' },
+  { id: 'run', title: 'Run SwordWeave', ...files['run'],
+    description: 'Run creatures, companions and vehicles. Compare encounter budgets and guide advancement.' },
+  { id: 'create', title: 'Create SwordWeave', ...files['create'],
+    description: 'Build characters, choose ranges and dice, and track the cost of abilities and equipment.' },
+  { id: 'create-and-publish', title: 'Create & Publish', ...files['create-and-publish'],
     description: 'Create and sell compatible work, give credit, and understand text, artwork and branding rights.' },
 ] as const;
 

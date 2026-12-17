@@ -13,7 +13,7 @@
   },
   "access": {
     "title": "Permission, expression and consequence",
-    "caption": "Increasing effort can scale an eligible use. It does not supply a missing verb, domain, behavior or sensory location."
+    "caption": "Check reach and die access. Full PB dice are ordinary hit damage. Scale the eligible use and agree any further pressure before rolling."
   },
   "recovery": {
     "title": "Unused short-rest recovery carries forward",
@@ -24,7 +24,11 @@
     "caption": "Record the actual change and when it applies. A familiar condition name imports no automatic package; ending and recovery are explicit."
   },
   "budgets": {
-    "title": "Keep the three questions separate",
-    "caption": "Appraisal multiplies chosen base creature BU and separate Item BU by quantity. Mirror credit is not another creature; execution Cost is not purchased again."
+    "title": "Count each contribution once",
+    "caption": "Add primary base BU and External BU on each side. Include all equipment once in Item BU. Track independent actors separately."
+  },
+  "sequence": {
+    "title": "One intent, six checks, four hits",
+    "caption": "Scaling Multiattack at PB +4. Agree the whole attempt first. With an eligible d8 attack, each hit deals 4d8. Resolve defenses on each hit."
   }
 }

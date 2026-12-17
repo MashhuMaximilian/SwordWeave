@@ -15,14 +15,34 @@
       "character",
       "acquisitions",
       "capability",
+      "crew",
+      "resource",
       "consequences",
       "round",
       "session"
     ],
     "blocks": [
       {
+        "type": "heading",
+        "level": 2,
+        "text": "A note from the creator / AI and this alpha",
+        "id": "a-note-from-the-creator-ai-and-this-alpha"
+      },
+      {
         "type": "paragraph",
-        "text": "Rules edition: **v0.1 alpha** · 12 October 2026 · Free digital edition."
+        "text": "AI was used in creating the SwordWeave platform, these books and their artwork. I am not a programmer by trade. The system’s design, and the platform’s UI and UX, are my own. For implementation, AI was mostly a set of extra arms: a tool I could work with, like a hammer or a sword. It also reasoned through and solved programming problems; that contribution deserves acknowledgement."
+      },
+      {
+        "type": "paragraph",
+        "text": "For the book illustrations and heritage artwork, AI took the lead in art direction as well as creating the images. The aesthetic of the profile images was its proposal, and it clicked for me on the first try. I explored some alternatives, but kept returning to that first direction because I loved it. I want to give credit where it is due."
+      },
+      {
+        "type": "paragraph",
+        "text": "This alpha is a one-person project. I chose to get it into people’s hands for feedback and play rather than spend many more months producing the books. I do not currently have the funds to hire artists. My hope for v1.0 is to involve more people across the system, platform, writing, design and artwork. For now, this is what I can make and share, with AI’s help. Thank you for giving it a place at your table."
+      },
+      {
+        "type": "paragraph",
+        "text": "Rules edition: **v0.1 alpha** · Revised 16 December 2026 · Free digital edition."
       },
       {
         "type": "heading",
@@ -306,7 +326,7 @@
       },
       {
         "type": "paragraph",
-        "text": "When the corresponding categories are absent, Touch range and 1d4 output are free baselines. Further reach and different output dice can be acquired through suitable primitives. Larger output, several targets or unusual selectivity can still change an attempt's pressure and cost."
+        "text": "If you lack an acquired range or output category, you have free Touch reach or the free d4 type, respectively. A working still needs a way to do what you propose. When it supports an ordinary damaging attack, roll one die of the eligible type for each point of your current Proficiency Bonus (PB) on a hit. For example, a level 1 attacker at PB +2 with d4 rolls 2d4."
       },
       {
         "type": "paragraph",
@@ -316,18 +336,49 @@
         "type": "aside",
         "paragraphs": [
           "**Example - Mira's purchases**",
-          "Mira's player chooses base attributes Physical 3, Mental 3 and Magical 4, with Magical as the proficient attribute. The player then builds this ledger using the current canonical entries:",
-          "| Primitive | BU |",
-          "| --- | ---: |",
-          "| Verb Access Tier II | 8 |",
-          "| Water through Domain Access Tier I | 4 |",
-          "| Near Range | 4 |",
-          "| d8 output permission | 4 |",
-          "| Knowledge proficiency | 4 |",
-          "| **Total purchased** | **24** |",
-          "| **Unspent from 25** | **1** |",
-          "The scope of the Water domain and verb permission still governs her workings. Near reaches up to 30 ft. Owning d8 permits that die type; the chosen number of dice and the particular result are discussed when she describes an action."
+          "Mira starts with Physical 3, Mental 3 and Magical 4. She chooses Magical as her proficient attribute. Here is how her player spends the starting budget."
         ]
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Primitive",
+            "BU"
+          ],
+          [
+            "Verb Access Tier II",
+            "8"
+          ],
+          [
+            "Water through Domain Access Tier I",
+            "4"
+          ],
+          [
+            "Near Range",
+            "4"
+          ],
+          [
+            "d8 output permission",
+            "4"
+          ],
+          [
+            "Knowledge proficiency",
+            "4"
+          ],
+          [
+            "**Total purchased**",
+            "**24**"
+          ],
+          [
+            "**Unspent from 25**",
+            "**1**"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Mira's Water domain and verb still govern what she can do. Near reaches up to 30 ft. She can use d8 in a suitable working. At PB +2 an ordinary damaging hit deals 2d8. Moving water into a kettle needs no damage roll."
       },
       {
         "type": "paragraph",
@@ -490,6 +541,10 @@
         "text": "Range and output use their own ladders. Near Range permits 30 ft with a current suggested cost of 4 BU. The d8 output permission also has a current suggested cost of 4 BU, but it grants a die type, not distance. A shared price does not make two primitives interchangeable. The reference tables collect these base definitions; authors and the table can agree different prices for their actual rules."
       },
       {
+        "type": "paragraph",
+        "text": "A reachable hand can work at Touch. The bucket hanging ten feet down the well is a job for Close (2 BU) or suitable greater reach. At the other side of a 25 ft canal, Near is enough. Choose the [reach and output](#reach-and-output) that match what you actually want to do."
+      },
+      {
         "type": "figure",
         "name": "composition"
       },
@@ -644,6 +699,24 @@
       {
         "type": "heading",
         "level": 3,
+        "text": "Improvise with what you own",
+        "id": "improvise-with-what-you-own"
+      },
+      {
+        "type": "paragraph",
+        "text": "The bell makers have left their patterns to dry in a loft. A roof tile slips. Water streams down the wall toward the chalk marks. Mira has never written a capability for this, but she can reshape existing water within Near. She can see the leak 20 ft away."
+      },
+      {
+        "type": "paragraph",
+        "text": "“I want to bend the stream round the patterns and into the drain.” The table agrees that a narrow channel can last while Mira keeps a hand on the wall. She can do it without a roll or extra Cost if she starts now. She can let go once someone moves the patterns. If she leaves first, the stream returns to its old course."
+      },
+      {
+        "type": "paragraph",
+        "text": "A second seam opens. Catching both streams while climbing the ladder would leave Mira exposed. She can accept that risk, ask a friend to move the lower tray or let one pattern wash away. A permanent repair to the stone would need other access. She could later agree to buy the missing primitive from available BU. Taking a bigger consequence today cannot buy that permission."
+      },
+      {
+        "type": "heading",
+        "level": 3,
         "text": "Try the construction in a scene",
         "id": "try-the-construction-in-a-scene"
       },
@@ -788,6 +861,68 @@
       {
         "type": "heading",
         "level": 3,
+        "text": "Read the attack and the hit separately",
+        "id": "read-the-attack-and-the-hit-separately"
+      },
+      {
+        "type": "paragraph",
+        "text": "The attack bonus tells you what to add to the d20. The output die tells you what to roll for damage. **On an ordinary hit, roll a total number of those dice equal to your current PB.** A level 10 character with PB +4 and an eligible d6 deals 4d6 per hit. There is no extra die on top and no extra Strain for reaching 4d6. Keep any separate damage modifier. Your +7 to hit stays on the attack check."
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Character level",
+            "PB",
+            "Ordinary d6 hit"
+          ],
+          [
+            "1-4",
+            "+2",
+            "2d6"
+          ],
+          [
+            "5-8",
+            "+3",
+            "3d6"
+          ],
+          [
+            "9-12",
+            "+4",
+            "4d6"
+          ],
+          [
+            "13-16",
+            "+5",
+            "5d6"
+          ],
+          [
+            "17-20",
+            "+6",
+            "6d6"
+          ],
+          [
+            "21-24",
+            "+7",
+            "7d6"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "The pattern continues every four levels. Level 30 has PB +9. Keep d6 on the acquisition and read the new total when PB changes. Leave earlier rolls as they happened. Monsters use their own current PB in the same way."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Read exceptions literally.** A source might state that a brittle charm deals exactly 3 damage when it breaks. Keep that fixed amount. Leave healing, mitigation, ongoing ticks, payments and attack counts at their own values. If an old note mixes dice from two sources, check which dice do what before changing the expression."
+      },
+      {
+        "type": "paragraph",
+        "text": "**A save example.** Water surges under the gantry. The attacker has PB +4 and d6 output. Before anyone rolls, the table agrees on a Physical save against DC 14. A failure deals 4d6 Magical Water damage. A success avoids the wave. A working that promises half damage on success keeps that outcome. Never assume every successful save halves damage."
+      },
+      {
+        "type": "heading",
+        "level": 3,
         "text": "Advantage can stack",
         "id": "advantage-can-stack"
       },
@@ -821,7 +956,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Describe one coherent Main Intent. Coordinate with your allies and establish which actions depend on another result. The DM describes what the opposition is visibly attempting. Check access, timing, scope and stakes before commitment."
+        "text": "Describe one coherent Main Intent by default. Coordinate with your allies and establish which actions depend on another result. The DM describes what the opposition is visibly attempting. Check access, timing, scope and stakes before commitment. The same rhythm helps in a compressed rescue or chase when order matters. Let an ordinary conversation flow freely."
       },
       {
         "type": "paragraph",
@@ -847,6 +982,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**Guidance.** If the only question is who holds the door, one contest can settle it. If someone must move a child clear before the door slams, settle that timing separately when the order changes the outcome. A helper can brace the hinge or take the child's hand. Agree what that help makes possible. Taking damage alone never cancels an intent. Revisit the attempt if an agreed condition fails or a required support gives way."
+      },
+      {
+        "type": "paragraph",
         "text": "Losing timing does not automatically erase your Main Intent. If a guard rings a bell before you seize their arm, the alarm has sounded; seizing the arm may still be possible. If your plan has become impossible, pivot: redirect it, reduce the scope or accept another sensible consequence before resolution."
       },
       {
@@ -866,6 +1005,36 @@
       {
         "type": "paragraph",
         "text": "**Example.** Neri catches an ally slipping beside them. Being nearby and able to catch them establishes the opportunity. Saving everyone falling across a distant broken bridge is a different scope; spending a Reaction Slot alone does not grant that rescue."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "One intent can contain several attacks",
+        "id": "one-intent-can-contain-several-attacks"
+      },
+      {
+        "type": "paragraph",
+        "text": "Ordinarily one Main Intent does not give a series of attacks. Check your [action economy permissions](#action-economy-permissions). **Multiattack** gives two attacks with the designated attack. Each gets its own check. With PB +4 and d8 damage, one hit and one miss deal 4d8. Two hits deal 4d8 each. Damage can scale. The count stays two."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Scaling Multiattack** lets you roll the count once. If d6 and d8 are both eligible, name the count die now. The attack must separately support the die used for damage. Agree the targets, timing, possible count, per-hit output, extra effects, stakes and Cost for the whole sequence before rolling."
+      },
+      {
+        "type": "paragraph",
+        "text": "At PB +4, you declare 1d8 attacks with an eligible d8 attack. You roll a 6. Make six separate attack checks. Six hits would deal 24d8 across those hits. Four hits deal 16d8. Apply each hit to its actual recipient and check defenses separately. A high count within the agreement adds no surprise Cost."
+      },
+      {
+        "type": "paragraph",
+        "text": "You can propose 2d8 attacks or 6d8 damage per hit with Scaling Multiattack. Each changes the pressure. Judge the scene before committing. An exciting risk may deserve a chance, and the total alone never dictates the Strain grade. Neither permission adds another Main Intent. Check the source before repeating a special effect."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Other opportunities.** While Core Action Multiplication (Haste Vector) is active, declare both Main Intents at Council. Place each by its own dependencies. A creature's Legendary Cadence instead refreshes its stated opportunities at Council. Its sheet names the eligible actions and their timing. Check each grant before combining them."
+      },
+      {
+        "type": "figure",
+        "name": "sequence"
       },
       {
         "type": "heading",
@@ -955,7 +1124,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Owned access establishes what you can propose. The particular attempt establishes how much pressure it creates. d10 output and Very Far reach do not make four dice against a distant crowd as effortless as one die at Touch range. Describe the chosen output, recipients, area, distance, duration and timing; the table appraises the whole result."
+        "text": "A character or monster can improvise and scale. Begin with what you own and what the scene provides. At PB +4, four d10s on an ordinary eligible hit already belong to the baseline. Reaching several people at Very Far through a raging storm could still be demanding. Describe output, recipients, shape, placement, distance, duration and timing together."
       },
       {
         "type": "figure",
@@ -973,7 +1142,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Raising dice count, area, targets or duration does not require a separate acquisition for every dial by default. It can increase Strain and Cost. Adding a new behavior, such as healing allies inside an enemy-harming blast, may require additional access and a different construction. Neither a bigger die nor a higher payment silently grants the behavior."
+        "text": "You can negotiate changes to targets, shape, size, placement, duration and timing. Damage above the PB baseline, more recipients or a longer effect can increase Strain and Cost. Range and die type need appropriate access. So does a genuinely new behavior, such as healing allies inside a harmful blast. Offer a smaller version if the first proposal asks too much."
       },
       {
         "type": "paragraph",
@@ -1410,6 +1579,36 @@
       },
       {
         "type": "heading",
+        "level": 3,
+        "text": "Bring a companion or vehicle",
+        "id": "bring-a-companion-or-vehicle"
+      },
+      {
+        "type": "paragraph",
+        "text": "**At the table.** Name the individual, agree when they are here and who directs them, then read the actual sheet. A Bestiary entry describes what something is, the roles it can fill and who can act. A creature might be a monster in one story, an NPC, mount and companion in another. An NPC can have a full character sheet or a Bestiary build. A role alone never grants control or extra actions."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example companion.** Brin is a ferry hound. He comes ashore with the ferrymaster and will carry a guide line to someone he can see. His player chooses a route at Council. He uses his own movement, Main Intent and eligible reaction. Crossing a calm deck needs no roll. Reaching the far quay in a storm might take longer, or require a nearer landing. If Brin strains a paw and cannot jump until it is bound, keep that consequence on his sheet even after the ferry docks."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example vehicle.** The Reed Skiff takes one pilot, two passengers and 20 Load of cargo. Its pilot spends their own Main Intent to steer through the sluice and uses their own relevant roll and PB if uncertain. The skiff has no separate action. An explicitly autonomous mechanism could act within its written scope. Check which functions still need crew. A passenger can catch a line if they have the reach, trigger and reaction available."
+      },
+      {
+        "type": "paragraph",
+        "text": "**On the sheet.** In edit mode, open Character foundation, then Companions. Choose **Add companion**, search or filter the Bestiary, check the version and add the chosen entry to your draft. You can use the same path for a vehicle. Name this individual and save the draft. On the saved sheet choose Companions, select the individual and choose **Open play sheet**. Each permitted copy has its own current Vitality, resources and ongoing consequences. Use the character PDF for the accompanying pages you can access."
+      },
+      {
+        "type": "paragraph",
+        "text": "A public template grants no access to the private copy. To develop an individual, agree the change, review a revised build or version and keep that individual's current state. A change to a shared template leaves existing copies on their pinned rules. Growth needs no mandatory companion or vehicle level."
+      },
+      {
+        "type": "paragraph",
+        "text": "**For encounter preparation.** Give the GM each participating companion's and vehicle's base BU and the actual equipment subtotal, including their gear. These contribute once to External BU. A shared skiff counts once for the group. Bringing it never raises your personal PB or Vitality."
+      },
+      {
+        "type": "heading",
         "level": 2,
         "text": "Your first scene, step by step",
         "id": "your-first-scene-step-by-step"
@@ -1645,7 +1844,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Iron Knock, authored capability.** At Touch, use eligible direct force through existing metal to strike a located target. Example expression: one attack using Physical training, +7, against the target's DC; on a hit, 1d8 Physical Metal damage. This direct expression does not reshape an entire gate, create metal, gain reach, or automatically disarm the recipient. The table appraises unusual output or extra recipients separately. It has no ongoing upkeep in this example."
+        "text": "**Iron Knock, authored capability.** At Touch, use eligible direct force through existing metal to strike a located target. Roll one trained Physical attack at +7 against the target's DC. A hit deals 2d8 Physical Metal damage at PB +2. This direct expression does not reshape an entire gate, create metal, gain reach, or automatically disarm the recipient. The table appraises unusual output or extra recipients separately. It has no ongoing upkeep in this example."
       },
       {
         "type": "paragraph",
@@ -1671,7 +1870,7 @@
       },
       {
         "type": "paragraph",
-        "text": "She arranges Water, Verb II, and Near into Guided Water, then River Hand. She can also define **Canal Impact**, a separate authored example using those same acquisitions plus d8: drive existing located water along an actual projected path up to 30 ft, attack +6 against DC, and deal 1d8 Magical Water damage on a hit. A projected path is affected by its actual obstruction; direct manifestation requires a separately supported delivery arrangement."
+        "text": "She arranges Water, Verb II, and Near into Guided Water, then River Hand. She can also define **Canal Impact**, a separate authored example using those same acquisitions plus d8: drive existing located water along an actual projected path up to 30 ft, attack +6 against DC, and deal 2d8 Magical Water damage on a hit at PB +2. A projected path is affected by its actual obstruction; direct manifestation requires a separately supported delivery arrangement."
       },
       {
         "type": "paragraph",
@@ -1763,11 +1962,11 @@
       },
       {
         "type": "paragraph",
-        "text": "Each character has 24 positive acquired BU, 1 ordinary BU left, no mirror credit, and separately recorded equipment. The party's default progression reference is 3 × 25 = **75 Party BU**, not 72 because three points are unspent. Spent acquisitions describe builds; Party BU represents their progression budgets for encounter comparison. Add actual resolved Item BU separately."
+        "text": "Each character has 24 positive acquired BU, 1 ordinary BU left, no mirror credit, and separately recorded equipment. The party's default progression reference is 3 × 25 = **75 Party BU**, not 72 because three points are unspent. Spent acquisitions describe builds; Party BU represents their progression budgets for encounter comparison. Here the only External BU is the actual Item BU of the equipment. Add it once."
       },
       {
         "type": "paragraph",
-        "text": "Torren and Mira can deal d8 output through their recorded expressions. Ilex can be useful without an extraordinary damage capability. Ordinary actions, resources, and relevant senses remain available to everyone. These records demonstrate a varied party rather than a mandatory frontline/healer/damage roster."
+        "text": "Torren and Mira each use d8 as their type and deal 2d8 on an ordinary hit. Ilex can be useful without an extraordinary damage capability. Ordinary actions, resources, and relevant senses remain available to everyone. These records demonstrate a varied party rather than a mandatory frontline/healer/damage roster."
       },
       {
         "type": "paragraph",
@@ -1846,8 +2045,8 @@
           ],
           [
             "“Use d8 output”",
-            "Eligible output die type",
-            "A compulsory attack; dice count; extra recipients"
+            "Eligible die type. Current PB sets ordinary damage dice per hit.",
+            "A compulsory attack, extra attacks or extra recipients"
           ],
           [
             "“While singing”",
@@ -2492,7 +2691,7 @@
       },
       {
         "type": "paragraph",
-        "text": "The Watcher at 40 ft now has Torren, at 10 ft, exactly 30 ft away. Its Near reach is sufficient. It can locate him and has an unobstructed projected path. Its Water Impact uses attack +3 against Torren's DC 12. The DM rolls 10, for 13: a hit. The example 1d8 output rolls 5. Torren has no matching acquired resistance, so he loses 5 Vitality, falling from 12 to 7."
+        "text": "The Watcher at 40 ft now has Torren, at 10 ft, exactly 30 ft away. Its Near reach is sufficient. It can locate him and has an unobstructed projected path. Its Water Impact uses attack +3 against Torren's DC 12. The DM rolls 10, for 13: a hit. At PB +2 the Watcher rolls 2d8. The dice show 2 and 3, for 5 damage. Torren has no matching acquired resistance, so he loses 5 Vitality, falling from 12 to 7."
       },
       {
         "type": "paragraph",
@@ -2794,7 +2993,7 @@
           ],
           [
             "d6 output",
-            "Permit d6 output in a suitable damage/healing expression; behavior and number of dice still need definition",
+            "Permit d6 for suitable damage or healing. An ordinary damaging hit at PB +2 deals 2d6.",
             "2"
           ],
           [
@@ -2853,7 +3052,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Stone Tap, an authored expression.** Apply a direct impulse to existing located stone within 30 ft. A normal harmful use can be one projected chip or moving stone edge: attack using Physical training, +7, against the target's DC, then 1d6 Physical Stone damage on a hit. The actual path matters. This definition does not grant reshaping a wall, turning flesh to stone, or striking a creature whose location is unknown."
+        "text": "**Stone Tap, an authored expression.** Apply a direct impulse to existing located stone within 30 ft. A normal harmful use can be one projected chip or moving stone edge: attack using Physical training, +7, against the target's DC, then 2d6 Physical Stone damage at PB +2 on a hit. The actual path matters. This definition does not grant reshaping a wall, turning flesh to stone, or striking a creature whose location is unknown."
       },
       {
         "type": "paragraph",
@@ -3044,7 +3243,7 @@
       },
       {
         "type": "paragraph",
-        "text": "The three workshops begin at the same level and budget while supporting different choices. Sella spends 34, Nami 32, and Eren 34. All still have 35 progression BU for an encounter comparison, not their smaller spent totals. Their combined Party BU is 105 before any deliberate variation; their actual Item BU stays separate. No mirror credit has been used."
+        "text": "The three workshops begin at the same level and budget while supporting different choices. Sella spends 34, Nami 32, and Eren 34. All still have 35 progression BU for an encounter comparison, not their smaller spent totals. Their combined Party BU is 105 before any deliberate variation; their equipment stays visible as Item BU within External BU. No mirror credit has been used."
       },
       {
         "type": "paragraph",
@@ -3134,15 +3333,15 @@
       },
       {
         "type": "paragraph",
-        "text": "The d8 reference purchase permits that die type for a suitable damage or healing construction. It does not guarantee a particular number of dice, automatically provide healing, or make every use harmful. The chosen expression still states its behavior, source, domain, recipients, and actual pressure."
+        "text": "When you buy the d8 permission, put **d8** in the ledger. An eligible working supplies the behavior, source, domain, recipients and resolution. A skilled attack check and the damage roll answer two different questions. Buying d8 alone cannot turn moving water into healing."
       },
       {
         "type": "paragraph",
-        "text": "A Water Impact can deal 1d8 on a hit. If the player wants 3d8 against several people, discuss the larger output and arrangement. That discussion does not necessarily require buying the d8 permission three times. Nor does it mean 3d8 is effortless because the character owns the die type. Access and execution appraisal answer different questions."
+        "text": "Imagine the Canal Watcher hits with Water Impact. Its current PB is +2. The two d8s show 2 and 3, so the hit deals 5 before defenses. There is no extra Strain for rolling 2d8. A proposal to deal 3d8 to several recipients changes the intensity and arrangement. Check access and agree the pressure before rolling."
       },
       {
         "type": "paragraph",
-        "text": "Compare two actually rolled examples: one d8 produces 6; two d4s produce 1 and 4, totaling 5. Those numbers are damage output only if the construction says so and its resolution succeeds. They are not attack totals, Strain grades, or acquisition costs. Keeping different dice roles separate prevents an output permission from becoming an unexplained universal bonus."
+        "text": "Now give another character a choice of eligible d6 and d8 outputs. Choose when declaring the attempt. At PB +3 that means 3d6 or 3d8 for an ordinary hit. Buying d8 leaves the existing d6 permission in place. If a capability specifically binds d6, use that die in the capability. Check whether you can adjust the reference or compose another working before using d8."
       },
       {
         "type": "paragraph",
@@ -3331,20 +3530,27 @@
         "id": "lesson-a-custom-resource-needs-a-real-procedure"
       },
       {
-        "type": "paragraph",
-        "text": "SwordWeave does not require a separate mana pool. An author can create a resource when it helps a particular concept, but must explain what gains it, what spends it, its limit, and its relationship to the action rhythm. Do not use a new counter merely to conceal an unresolved consequence."
+        "type": "aside",
+        "paragraphs": [
+          "**Optional rule · Custom resources**",
+          "SwordWeave does not recommend or encourage extra resource pools by default. **Do not use these counters as spell slots.** Start with what you want to do and agree the consequences of the attempt. Track a resource only when it represents something specific to your character, item or setting. Spending a point does not automatically settle the consequences of a larger attempt."
+        ]
       },
       {
         "type": "paragraph",
-        "text": "For example, a character might propose a reviewed rule involving prepared wax seals: each relevant use physically consumes one named seal; preparing replacements requires specified materials and an agreed opportunity. That can be an intelligible resource requirement. It does not make every seal an automatic BU purchase, and a full pouch does not automatically grant extra reactions."
+        "text": "See [what consequences are](#agree-consequences-as-part-of-the-working) and [Scaling and Strain](#push-the-limits). A restriction can be enough by itself. A courier who must return the borrowed stamp before using it again needs only that condition and its ending."
       },
       {
         "type": "paragraph",
-        "text": "Distinguish the reusable acquisition from the consumable state. Acquiring the rule permits eligible use; the sheet or notes track the actual seals present. Item mechanics, ordinary material availability, and execution consequences still need their proper accounting. An elaborate counter is optional authoring, not a hidden requirement for all supernatural characters."
+        "text": "**Example.** A porter carries three prepared seals. Agree that one is consumed when pressed to a door, even if a contested attempt fails. Closing one ordinary door can cost just the seal. Nothing requires a second consequence. Sealing the entire hall changes the proposal. Check the actual access, scale and stakes together before spending anything. The porter prepares a replacement with fresh wax and a quiet hour, up to three. Going to sleep makes no seals."
       },
       {
         "type": "paragraph",
-        "text": "When a resource becomes tiresome, discuss revising it between scenes. Preserve the meaningful decisions and simplify bookkeeping that contributes nothing. The table can agree changes; do not delete a real limitation after benefiting from its accepted price without explaining the new record."
+        "text": "**Optional record.** On a character or individual Bestiary play sheet, add a name and a current value. If useful, add a maximum, the source and a note on gains, spending, timing and recovery. Update it by hand when the agreed event occurs. Several primitives, capabilities, effects or owned items can share one pool. Two copies of the same item can instead have separate charges. Keep the consumable count apart from the BU paid for the reusable mechanics."
+      },
+      {
+        "type": "paragraph",
+        "text": "A rest limit, timed use or charge can suit a specific creation. No universal rest reset applies. Revisit one restriction at a time between scenes. If it influenced the BU price, review that price before changing it. Keep unrelated limits and outstanding consequences in place."
       },
       {
         "type": "heading",
@@ -3673,6 +3879,10 @@
       {
         "type": "paragraph",
         "text": "At level 2, Mira might decide she prefers better navigation to multi-target arrangements. Her table can agree to replace the 8-BU Structure II acquisition with two 4-BU practice grants. That is an example of negotiated retraining, not a universal right to exchange any purchase at any moment. Record the accepted new acquisitions and remove obsolete references from the active build."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Check the last source.** A courier uses the same d6 permission in a pocket charm and a river signal. Removing the reference from the signal leaves the charm and the owned die in place. Removing a direct acquisition changes the ledger. Look for another applicable source, such as a retained heritage, and check its actual restrictions. If the last source goes, repair every dependent working. Review resulting BU and permissions before saving. There is no automatic refund or mid-scene exchange."
       },
       {
         "type": "paragraph",
@@ -4281,6 +4491,11 @@
             "0"
           ],
           [
+            "Close",
+            "Up to about 10 ft",
+            "2"
+          ],
+          [
             "Near",
             "Up to 30 ft",
             "4"
@@ -4304,7 +4519,11 @@
       },
       {
         "type": "paragraph",
-        "text": "Extreme has no inaccessible gap at 121-239 ft. Its upper scope can extend by DM agreement. Range never supplies knowledge of a target: locate a specific target through an applicable sense, or use a genuinely authored alternative targeting method."
+        "text": "Extreme covers the first step beyond Very Far and all the way out to about three miles. Agree any greater reach with the DM. You still need a way to locate the target. Cover, obstacles and the path of a projected effect still matter."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Choose the ruler together.** Feet are a reference. Use the setting's units, a map, paces or agreed landmarks. Keep the bands distinct and use the same scale for movement, areas and reach. For example, on a map where one space is five feet, Close spans about two spaces and Near spans six. A Medium traveller with 30 ft of movement can cover six such spaces across the round."
       },
       {
         "type": "table",
@@ -4341,7 +4560,11 @@
       },
       {
         "type": "paragraph",
-        "text": "An output permission establishes a die type for an appropriate damage or healing construction. It is not an automatic attack, heal, number of dice, number of recipients or delivery method. Appraise those details for the actual use. A character without an acquired range or output category uses the Touch and 1d4 baselines."
+        "text": "Read the die as a **type**. A d8 permission can support an appropriate damage or healing construction. The working supplies the behavior, targets and delivery. Where the corresponding category is absent, use free Touch or the free d4 output type."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Ordinary damaging attack.** Roll as many dice of the eligible type as the attacker's current PB on each hit. At PB +3, d8 means 3d8 total. Reaching that baseline adds no Strain. Add explicit damage modifiers as written. Check a fixed exception or an unclear source before using the default. Keep other dice, including healing, mitigation, recurring ticks, costs and attack counts, under their own rules."
       },
       {
         "type": "heading",
@@ -4371,7 +4594,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Intensity and Damage Dice** establishes output dice or numerical intensity. Specify damage/healing behavior, source and domain where relevant. Increasing dice count expresses scale; it does not automatically add an unrelated behavior or permission."
+        "text": "**Intensity and Damage Dice** establishes output dice or numerical intensity. Give the die type, behavior, source and domain. For an ordinary damaging attack, use current PB to find the total dice per hit. Scaling above that output can add pressure. A change of behavior needs its own support."
       },
       {
         "type": "heading",
@@ -4477,6 +4700,64 @@
       {
         "type": "paragraph",
         "text": "**Boss Action Economy and Encounter Rhythms** supports an explicitly authored creature rhythm. Record extra intents, reactions, triggers or opportunities, and make them legible before they resolve. “Boss” alone grants nothing. The shared rhythm remains Council → Fast → Measured → Heavy unless the table deliberately agrees an exception."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Action economy permissions",
+        "id": "action-economy-permissions"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Published primitive",
+            "Permission",
+            "BU"
+          ],
+          [
+            "Core Action Multiplication (Haste Vector)",
+            "One extra Main Intent per round while active. Declare both at Council and place each on its proper track.",
+            "16"
+          ],
+          [
+            "Legendary Cadence I",
+            "One legendary action each round",
+            "18"
+          ],
+          [
+            "Legendary Cadence II",
+            "Two legendary actions each round",
+            "32"
+          ],
+          [
+            "Legendary Cadence III",
+            "Three legendary actions each round",
+            "45"
+          ],
+          [
+            "Multiattack",
+            "Two attacks with the designated attack in one Main Intent. Damage can scale.",
+            "12"
+          ],
+          [
+            "Scaling Multiattack",
+            "Roll one eligible owned die for the attack count in one Main Intent. Both count and damage can scale.",
+            "32"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the selected Cadence tier. It refreshes at Council. The creature specifies which actions qualify and when they occur. Check those terms before combining grants or repeating special effects. No grant here supplies extra movement or Reaction Slots by itself."
+      },
+      {
+        "type": "paragraph",
+        "text": "For either Multiattack, settle the whole sequence first. Declare the designated attack, targets, timing, possible count, damage, special effects, stakes and Cost. With Scaling Multiattack choose the count die at declaration and roll the count once. Check every attack separately. Each ordinary hit uses full PB dice of the applicable output type. A miss contributes no hit damage. Preserve specific exceptions. Neither sequence buys unrelated actions."
+      },
+      {
+        "type": "paragraph",
+        "text": "A high roll within the agreement carries no surprise surcharge. Judge the possible sequence in the scene. The purpose, risk, setting and Rule of Cool all matter. A large attempt can be demanding, but no dice total fixes a Strain grade."
       },
       {
         "type": "heading",
@@ -4616,7 +4897,7 @@
           ],
           [
             "d8 Output",
-            "Permit d8 output in an appropriate damage/healing construction; no automatic number of dice or new behavior",
+            "Permit d8 for eligible damage or healing. An ordinary damaging hit at PB +2 uses 2d8.",
             "4"
           ],
           [
@@ -4729,7 +5010,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Water Impact.** Uses those ingredients and d8 output to drive existing water into one located target within 30 ft. **Example normal expression:** 1d8 Magical Water damage, projected through the actual path. At this table it uses an attack check with Magical training, +3, against the target's DC; it does not also demand a save by default. Appraise changed volume, recipients, timing or effort separately. This sample expression grants no healing, resistance or extra actions."
+        "text": "**Water Impact.** Use those ingredients and d8 output to drive existing water along a clear projected path into one located target within 30 ft. Roll the trained Magical attack at +3 against the target's DC. A hit deals **2d8 Magical Water** damage because the Watcher has PB +2. This example calls for no additional save. Appraise changed volume, recipients, timing or effort separately. The attack grants no healing, resistance or extra actions."
       },
       {
         "type": "paragraph",
@@ -4871,8 +5152,16 @@
             "One upkeep track per maintained capability; requirements of several capabilities accumulate"
           ],
           [
+            "Ordinary damaging hit",
+            "Current PB dice of the eligible type per hit, plus explicit damage modifiers. Respect specific exceptions."
+          ],
+          [
+            "Save",
+            "Apply the source or agreed outcomes for success and failure. Half damage requires a rule or agreement."
+          ],
+          [
             "Damage defenses",
-            "Matching resistance half rounded up; vulnerability double; immunity zero"
+            "Matching resistance half rounded up, vulnerability double, immunity zero"
           ],
           [
             "Collapse",
@@ -4888,7 +5177,11 @@
           ],
           [
             "Purchases",
-            "Count acquisitions once; character BU, Item BU and execution Cost remain separate"
+            "Count each acquisition once. Track personal BU, equipment and execution Cost separately."
+          ],
+          [
+            "Encounter",
+            "Primary base BU + External BU on each side. Count participating copies once and list independent actors."
           ]
         ]
       },
@@ -4920,6 +5213,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**Companion.** An ally with an agreed relationship to a character. A tag alone grants no control or access to a private play copy."
+      },
+      {
+        "type": "paragraph",
         "text": "**Complexity:** the dependencies of an action, used in placing it in the shared rhythm; distinct from power or Strain."
       },
       {
@@ -4948,6 +5245,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**External BU.** Equipment, participating companions, vehicles and other agreed contributions on one side of an encounter. Each contribution counts once. External BU changes the comparison only."
+      },
+      {
+        "type": "paragraph",
         "text": "**Heritage:** Lineage, Upbringing or Manifest: a narrative organization of actual acquired content."
       },
       {
@@ -4968,7 +5269,11 @@
       },
       {
         "type": "paragraph",
-        "text": "**PB:** proficiency bonus. Apply applicable training once; expertise uses twice PB when granted."
+        "text": "**Multiattack.** Two attacks within one Main Intent. Scaling Multiattack uses a rolled count instead. Resolve hits separately."
+      },
+      {
+        "type": "paragraph",
+        "text": "**PB.** Proficiency Bonus. Apply training once where granted. Expertise uses twice PB where granted. An ordinary damaging attack uses the attacker's current PB for the total dice per hit."
       },
       {
         "type": "paragraph",
@@ -4981,6 +5286,10 @@
       {
         "type": "paragraph",
         "text": "**Reaction:** an immediate eligible response through an available independent slot and actual trigger."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Resource.** An optional record of a specific supply or reserve. Agree gains, spending, timing, recovery and any maximum. A counter grants no access."
       },
       {
         "type": "paragraph",
@@ -5004,6 +5313,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**Vehicle.** A conveyance whose functions may be crewed, autonomous or a mixture. Record the operator and whose action, roll and PB each function uses."
+      },
+      {
+        "type": "paragraph",
         "text": "**Verb:** the kind of change an extraordinary permission allows."
       },
       {
@@ -5018,7 +5331,7 @@
       },
       {
         "type": "paragraph",
-        "text": "SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, digital publication 12 October 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books)."
+        "text": "SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, first published 12 October 2026. Revised 16 December 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books)."
       },
       {
         "type": "paragraph",
@@ -5073,6 +5386,26 @@
       {
         "type": "heading",
         "level": 2,
+        "text": "Table sheet: Record a companion or vehicle",
+        "id": "table-sheet-record-a-companion-or-vehicle"
+      },
+      {
+        "type": "worksheet",
+        "name": "crew"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Table sheet: Track a named resource",
+        "id": "table-sheet-track-a-named-resource"
+      },
+      {
+        "type": "worksheet",
+        "name": "resource"
+      },
+      {
+        "type": "heading",
+        "level": 2,
         "text": "Table sheet: Consequences and continuing work",
         "id": "table-sheet-consequences-and-continuing-work"
       },
@@ -5109,6 +5442,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** CONCEPT WORKSHOP"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Starting point** A purpose, a contribution, and a connection.",
+          "**Mechanical promise** Only the actual acquired rules establish extraordinary behavior."
+        ]
       },
       {
         "type": "heading",
@@ -5191,6 +5532,14 @@
         "text": "**Original worked example.** ORDINARY TOOLS"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Preparation** State what the tool changes before the roll.",
+          "**Accounting** Item BU, ordinary value, Load, and equipped slots are different figures."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Look before inventing",
@@ -5269,6 +5618,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** HERITAGE WORKSHOP"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Narrative container** Lineage, Upbringing, and Manifest organize actual content.",
+          "**A useful test** Explain a normal contribution without relying on the heritage’s title."
+        ]
       },
       {
         "type": "heading",
@@ -5351,6 +5708,14 @@
         "text": "**Original worked example.** FIRST PLAY"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**The opening sentence** Describe what you want to change.",
+          "**Before commitment** Access, scope, uncertainty, stakes, and resolution must be intelligible."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Start from what everyone can perceive",
@@ -5429,6 +5794,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** ACCESS WORKSHOP"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Permission** Read the actual subject and behavior.",
+          "**Scale** More of an eligible result does not supply an unrelated result."
+        ]
       },
       {
         "type": "heading",
@@ -5511,6 +5884,14 @@
         "text": "**Original worked example.** NESTED ABILITIES"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Useful layers** Effect: reusable grouping. Capability: understandable working.",
+          "**Paper check** Keep actual ingredient definitions available, not only their names."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Begin with the ordinary sentence",
@@ -5538,7 +5919,7 @@
       },
       {
         "type": "paragraph",
-        "text": "The reusable record says what is available. The actual attempt says which water, which path, which recipient, and what pressure applies now. In a quiet room, transferring water between bowls may be secure. Around a failing bridge, the same access meets urgency, obstacles, and people who need to cross. Record a helpful normal example, but leave the table room to appraise a changed expression. An output die does not turn every rearrangement into an attack or healing effect."
+        "text": "The reusable record says what is available. The actual attempt says which water, which path, which recipient, and what pressure applies now. In a quiet room, transferring water between bowls may be secure. Around a failing bridge, the same access meets urgency, obstacles, and people who need to cross. Record a helpful normal example, but leave the table room to appraise a changed expression. Only a suitable working can attack or heal. For an ordinary damaging hit, roll the attacker’s current PB in dice of the eligible type."
       },
       {
         "type": "heading",
@@ -5589,6 +5970,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** ACQUISITION LEDGER"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Count once** References do not repurchase an owned acquisition.",
+          "**Keep separate** Character BU, Item BU, and execution consequences."
+        ]
       },
       {
         "type": "heading",
@@ -5671,6 +6060,14 @@
         "text": "**Original worked example.** PRACTICE IN A SCENE"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Check purpose** Name the uncertainty and the intended result.",
+          "**Training** Apply the applicable combined bonus once."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Four approaches to one machine",
@@ -5749,6 +6146,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** EVIDENCE AND INTERPRETATION"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Evidence** Name what was observed, recorded, or inferred.",
+          "**A limit** Knowledge and training do not automatically reveal hidden thoughts."
+        ]
       },
       {
         "type": "heading",
@@ -5831,6 +6236,14 @@
         "text": "**Original worked example.** SENSES AND TARGETS"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Specific target** Locate it through an applicable sense.",
+          "**Separate questions** Location, access, reach, and delivery each matter."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "The sound beneath the boards",
@@ -5909,6 +6322,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** CONCEALMENT WORKSHOP"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Past and present** A track suggests movement; it does not guarantee current location.",
+          "**Known area** Selecting a place does not guarantee a hidden recipient is there."
+        ]
       },
       {
         "type": "heading",
@@ -5991,6 +6412,14 @@
         "text": "**Original worked example.** DELIVERY AND OBSTACLES"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Reach** Distance permission does not supply perception or a clear path.",
+          "**Delivery** Use the actual projected or direct method of the working."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Four questions at the doorway",
@@ -6069,6 +6498,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** RECIPIENTS AND SELECTIVITY"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Scope** Place, subject, recipients, and behavior remain distinct.",
+          "**Before commitment** Name the intended exclusions and continuing terms."
+        ]
       },
       {
         "type": "heading",
@@ -6151,6 +6588,14 @@
         "text": "**Original worked example.** COST CONVERSATION"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Before use** Agree consequence, timing, scope, and ending condition.",
+          "**Alpha boundary** The Vitality damage-trigger repayment scheme remains pending."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Make an offer the table can examine",
@@ -6229,6 +6674,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** CONTINUING WORKINGS"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Track** Working, next maintenance point, ending condition.",
+          "**Keep distinct** Active control, lasting result, and lingering consequence."
+        ]
       },
       {
         "type": "heading",
@@ -6311,6 +6764,14 @@
         "text": "**Original worked example.** PARTY COOPERATION"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Objective** Say what the group wants to protect or change.",
+          "**Contribution** Describe the actual situation your help changes."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "An objective with several useful edges",
@@ -6389,6 +6850,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** AN ANNOTATED ROUND"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Rhythm** Council → Fast → Measured → Heavy.",
+          "**Declaration** One coherent Main Intent, with actual dependencies."
+        ]
       },
       {
         "type": "heading",
@@ -6471,6 +6940,14 @@
         "text": "**Original worked example.** REACTIVE PLAY"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Availability** One independent Reaction Slot per round; refresh at Council.",
+          "**Access** The slot does not provide the extraordinary working itself."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "An interruption you can describe",
@@ -6549,6 +7026,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** CHANGED SITUATIONS"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**After resolution** Record the actual position, resources, information, and consequences.",
+          "**Next question** Choose from the changed scene; do not erase it."
+        ]
       },
       {
         "type": "heading",
@@ -6631,6 +7116,14 @@
         "text": "**Original worked example.** NONCOMBAT OBJECTIVES"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Objective** Passage, safety, time, or supplies can matter more than defeat.",
+          "**Observation** Use the creature’s actual behavior and the place around it."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Name the goal in the place",
@@ -6709,6 +7202,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** INVESTIGATION IN PLAY"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Record** Observation, source, interpretation, next question.",
+          "**Scope** An extraordinary trace gives the information its rule establishes."
+        ]
       },
       {
         "type": "heading",
@@ -6791,6 +7292,14 @@
         "text": "**Original worked example.** NEGOTIATION AND AGENCY"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Offer** Ask for a specific change and give a credible reason.",
+          "**Agreement** Record the parties, scope, obligation, and ending condition."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Say what you are offering",
@@ -6869,6 +7378,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** JOURNEYS AND PREPARATION"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Planning** Purpose, known route, load, timing, and reconnection.",
+          "**Scope** Exceptional movement affects the recipients its rule actually covers."
+        ]
       },
       {
         "type": "heading",
@@ -6951,6 +7468,14 @@
         "text": "**Original worked example.** EQUIPMENT IN USE"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Record** Holder, carried/equipped state, Load, slots, Item BU, actual rules.",
+          "**Default slots** Six universal slots; ordinary one, two-handed two, with explicit exceptions."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "A caravan asks a practical question",
@@ -7029,6 +7554,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** REST AND RECOVERY"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Short rest** Spend only actual Vitality restored; carry unused allowance.",
+          "**Long rest** Agreed overnight recovery; healing is independent of the short-rest pool."
+        ]
       },
       {
         "type": "heading",
@@ -7111,6 +7644,14 @@
         "text": "**Original worked example.** COLLAPSE AND STABILIZATION"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Stabilization** Stops the rescue countdown; does not automatically heal or wake.",
+          "**Healing** Above zero ends dying and restores consciousness unless another consequence prevents it."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Begin with the danger",
@@ -7191,6 +7732,14 @@
         "text": "**Original worked example.** ADVANCEMENT AND REVISION"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Continuity** Let a remembered scene guide a specific acquisition.",
+          "**Audit** Cumulative allowance, actual purchases, Item BU, credit, and current resources stay distinct."
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "A reason to learn something",
@@ -7269,6 +7818,14 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** ACCESSIBLE TABLE RECORDS"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Offline essentials** Actual rules, acquisition identity, current state, and ending conditions.",
+          "**Presentation** Use a readable format that fits the person and the table."
+        ]
       },
       {
         "type": "heading",
@@ -7355,6 +7912,12 @@
       }
     ],
     "headings": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "A note from the creator / AI and this alpha",
+        "id": "a-note-from-the-creator-ai-and-this-alpha"
+      },
       {
         "type": "heading",
         "level": 2,
@@ -7502,6 +8065,12 @@
       {
         "type": "heading",
         "level": 3,
+        "text": "Improvise with what you own",
+        "id": "improvise-with-what-you-own"
+      },
+      {
+        "type": "heading",
+        "level": 3,
         "text": "Try the construction in a scene",
         "id": "try-the-construction-in-a-scene"
       },
@@ -7522,6 +8091,12 @@
         "level": 3,
         "text": "Attacks, saves and your DC",
         "id": "attacks-saves-and-your-dc"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Read the attack and the hit separately",
+        "id": "read-the-attack-and-the-hit-separately"
       },
       {
         "type": "heading",
@@ -7552,6 +8127,12 @@
         "level": 3,
         "text": "One independent reaction",
         "id": "one-independent-reaction"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "One intent can contain several attacks",
+        "id": "one-intent-can-contain-several-attacks"
       },
       {
         "type": "heading",
@@ -7642,6 +8223,12 @@
         "level": 3,
         "text": "Spend, develop and mirror deliberately",
         "id": "spend-develop-and-mirror-deliberately"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Bring a companion or vehicle",
+        "id": "bring-a-companion-or-vehicle"
       },
       {
         "type": "heading",
@@ -8468,6 +9055,12 @@
       {
         "type": "heading",
         "level": 3,
+        "text": "Action economy permissions",
+        "id": "action-economy-permissions"
+      },
+      {
+        "type": "heading",
+        "level": 3,
         "text": "Additional families",
         "id": "additional-families"
       },
@@ -8548,6 +9141,18 @@
         "level": 2,
         "text": "Table sheet: Write a working people can use",
         "id": "table-sheet-write-a-working-people-can-use"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Table sheet: Record a companion or vehicle",
+        "id": "table-sheet-record-a-companion-or-vehicle"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Table sheet: Track a named resource",
+        "id": "table-sheet-track-a-named-resource"
       },
       {
         "type": "heading",
@@ -9918,7 +10523,7 @@
         "id": "topic-index"
       }
     ],
-    "words": 52650,
+    "words": 55088,
     "version": "v0.1 alpha",
     "lightPdf": "/books/v0.1-alpha/players-handbook.pdf",
     "darkPdf": "/books/v0.1-alpha/players-handbook-dark.pdf"
@@ -9938,6 +10543,8 @@
     "worksheets": [
       "ruling",
       "creature",
+      "crew",
+      "resource",
       "encounter",
       "round",
       "consequences",
@@ -9946,8 +10553,26 @@
     ],
     "blocks": [
       {
+        "type": "heading",
+        "level": 2,
+        "text": "A note from the creator / AI and this alpha",
+        "id": "a-note-from-the-creator-ai-and-this-alpha"
+      },
+      {
         "type": "paragraph",
-        "text": "Rules edition: **v0.1 alpha** · 12 October 2026 · Free digital edition."
+        "text": "AI was used in creating the SwordWeave platform, these books and their artwork. I am not a programmer by trade. The system’s design, and the platform’s UI and UX, are my own. For implementation, AI was mostly a set of extra arms: a tool I could work with, like a hammer or a sword. It also reasoned through and solved programming problems; that contribution deserves acknowledgement."
+      },
+      {
+        "type": "paragraph",
+        "text": "For the book illustrations and heritage artwork, AI took the lead in art direction as well as creating the images. The aesthetic of the profile images was its proposal, and it clicked for me on the first try. I explored some alternatives, but kept returning to that first direction because I loved it. I want to give credit where it is due."
+      },
+      {
+        "type": "paragraph",
+        "text": "This alpha is a one-person project. I chose to get it into people’s hands for feedback and play rather than spend many more months producing the books. I do not currently have the funds to hire artists. My hope for v1.0 is to involve more people across the system, platform, writing, design and artwork. For now, this is what I can make and share, with AI’s help. Thank you for giving it a place at your table."
+      },
+      {
+        "type": "paragraph",
+        "text": "Rules edition: **v0.1 alpha** · Revised 16 December 2026 · Free digital edition."
       },
       {
         "type": "heading",
@@ -10126,6 +10751,14 @@
         "text": "Use the relevant current attribute directly. Training adds applicable PB; expertise uses twice PB where granted. Opposing bias cancels one-for-one; remaining stacks add resolution dice. There is no imported automatic natural-20 success, natural-1 failure or critical multiplier. State any table variation before relying on it."
       },
       {
+        "type": "paragraph",
+        "text": "**Checks and hits.** Keep the d20 attack bonus on the check. For an ordinary damaging attack by a player or monster, roll the attacker's current PB in dice of the eligible type on each hit. At PB +4, d6 gives 4d6 total with no extra Strain for reaching it. Apply explicit damage modifiers and specific exceptions. When a save replaces a check, use the written or agreed outcomes. A success could avoid damage entirely, reduce it or change a different consequence. Never assume half damage."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Read an old sheet together.** Ask what each die measures. If one d6 names the die type, derive ordinary hit damage from PB. A fixed amount, a payment, protection, healing, recurring damage or the die for a number of attacks follows its own text. Check unclear or mixed sources with the author. Changing today's output leaves past rolls intact."
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Present the stakes before commitment",
@@ -10138,6 +10771,14 @@
       {
         "type": "paragraph",
         "text": "Separate access from effort. A water-shaping character may attempt a demanding diversion within their permissions. Paying a large Cost does not silently grant resurrection, mind reading or a new domain. If their idea needs a missing ingredient, discuss acquiring it, borrowing an actual source, choosing another approach or agreeing a clearly bounded Rule of Cool exception."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Agree the ruler.** Use the setting's units. The suggested ladder starts at Touch for self, contact or ordinary melee reach as applicable. Close reaches about 10 ft (2 BU), Near 30 ft (4), Far 60 ft (8) and Very Far 120 ft (12). Extreme (24) continues from there without a gap to roughly three miles. Mark one or two landmarks at known distances. Keep area, movement and the relative reach of each band consistent."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Try it in play.** A Watcher wants to turn the flow of a leaking channel into a warning that people can see. It knows Water and Verb II. Existing water 15 ft away is within Near. A short arc over the gate can be simple. A sustained screen across a crowded quay needs a new agreement about placement, timing, people affected, maintenance, risk and ending. Offer a smaller arc or a later start. Revealing hidden names in the water would require different access. Unspent BU could support a new acquisition through the usual review."
       },
       {
         "type": "paragraph",
@@ -10214,6 +10855,10 @@
         "text": "Council → Fast → Measured → Heavy is a shared rhythm, not a row of personal turns. The useful question is how the participants' intentions interact. Make the opposition legible, let the party coordinate, then resolve the dependencies that actually arise."
       },
       {
+        "type": "paragraph",
+        "text": "Use it outside combat as well when order matters. In a flood, someone can steady the ladder in Fast so a rescuer can make the dependent crossing in Measured. Ask the helper what they actually change. Reliable footing could remove the uncertainty, free a hand or support an agreed advantage. Keep the helper's time and position in the scene. When order makes no difference, let the group describe the work directly."
+      },
+      {
         "type": "figure",
         "name": "rhythm"
       },
@@ -10248,6 +10893,10 @@
       {
         "type": "paragraph",
         "text": "If Mira and the Watcher directly oppose control of the same current, a contest can determine whose effort prevails. The question is now force/control, not merely timing. Choose suitable approaches and apply the actual permissions and stakes. Do not call every opposed roll “initiative.”"
+      },
+      {
+        "type": "paragraph",
+        "text": "One Active Contest can settle a single opposed effort. Add a timing clash only if the order has its own consequence. Did the signal go out before the Watcher diverted the current? That can matter even if the Watcher later loses control of the water. A hit alone interrupts nothing unless a required condition actually fails or a source says otherwise."
       },
       {
         "type": "heading",
@@ -10442,6 +11091,10 @@
         "text": "Do not charge her again for the Water permission because it appears in both an effect and its parent capability. Do not assume the d8 ingredient makes every manipulation deal damage. Output applies when an appropriate authored construction and the proposed use establish damage or healing."
       },
       {
+        "type": "paragraph",
+        "text": "If several die types apply, let Mira choose at declaration. A working pinned to d6 keeps that restriction until the group revises the reference or accepts another construction. Removing a reference may leave the acquisition intact. Losing the final source can change several workings. Review dependencies, BU and active consequences before accepting retraining. A larger purchase never deletes smaller dice automatically."
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Write a consequence people can use",
@@ -10487,6 +11140,24 @@
       {
         "type": "paragraph",
         "text": "This is a possible ruling for this scene. It does not establish a universal one-capability limit. Several maintained capabilities can coexist; their agreed requirements and costs accumulate. Multiple effects inside one maintained capability share its one upkeep track and one Strain appraisal."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "When a counter earns its place",
+        "id": "when-a-counter-earns-its-place"
+      },
+      {
+        "type": "paragraph",
+        "text": "**Optional.** First try a consequence with a clear ending. A signal keeper might need to climb back to the lamp before sending again. If the setting cares how many flares remain, keep one supply for the functions that share it. A named reserve on one vehicle, companion or character belongs to that copy. Give different cases their own counts when they can run out separately."
+      },
+      {
+        "type": "paragraph",
+        "text": "A rescue lamp begins with two glass stars. Mark one spent at ignition. The housing holds two. Replacing a star takes a cool lamp, a workshop and a spare. A rest alone changes nothing. One star can be the whole agreed Cost of marking the quay. Asking it to light the valley changes the scope and stakes. The counter grants no new permission and no second penalty follows automatically."
+      },
+      {
+        "type": "paragraph",
+        "text": "Record a current value, any maximum, the source and the actual gain, spend and recovery terms. Link the relevant workings or gear if helpful. Keep reusable mechanics on their BU ledger. Before changing an existing recharge, review whether the limitation affected its price. Avoid blanket resets or removals."
       },
       {
         "type": "paragraph",
@@ -10561,11 +11232,25 @@
             "50"
           ],
           [
+            "150",
+            "Approximately 2.449",
+            "8",
+            "4",
+            "75"
+          ],
+          [
             "225",
             "3",
             "9",
             "4",
             "113"
+          ],
+          [
+            "250",
+            "Approximately 3.162",
+            "10",
+            "5",
+            "125"
           ],
           [
             "400",
@@ -10581,6 +11266,10 @@
         "text": "Choose the proficient attribute and relevant acquired training. Check current values, practices, saves, DC, movement and senses. A high title or budget grants neither immunity nor extra actions. Give every ability its actual ingredients and readable behavior. The Canal Watcher record later in this book is complete, with definitions, totals, check bonuses and two useful workings."
       },
       {
+        "type": "paragraph",
+        "text": "At 150 BU the baseline PB is +4, so a d6 attack deals 4d6 on an ordinary hit. At 250 BU the baseline is +5 and the hit deals 5d6. Use the actual PB after modifiers. If the latter creature's PB falls to +4, its ordinary hit becomes 4d6. Do not copy the displayed hit dice into its die permission."
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Give the creature a small readable repertoire",
@@ -10593,6 +11282,68 @@
       {
         "type": "paragraph",
         "text": "For each ability, record what it does, the eligible targets, access, range, delivery, typical expression, chosen resolution and ending/continuation terms. Its normal expression is a starting use, not an unconditional entitlement to any amount of scaling. If it has an additional action, reaction or special rhythm, write the grant explicitly."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Decide what gets another action",
+        "id": "decide-what-gets-another-action"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Published primitive",
+            "Permission",
+            "BU"
+          ],
+          [
+            "Core Action Multiplication (Haste Vector)",
+            "One extra Main Intent per round while active. Declare both at Council and place each on its proper track.",
+            "16"
+          ],
+          [
+            "Legendary Cadence I",
+            "One legendary action each round",
+            "18"
+          ],
+          [
+            "Legendary Cadence II",
+            "Two legendary actions each round",
+            "32"
+          ],
+          [
+            "Legendary Cadence III",
+            "Three legendary actions each round",
+            "45"
+          ],
+          [
+            "Multiattack",
+            "Two attacks with the designated attack in one Main Intent. Damage can scale.",
+            "12"
+          ],
+          [
+            "Scaling Multiattack",
+            "Roll one eligible owned die for the attack count in one Main Intent. Both count and damage can scale.",
+            "32"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the selected Cadence tier. It refreshes at Council. The creature specifies which actions qualify and when they occur. Check those terms before combining grants or repeating special effects. No grant here supplies extra movement or Reaction Slots by itself."
+      },
+      {
+        "type": "paragraph",
+        "text": "For either Multiattack, settle the whole sequence first. Declare the designated attack, targets, timing, possible count, damage, special effects, stakes and Cost. With Scaling Multiattack choose the count die at declaration and roll the count once. Check every attack separately. Each ordinary hit uses full PB dice of the applicable output type. A miss contributes no hit damage. Preserve specific exceptions. Neither sequence buys unrelated actions."
+      },
+      {
+        "type": "paragraph",
+        "text": "A high roll within the agreement carries no surprise surcharge. Judge the possible sequence in the scene. The purpose, risk, setting and Rule of Cool all matter. A large attempt can be demanding, but no dice total fixes a Strain grade."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example.** A clockwork ferryman has Legendary Cadence II. Its sheet allows one chime after Fast and one gate adjustment after Measured, once each if the corresponding mechanism still works. It refreshes two opportunities at Council. It cannot replace the broken chime with another gate adjustment. Haste Vector could give it a second declared Main Intent while active. Check exactly which actions each grant permits before stacking them."
       },
       {
         "type": "heading",
@@ -10665,6 +11416,40 @@
       },
       {
         "type": "heading",
+        "level": 3,
+        "text": "Decide who acts in the Bestiary",
+        "id": "decide-who-acts-in-the-bestiary"
+      },
+      {
+        "type": "paragraph",
+        "text": "Ask three questions. What is this individual? What roles does it play here? Which actions can it take for itself? Choose a nature such as creature, construct or vehicle and the relevant overlapping roles. Filter the Bestiary by the qualities you need. A tag does not create an attachment or share an individual's sheet."
+      },
+      {
+        "type": "paragraph",
+        "text": "**NPC.** Fen, the ferrymaster, bargains with the party and knows the channel. Give Fen a Bestiary build if all you need is a playable pilot and a few checks. Use a character build if the table wants Fen's full progression and acquisitions. Use the chosen build once, including its actual PB. Changing sides does not create a second Fen."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Independent companion.** Brin the ferry hound travels with Fen when the skiff is in service. The table gives Fen's player control of Brin during rescues. Brin moves on his own allowance and has his own intent and eligible reaction. A valid trigger can let him catch a drifting guide line. His strained paw prevents jumping until someone binds it. Neither calling him a mount nor adding another rider grants an extra move or reaction."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Crewed vehicle.** The Reed Skiff needs one pilot at the tiller. Allow two passengers and cargo up to 20 Load. A difficult passage uses the pilot's Main Intent and Finesse check, including the pilot's PB if trained. Steering cannot also produce a separate skiff intent. Track the hull's Vitality on the skiff. A fouled rudder stops turns until the line is cleared. Patching the hull needs dry timber and time ashore. Agree whether a collision throws an unbraced passenger overboard. Damage to the hull does not automatically transfer to everyone aboard."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Mixed operation.** Fit a revised skiff with an autonomous float that can ring a warning when the water rises. Write the grant, trigger and timing. In this example the float spends the skiff's own reaction and uses the skiff's roll and PB if needed. Steering still costs the pilot's action. A jammed float silences the warning until someone clears it. The named autonomy grants no other independent maneuver."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Growth.** Keep each individual's pinned version, permissions, current Vitality, resources and ongoing consequences. Agree changes to that copy separately from a new shared definition. No mandatory companion or vehicle levels apply. Review permanent upgrades against available BU and existing credits. Equipment upgrades go in Item BU. Never quietly resize a base to match spending."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Watch the threshold.** If the table deliberately changes base BU from 100 to 101, PB rises from 3 to 4, attribute points from 6 to 7 and baseline maximum Vitality from 50 to 51. Choose the new allocation and check affected rolls and attacks. An individual on 31 Vitality is still on 31."
+      },
+      {
+        "type": "heading",
         "level": 2,
         "text": "Prepare encounters around choices",
         "id": "prepare-encounters-around-choices"
@@ -10685,7 +11470,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Record a name, a short opening description, the objective/pressure, useful environmental facts and the participants' motivations. Add the chosen templates, pinned versions and quantities. Record Party BU and Party Item BU separately; party size is optional. Linked characters are a convenience, not a requirement."
+        "text": "Record a name, the opening situation, objectives, pressure, terrain and motives. Add the actual participants and quantities with their pinned versions. For each side, show primary base BU and External BU with its breakdown. Record independent actors when known. A manual roster works. Linked sheets can help."
       },
       {
         "type": "paragraph",
@@ -10699,11 +11484,19 @@
       },
       {
         "type": "paragraph",
-        "text": "Enemy monster BU is the chosen base budget multiplied by quantity. Enemy Item BU is the resolved equipment budget multiplied by quantity. Do not add mirror credit as another creature budget, and do not count equipment in both columns."
+        "text": "**External BU = Item BU + Companion BU + Vehicle BU + other agreed contributions.** For either side, add External BU to the primary participants' base BU. Use character progression budgets and each Bestiary entry's chosen base, multiplied by the number of participating copies. Spending, spare BU and mirror credit never add a second budget. Equipment on every participating copy goes in Item BU once."
       },
       {
         "type": "paragraph",
-        "text": "**Worked comparison.** Two 25-BU Watchers with no equipment yield 50 creature BU and 0 Item BU. A party with 50 Party BU and 8 Party Item BU totals 58. Enemy combined total is 50: enemy minus party -8; ratio 50/58, about 0.86. With two party members, creature counts match. Each Watcher holds half the enemy creature budget."
+        "text": "A companion that also serves as a mount counts once. A separately listed participant linked as a companion already contributes its base. Two distinct copies of a single template both count. Include a shared vehicle once across the party, regardless of crew. Leave absent roster members out. Keep any shared allowance optional. Preserve equipment-only records as Item BU when there are no other external contributions."
+      },
+      {
+        "type": "paragraph",
+        "text": "Compare opposition minus party and opposition divided by party. Use a known, positive denominator for the ratio. Show independent actors alongside those numbers. Crewed functions use the operator's opportunities. An autonomous participant counts once even if it has several actions. The comparison never alters anyone's level, rank, PB or Vitality."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Equipment alone.** Two 25-BU Watchers with no equipment total 50. A party with 50 base BU and 8 Item BU has 8 External BU and totals 58. The difference is 50 - 58 = -8. The ratio is 50/58, about 0.86. With two independent party members the counts match. Each Watcher holds half the enemy base budget."
       },
       {
         "type": "paragraph",
@@ -11317,7 +12110,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Pressure Strike.** Project existing water along a path within 30 ft. Attack +5 against the target's DC; normal hit expression 1d8 Magical Water. Cover applies to the projected path. Larger output or additional targets needs appraisal, not an automatic extra Main Intent."
+        "text": "**Pressure Strike.** Project existing water along a path within 30 ft. Roll an attack at +5 against the target's DC. A hit deals 3d8 Magical Water at PB +3. Cover applies to the actual path. Appraise larger output or additional targets before rolling."
       },
       {
         "type": "paragraph",
@@ -11402,7 +12195,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Hammer Sweep.** Manipulate existing metal within 60 ft through an actual supported path. Normal single-target attack +7, 1d10 Magical Metal on a hit. A line affecting several recipients is a different declared expression supported by Structure II and appraised for scale, targeting, and consequences; the normal attack line does not silently contain it."
+        "text": "**Hammer Sweep.** Manipulate existing metal within 60 ft through an actual supported path. Normal single-target attack +7, 4d10 Magical Metal at PB +4 on a hit. A line affecting several recipients is a different declared expression supported by Structure II and appraised for scale, targeting, and consequences; the normal attack line does not silently contain it."
       },
       {
         "type": "paragraph",
@@ -11456,7 +12249,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Record Party BU and Party Item BU separately, with party size if known. Manual totals are sufficient. Linked character totals can help, but access to a sheet is not editing permission. In the digital workflow, calculated totals replace manual values only when the GM chooses to apply them; later changes should be refreshed intentionally."
+        "text": "For each side record primary base BU, the External BU breakdown and the independent actor count if known. Manual totals are sufficient. Link accessible characters if useful, then explicitly apply calculated totals. Permission to view a sheet does not confer editing rights. Refresh deliberately after roster changes."
       },
       {
         "type": "paragraph",
@@ -11470,15 +12263,83 @@
       },
       {
         "type": "paragraph",
-        "text": "Enemy count compared with party size tells you how many independent positions and responses may matter. A budget concentrated in one creature tells you that one loss or control effect can change the scene sharply. Several support creatures can create different pressures from a single opponent with the same total."
+        "text": "Comparing independent actors on each side tells you how many independent positions and responses may matter. A budget concentrated in one creature tells you that one loss or control effect can change the scene sharply. Several support creatures can create different pressures from a single opponent with the same total."
       },
       {
         "type": "paragraph",
-        "text": "For a party of three default starting characters, Party BU is 75 before equipment. Two Watchers contribute 50 creature BU and zero Item BU. If party equipment is 8 Item BU, combined party is 83 and enemy is 50. Difference is -33; ratio is 50/83. This arithmetic says nothing automatic about safety. A flood, rescue duty, surprise treatment, or difficult targeting can dominate the actual scene."
+        "text": "For a party of three default starting characters, Party BU is 75 before equipment. Two Watchers contribute 50 creature BU and zero Item BU. If the only external contribution is 8 Party Item BU, combined party is 83 and enemy is 50. Difference is -33; ratio is 50/83. This arithmetic says nothing automatic about safety. A flood, rescue duty, surprise treatment, or difficult targeting can dominate the actual scene."
       },
       {
         "type": "paragraph",
         "text": "Do not label this “easy” solely from the ratio. Describe control, area effects, support, burst, terrain, information, and alternative objectives. Comparable totals are not a promise of comparable difficulty."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Count the convoy once",
+        "id": "count-the-convoy-once"
+      },
+      {
+        "type": "paragraph",
+        "text": "**Worked example.** One level 10 traveller contributes 127 base BU. Two independent companions contribute 75 and 50. The 75-BU companion is also a mount. One crewed skiff contributes 100. Equipment on the traveller, companions and skiff totals 34 Item BU. The crewed skiff needs a pilot and takes no independent action."
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Entry",
+            "Party BU",
+            "Opposition BU"
+          ],
+          [
+            "Primary base",
+            "127",
+            "300"
+          ],
+          [
+            "Item BU",
+            "34",
+            "12"
+          ],
+          [
+            "Companion BU",
+            "75 + 50",
+            "50"
+          ],
+          [
+            "Vehicle BU",
+            "100",
+            "0"
+          ],
+          [
+            "Other agreed",
+            "0",
+            "0"
+          ],
+          [
+            "External BU",
+            "259",
+            "62"
+          ],
+          [
+            "Combined",
+            "386",
+            "362"
+          ],
+          [
+            "Independent actors",
+            "3",
+            "3"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "The opposition has two independent 150-BU wardens with 6 Item BU each and a single independent 50-BU companion. The companion appears on a warden's sheet and on the roster. Count its base once. The wardens are separate copies. Count both."
+      },
+      {
+        "type": "paragraph",
+        "text": "The party brings 34 + 75 + 50 + 100 = 259 External BU. Adding 127 gives 386. The opposition brings 12 + 50 = 62 External BU. Adding 300 gives 362. The difference is 362 - 386 = -24. The ratio is 362/386, about 0.94. If another traveller boards, add that traveller and their actual contributions. The shared skiff is already counted."
       },
       {
         "type": "heading",
@@ -11552,7 +12413,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Preparation.** Use two 25-BU Canal Watchers from Worked records, no equipment, 50 total enemy creature BU. This is a starting roster, not a difficulty guarantee. A party such as the three workshop characters has 75 Party BU; record its actual equipment separately. Reduce or omit opposition if your group's needs suggest it. The guardians do not attack simply because the record contains an attack."
+        "text": "**Preparation.** Use two 25-BU Canal Watchers from Worked records, no equipment, 50 total enemy creature BU. This is a starting roster, not a difficulty guarantee. A party such as the three workshop characters has 75 Party BU; record its equipment within External BU. Reduce or omit opposition if your group's needs suggest it. The guardians do not attack simply because the record contains an attack."
       },
       {
         "type": "map",
@@ -11840,7 +12701,7 @@
       },
       {
         "type": "paragraph",
-        "text": "The Custodian's normal Hammer Sweep is one target, attack +7, 1d10 Magical Metal on a hit. A larger declared expression requires the actual access and appraisal described in its record. Its Plated Resistance covers Physical Metal damage only. Other eligible sources and domains are not secretly resisted. Announce visible deflections so players can understand their options."
+        "text": "The Custodian's normal Hammer Sweep is one target, attack +7, 4d10 Magical Metal at PB +4 on a hit. A larger declared expression requires the actual access and appraisal described in its record. Its Plated Resistance covers Physical Metal damage only. Other eligible sources and domains are not secretly resisted. Announce visible deflections so players can understand their options."
       },
       {
         "type": "paragraph",
@@ -12010,7 +12871,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Mira, Torren and Ilex are the three starting characters in the player workshops. Each has a progression budget of 25 BU and 24 positive BU acquired, with no mirror credit. Party BU is therefore 75, not 72. For this example, their ordinary equipment has no extraordinary acquisition costs: Party Item BU is 0. An item with an added rule would change that column, even if nobody used it during the encounter."
+        "text": "Mira, Torren and Ilex are the three starting characters in the player workshops. Each has a progression budget of 25 BU and 24 positive BU acquired, with no mirror credit. Party BU is therefore 75, not 72. For this example, their ordinary equipment has no extraordinary acquisition costs: Party Item BU and total External BU are both 0. An item with an added rule would change that column, even if nobody used it during the encounter."
       },
       {
         "type": "table",
@@ -12061,11 +12922,11 @@
       },
       {
         "type": "paragraph",
-        "text": "The Watchers each use a chosen base budget of 25, with 20 acquired and 5 remaining. Their ingredients are Verb II, Water I, Near and d8. Water Impact is a single-target projected attack +3 against DC, dealing 1d8 Magical Water on a hit under the example's normal expression. Turn the Current redirects existing located water within 30 ft. Their unused budget adds no invisible sense, new action, healing or water creation."
+        "text": "The Watchers each use a chosen base budget of 25, with 20 acquired and 5 remaining. Their ingredients are Verb II, Water I, Near and d8. Water Impact is a single-target projected attack +3 against DC, dealing 2d8 Magical Water on a hit at PB +2. Turn the Current redirects existing located water within 30 ft. Their unused budget adds no invisible sense, new action, healing or water creation."
       },
       {
         "type": "paragraph",
-        "text": "The enemy appraisal is 50 creature BU plus 0 Item BU. Enemy minus party is -25 and the ratio is 50/75, approximately 0.67. There are two enemies and three party members. Each enemy holds half the enemy creature budget. These are facts about the roster. They do not say the crossing is safe, that the Watchers must lose, or that a flooded route cannot cause a severe consequence."
+        "text": "The enemy appraisal is 50 base BU plus 0 External BU. Enemy minus party is -25 and the ratio is 50/75, approximately 0.67. There are two enemies and three party members. Each enemy holds half the enemy creature budget. These are facts about the roster. They do not say the crossing is safe, that the Watchers must lose, or that a flooded route cannot cause a severe consequence."
       },
       {
         "type": "heading",
@@ -12172,7 +13033,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Watcher A attacks Torren through the clear path. Its d20 result is 14; 14 + 3 = 17 against Torren's DC 12. The attack hits. Its d8 result is 5. Torren has no applicable Water resistance in the example record, so he loses 5 Vitality, going from 12 to 7. His ordinary coat does not secretly supply armor. He has not also failed a saving throw: this expression uses an attack, not both procedures by default."
+        "text": "Watcher A attacks Torren through the clear path. Its d20 result is 14; 14 + 3 = 17 against Torren's DC 12. The attack hits. At PB +2 the Watcher rolls 2d8. The dice show 2 and 3, for 5 damage. Torren has no applicable Water resistance in the example record, so he loses 5 Vitality, going from 12 to 7. His ordinary coat does not secretly supply armor. He has not also failed a saving throw: this expression uses an attack, not both procedures by default."
       },
       {
         "type": "paragraph",
@@ -12471,11 +13332,11 @@
       },
       {
         "type": "paragraph",
-        "text": "Burst matters when an actor concentrates an unusually strong expression in one moment. Identify who can be affected, actual dice type and count, defense scope, timing and Cost. A d10 output permission does not automatically supply ten d10 or a second Main Intent. A high chosen creature budget does not decide how many dice the normal expression contains."
+        "text": "Check who can be affected, the actual die type, current PB, number of attacks, extra effects, defenses, timing and Cost. Multiplying attacks concentrates a lot of damage into one intent. The default hit uses full PB dice even in a sequence. Agree the sequence as a whole before the count roll or the first check."
       },
       {
         "type": "paragraph",
-        "text": "The Bellhouse Custodian's normal Hammer Sweep is one target, attack +7, 1d10 Magical Metal on a hit. Structure II can support a reviewed multiple-recipient arrangement, but that is a different declared expression. Locate the recipients, describe the line and path, review the output and consequences, and choose the actual resolution before committing. Do not announce the normal single-target line, then apply it to everyone after a favorable roll."
+        "text": "The Bellhouse Custodian's normal Hammer Sweep is one target, attack +7, 4d10 Magical Metal at PB +4 on a hit. Structure II can support a reviewed multiple-recipient arrangement, but that is a different declared expression. Locate the recipients, describe the line and path, review the output and consequences, and choose the actual resolution before committing. Do not announce the normal single-target line, then apply it to everyone after a favorable roll."
       },
       {
         "type": "paragraph",
@@ -12484,6 +13345,32 @@
       {
         "type": "paragraph",
         "text": "Avoid adding burst merely to compensate for a solo being outnumbered. A powerful opening that removes a new player before they understand the scene can reduce decisions sharply. Review with the actual party record. An objective threat, an explicit extra response or a position that can change may produce more useful play than an unexplained damage increase."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Rehearse a sequence before it hits the table",
+        "id": "rehearse-a-sequence-before-it-hits-the-table"
+      },
+      {
+        "type": "figure",
+        "name": "sequence"
+      },
+      {
+        "type": "paragraph",
+        "text": "An independent river guardian has PB +4, d6 and d8 count options and a designated d8 attack. First give it Multiattack. Resolve two checks. If only one hits, roll 4d8 for that hit. A proposal to increase damage to 6d8 can be appraised. Two remains the attack count."
+      },
+      {
+        "type": "paragraph",
+        "text": "Now try Scaling Multiattack instead. Declare the d8 count die and a visible target within reach. Agree the stakes for as many as eight checks. The count die shows 6. Four checks hit, dealing 4d8 each for 16d8 across those hits. All six hitting would give 24d8. Resolve defenses and triggered effects at their actual scope. An effect limited to the first hit happens at most once."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Offer a choice before the roll.** A six-hit sequence directed at one isolated rescuer could decide the whole scene. The guardian might instead use the d6 count die, divide attacks among legal targets or accept an exposed position until the next Council. The choice to roll 2d8 for count, or deal 6d8 per hit, needs a fresh appraisal. Neither a large number nor an exciting roll dictates a fixed consequence. Keep outcome-dependent terms explicit."
+      },
+      {
+        "type": "paragraph",
+        "text": "**After the scene.** Look for repeated attacks against one person, overlapping action grants, many independent actors and time spent resolving an already settled objective. Five rounds can help you discuss pacing. Never require five rounds of cleanup once the question has been answered."
       },
       {
         "type": "heading",
@@ -12955,7 +13842,7 @@
       },
       {
         "type": "paragraph",
-        "text": "A fixed-hook brace can have Item BU 4 for its conditional +2 Prowess contribution. A creature carrying it still uses its chosen base creature budget for encounter appraisal. Equipping it makes its qualified contribution available and consumes its stated slots. Carrying it while unequipped still contributes its Load but not the equipped conditional bonus."
+        "text": "A fixed-hook brace can have Item BU 4 for its conditional +2 Prowess contribution. A creature carrying it still uses its chosen base creature budget for encounter appraisal. Include the brace once in Item BU within External BU. Equipping it makes its qualified contribution available and consumes its stated slots. Carrying it while unequipped still contributes its Load but not the equipped conditional bonus."
       },
       {
         "type": "paragraph",
@@ -13633,16 +14520,16 @@
             "What do people want, and what changes if nobody acts?"
           ],
           [
-            "Party reference",
-            "Party BU; Party Item BU; optional size; linked sheets if useful"
+            "Party",
+            "Primary base BU, External BU breakdown, independent actors, optional linked sheets"
           ],
           [
             "Opposition",
-            "Names; chosen base BU; Item BU; quantities; pinned versions"
+            "Names, pinned versions, quantities, base and External BU, independent actors"
           ],
           [
-            "Budget appraisal",
-            "Separate totals; combined difference/ratio if calculable; count and concentration"
+            "Appraisal",
+            "Count each active copy once. Compare totals, difference, ratio and concentration."
           ],
           [
             "Environment",
@@ -13817,7 +14704,7 @@
           ],
           [
             "d8 Output",
-            "Permit d8 output in an appropriate damage/healing construction; no automatic number of dice or new behavior",
+            "Permit d8 for eligible damage or healing. An ordinary damaging hit at PB +2 uses 2d8.",
             "4"
           ],
           [
@@ -13930,7 +14817,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Water Impact.** Uses those ingredients and d8 output to drive existing water into one located target within 30 ft. **Example normal expression:** 1d8 Magical Water damage, projected through the actual path. At this table it uses an attack check with Magical training, +3, against the target's DC; it does not also demand a save by default. Appraise changed volume, recipients, timing or effort separately. This sample expression grants no healing, resistance or extra actions."
+        "text": "**Water Impact.** Use those ingredients and d8 output to drive existing water along a clear projected path into one located target within 30 ft. Roll the trained Magical attack at +3 against the target's DC. A hit deals **2d8 Magical Water** damage because the Watcher has PB +2. This example calls for no additional save. Appraise changed volume, recipients, timing or effort separately. The attack grants no healing, resistance or extra actions."
       },
       {
         "type": "paragraph",
@@ -14072,8 +14959,16 @@
             "One upkeep track per maintained capability; requirements of several capabilities accumulate"
           ],
           [
+            "Ordinary damaging hit",
+            "Current PB dice of the eligible type per hit, plus explicit damage modifiers. Respect specific exceptions."
+          ],
+          [
+            "Save",
+            "Apply the source or agreed outcomes for success and failure. Half damage requires a rule or agreement."
+          ],
+          [
             "Damage defenses",
-            "Matching resistance half rounded up; vulnerability double; immunity zero"
+            "Matching resistance half rounded up, vulnerability double, immunity zero"
           ],
           [
             "Collapse",
@@ -14089,7 +14984,11 @@
           ],
           [
             "Purchases",
-            "Count acquisitions once; character BU, Item BU and execution Cost remain separate"
+            "Count each acquisition once. Track personal BU, equipment and execution Cost separately."
+          ],
+          [
+            "Encounter",
+            "Primary base BU + External BU on each side. Count participating copies once and list independent actors."
           ]
         ]
       },
@@ -14121,6 +15020,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**Companion.** An ally with an agreed relationship to a character. A tag alone grants no control or access to a private play copy."
+      },
+      {
+        "type": "paragraph",
         "text": "**Complexity:** the dependencies of an action, used in placing it in the shared rhythm; distinct from power or Strain."
       },
       {
@@ -14149,6 +15052,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**External BU.** Equipment, participating companions, vehicles and other agreed contributions on one side of an encounter. Each contribution counts once. External BU changes the comparison only."
+      },
+      {
+        "type": "paragraph",
         "text": "**Heritage:** Lineage, Upbringing or Manifest: a narrative organization of actual acquired content."
       },
       {
@@ -14169,7 +15076,11 @@
       },
       {
         "type": "paragraph",
-        "text": "**PB:** proficiency bonus. Apply applicable training once; expertise uses twice PB when granted."
+        "text": "**Multiattack.** Two attacks within one Main Intent. Scaling Multiattack uses a rolled count instead. Resolve hits separately."
+      },
+      {
+        "type": "paragraph",
+        "text": "**PB.** Proficiency Bonus. Apply training once where granted. Expertise uses twice PB where granted. An ordinary damaging attack uses the attacker's current PB for the total dice per hit."
       },
       {
         "type": "paragraph",
@@ -14182,6 +15093,10 @@
       {
         "type": "paragraph",
         "text": "**Reaction:** an immediate eligible response through an available independent slot and actual trigger."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Resource.** An optional record of a specific supply or reserve. Agree gains, spending, timing, recovery and any maximum. A counter grants no access."
       },
       {
         "type": "paragraph",
@@ -14205,6 +15120,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**Vehicle.** A conveyance whose functions may be crewed, autonomous or a mixture. Record the operator and whose action, roll and PB each function uses."
+      },
+      {
+        "type": "paragraph",
         "text": "**Verb:** the kind of change an extraordinary permission allows."
       },
       {
@@ -14219,7 +15138,7 @@
       },
       {
         "type": "paragraph",
-        "text": "SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, digital publication 12 October 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books)."
+        "text": "SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, first published 12 October 2026. Revised 16 December 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books)."
       },
       {
         "type": "paragraph",
@@ -14260,6 +15179,26 @@
       {
         "type": "worksheet",
         "name": "creature"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Table sheet: Record a companion or vehicle",
+        "id": "table-sheet-record-a-companion-or-vehicle"
+      },
+      {
+        "type": "worksheet",
+        "name": "crew"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Table sheet: Track a named resource",
+        "id": "table-sheet-track-a-named-resource"
+      },
+      {
+        "type": "worksheet",
+        "name": "resource"
       },
       {
         "type": "heading",
@@ -14322,6 +15261,15 @@
         "text": "**Original worked example.** Original example · Opening a session"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Pressure** A refused delivery and a frightened recipient",
+          "**Decision** Investigate, mediate, redirect or fight",
+          "**Rule focus** Ordinary observation, actual access and agency"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "What the party can see",
@@ -14380,6 +15328,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Negotiation under physical pressure"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Opposed needs** Safe passage and safe refuge",
+          "**Useful evidence** Young, tracks, water gauge, alternate bank",
+          "**Outcome** A changed route or relationship, not necessarily a defeated monster"
+        ]
       },
       {
         "type": "heading",
@@ -14442,6 +15399,15 @@
         "text": "**Original worked example.** Original example · Sensory targeting"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Anchor** Read the granted sense and its substrate",
+          "**Tactical change** An alarm brings actual allies, not automatic reinforcements",
+          "**Record** What was sensed, where and through what"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Locate the actual contact",
@@ -14500,6 +15466,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Choosing a spot under uncertainty"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Distinction** Evidence of presence is not precise location",
+          "**Alternative** A known spot with actual area access",
+          "**Pitfall** Moving the hidden creature after learning the player’s choice"
+        ]
       },
       {
         "type": "heading",
@@ -14562,6 +15537,15 @@
         "text": "**Original worked example.** Original example · Projected delivery and cover"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Minor obstruction** −2 accuracy on the relevant projected path",
+          "**Standard half cover** −4 accuracy on the relevant projected path",
+          "**Total cover** Blocks that trajectory; targeting remains a separate question"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Describe three routes",
@@ -14620,6 +15604,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Main Intent and complexity"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Intent** Reach, release and evacuate as one coherent rescue",
+          "**Dependencies** Support, tether, access and actual load",
+          "**Record** Preserve completed setup separately from unfinished rescue"
+        ]
       },
       {
         "type": "heading",
@@ -14682,6 +15675,15 @@
         "text": "**Original worked example.** Original example · Whole-round movement"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Example allowance** 30 ft walking across the whole round",
+          "**Example split** 10 ft in Fast + 20 ft in Measured",
+          "**Objective** Who holds the dispatch and controls a usable exit"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Start with a route, not a range bonus",
@@ -14740,6 +15742,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Perceived triggers and rescue scope"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Trigger** A fall the responder actually perceives",
+          "**Default response** One slot; immediate Complexity 0–1; eligible scope",
+          "**After rescue** Bridge damage and agreed consequences remain"
+        ]
       },
       {
         "type": "heading",
@@ -14802,6 +15813,15 @@
         "text": "**Original worked example.** Original example · A prepared predator’s terrain"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Control goal** Keep eligible prey near a breach",
+          "**Readable choices** Stable ledge, narrow shaft, exposed ramp",
+          "**Pitfall** Expanding the trap after players find a valid bypass"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Prepare places worth choosing",
@@ -14839,7 +15859,7 @@
       },
       {
         "type": "paragraph",
-        "text": "The party may evacuate the station, brace a path, interrupt an eligible trap source or bait the Maw into open ground. Each changes the encounter’s relationships. Removing the worker from the breach can complete the objective even if the creature remains alive. Destroying a support might expose a safer path while making later repairs necessary.\n\nKeep the creature’s base budget and separate equipment figure in the appraisal. Do not translate successful terrain use into an invented difficulty category. The useful review asks which routes the party understood, what they changed and whether the control effect was applied within its actual limits. A predator’s prepared terrain should teach attention, not punish every unanticipated plan."
+        "text": "The party may evacuate the station, brace a path, interrupt an eligible trap source or bait the Maw into open ground. Each changes the encounter’s relationships. Removing the worker from the breach can complete the objective even if the creature remains alive. Destroying a support might expose a safer path while making later repairs necessary.\n\nCount the creature’s base once and put its gear in Item BU within External BU. Do not translate successful terrain use into an invented difficulty category. The useful review asks which routes the party understood, what they changed and whether the control effect was applied within its actual limits. A predator’s prepared terrain should teach attention, not punish every unanticipated plan."
       },
       {
         "type": "heading",
@@ -14860,6 +15880,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Role through relationships"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Recipient** A particular injured defender",
+          "**Actual support** Apply Splint and Rally as written",
+          "**Alternate objective** Protect treatment or repair the threatened grove"
+        ]
       },
       {
         "type": "heading",
@@ -14922,6 +15951,15 @@
         "text": "**Original worked example.** Original example · Ranged pressure and repositioning"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Purpose** Restore a marker and protect a crossing",
+          "**Ranged question** Where is the actual lane from the current position?",
+          "**Changed outcome** Safe crossing, restored signal or a lost warning function"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Explain the warning signal",
@@ -14982,6 +16020,15 @@
         "text": "**Original worked example.** Original example · Threatening a place as well as people"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Solo discipline** Actual grants; no extra actions from a role label",
+          "**Visible pressure** Fuel route, warning pulse and occupied streets",
+          "**Possible ending** Diversion or evacuation can resolve the objective"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Give the giant a destination",
@@ -14999,7 +16046,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Use its chosen creature budget in appraisal and calculate Item BU separately. A large base budget does not grant more independent Main Intents, extra reactions or automatic resistance to control. Read the actual acquisitions and work from them. If the solo needs a new mechanic, author and review that mechanic before relying on it in play.\n\nDM: “It is turning toward the coal yard. The warning pulse is building along the street.” Player: “Can we lure it to the old kiln?” DM: “That addresses its fuel need. What shows it the kiln is usable, and what happens to the people along that route?”"
+        "text": "Use its base once and add its Item BU to External BU. A large base budget does not grant more independent Main Intents, extra reactions or automatic resistance to control. Read the actual acquisitions and work from them. If the solo needs a new mechanic, author and review that mechanic before relying on it in play.\n\nDM: “It is turning toward the coal yard. The warning pulse is building along the street.” Player: “Can we lure it to the old kiln?” DM: “That addresses its fuel need. What shows it the kiln is usable, and what happens to the people along that route?”"
       },
       {
         "type": "heading",
@@ -15040,6 +16087,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Underwater pressure"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Separate results** Breathing, release, evacuation, stabilization and healing",
+          "**Example short rest** Maximum 13; allowance 7; heal 3; retain 4",
+          "**Long rest** Agreed recovery is independent of the short-rest pool"
+        ]
       },
       {
         "type": "heading",
@@ -15102,6 +16158,15 @@
         "text": "**Original worked example.** Original example · Investigation and social consequences"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Evidence** A scent attached to a coat",
+          "**Uncertainty** What happened to the courier and how the coat moved",
+          "**Consequence** A particular person’s changed access or trust, with an ending condition"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Give the clue a provenance",
@@ -15160,6 +16225,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Ongoing consequences"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Example requirement** Sing beside the approved lamp source",
+          "**Actual interference** Loss of source, required task or eligible access",
+          "**Alpha pending** Damage-triggered Vitality repayment is not resolved here"
+        ]
       },
       {
         "type": "heading",
@@ -15222,6 +16296,15 @@
         "text": "**Original worked example.** Original example · Reviewing a new primitive"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**First decision** Training grant or actual numerical addition?",
+          "**Price review** Frequency, recipients, stacking and restrictions",
+          "**Approval test** Ordinary use, a second source and a failed condition"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Begin with the claimed change",
@@ -15280,6 +16363,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Shared acquisitions and equipment"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Acquisition** One bought record, counted once",
+          "**Organization** Heritage, effect or capability can reference it",
+          "**Equipment** Extraordinary item acquisitions have separate Item BU"
+        ]
       },
       {
         "type": "heading",
@@ -15342,6 +16434,15 @@
         "text": "**Original worked example.** Original example · Creating a creature from a purpose"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Concept** Pain makes one channel unusable",
+          "**Construction** Chosen base BU, actual acquisitions and separate equipment",
+          "**Alternative** Treat, slacken, divert or confront the source of danger"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Choose the problem before the powers",
@@ -15400,6 +16501,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Preparing a discoverable hazard"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Prepared record** Working, source, boundary, stake and nearby feature",
+          "**Useful warning** An observation that can change route or preparation",
+          "**After intervention** Preserve completed rescue and unresolved containment separately"
+        ]
       },
       {
         "type": "heading",
@@ -15462,6 +16572,15 @@
         "text": "**Original worked example.** Original example · Factions and testimony"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Factions** Guild: inspection; residents: safety; cargo owners: access",
+          "**Evidence** Preserved testimony has a particular speaker and subject",
+          "**Continuity** Named commitments and changed physical conditions"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Give each group a specific concern",
@@ -15520,6 +16639,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Negotiation and continuing obligations"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Offer** Named passage for an explicit search or return promise",
+          "**Authority** Each negotiator can commit only what they control",
+          "**Ending condition** Record the event that satisfies the agreed obligation"
+        ]
       },
       {
         "type": "heading",
@@ -15582,6 +16710,15 @@
         "text": "**Original worked example.** Original example · Clues and practical adventure preparation"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Necessary fact** An older entrance passes through a repair chamber",
+          "**Independent routes** Masonry, maintenance record and eligible recollection",
+          "**Record distinctly** Observation, interpretation and unresolved present condition"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Choose the conclusion the adventure needs",
@@ -15642,6 +16779,15 @@
         "text": "**Original worked example.** Original example · Travel and competing attention"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Travel pressure** Food trail, separated people and a narrowing route",
+          "**Practical choices** Guard, repair or change the route",
+          "**Actual creatures** Independent actions, positions and Vitality"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Prepare the reason for pursuit",
@@ -15679,7 +16825,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Mark each jackal’s position and actual state. A member climbing the roots can use its real movement; another attacking a traveler resolves its own eligible action. Their role suggests what they try, while their actual records determine what they can do. Several creatures do not become one creature merely because they share a portrait and tactic.\n\nFor encounter appraisal, multiply each template’s chosen base BU by its quantity and keep extraordinary Item BU separate. Do not appraise only the acquisitions spent, and do not infer an automatic difficulty from the combined total. Terrain, information, exposed travelers and the party’s preparation can change the practical threat substantially. A successful repair can matter even if the eventual creature count and nominal budgets remain the same."
+        "text": "Mark each jackal’s position and actual state. A member climbing the roots can use its real movement; another attacking a traveler resolves its own eligible action. Their role suggests what they try, while their actual records determine what they can do. Several creatures do not become one creature merely because they share a portrait and tactic.\n\nFor each side, multiply base BU by participating copies. Add External BU once, including all gear in Item BU. Do not appraise only the acquisitions spent, and do not infer an automatic difficulty from the combined total. Terrain, information, exposed travelers and the party’s preparation can change the practical threat substantially. A successful repair can matter even if the eventual creature count and nominal budgets remain the same."
       },
       {
         "type": "heading",
@@ -15700,6 +16846,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Shelter, recovery and continuing duties"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Eligibility** Agree recovery from actual circumstances",
+          "**Short rests** Consume actual healing; carry unused allowance until a long rest",
+          "**Continuity** Recovery, treatment, access and promises remain separate"
+        ]
       },
       {
         "type": "heading",
@@ -15762,6 +16917,15 @@
         "text": "**Original worked example.** Original example · An adventure from premise to aftermath"
       },
       {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Premise** A missing repair promise blocks a needed crossing",
+          "**Preparation** Stable facts, useful places and particular motives",
+          "**Aftermath** Bridge, agreement, contract and party promises"
+        ]
+      },
+      {
         "type": "heading",
         "level": 3,
         "text": "Start with a problem people care about",
@@ -15820,6 +16984,15 @@
       {
         "type": "paragraph",
         "text": "**Original worked example.** Original example · Session closing and campaign continuity"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "**Closing account** Completed changes, actual recovery and unresolved obligations",
+          "**Reward** Use agreed progression; no fixed rescue or combat tariff",
+          "**Next opening** A recognizable consequence of the preceding session"
+        ]
       },
       {
         "type": "heading",
@@ -15886,6 +17059,12 @@
       }
     ],
     "headings": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "A note from the creator / AI and this alpha",
+        "id": "a-note-from-the-creator-ai-and-this-alpha"
+      },
       {
         "type": "heading",
         "level": 2,
@@ -16026,6 +17205,12 @@
       },
       {
         "type": "heading",
+        "level": 3,
+        "text": "When a counter earns its place",
+        "id": "when-a-counter-earns-its-place"
+      },
+      {
+        "type": "heading",
         "level": 2,
         "text": "Build creatures that change the scene",
         "id": "build-creatures-that-change-the-scene"
@@ -16045,6 +17230,12 @@
       {
         "type": "heading",
         "level": 3,
+        "text": "Decide what gets another action",
+        "id": "decide-what-gets-another-action"
+      },
+      {
+        "type": "heading",
+        "level": 3,
         "text": "Roles suggest behavior, not hidden bonuses",
         "id": "roles-suggest-behavior-not-hidden-bonuses"
       },
@@ -16053,6 +17244,12 @@
         "level": 3,
         "text": "Test three situations",
         "id": "test-three-situations"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Decide who acts in the Bestiary",
+        "id": "decide-who-acts-in-the-bestiary"
       },
       {
         "type": "heading",
@@ -16287,6 +17484,12 @@
         "level": 3,
         "text": "Use comparisons as facts",
         "id": "use-comparisons-as-facts"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Count the convoy once",
+        "id": "count-the-convoy-once"
       },
       {
         "type": "heading",
@@ -16575,6 +17778,12 @@
         "level": 3,
         "text": "Review burst before the first damaging expression",
         "id": "review-burst-before-the-first-damaging-expression"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Rehearse a sequence before it hits the table",
+        "id": "rehearse-a-sequence-before-it-hits-the-table"
       },
       {
         "type": "heading",
@@ -17017,6 +18226,18 @@
       {
         "type": "heading",
         "level": 2,
+        "text": "Table sheet: Record a companion or vehicle",
+        "id": "table-sheet-record-a-companion-or-vehicle"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Table sheet: Track a named resource",
+        "id": "table-sheet-track-a-named-resource"
+      },
+      {
+        "type": "heading",
+        "level": 2,
         "text": "Table sheet: Prepare an encounter",
         "id": "table-sheet-prepare-an-encounter"
       },
@@ -17987,7 +19208,7 @@
         "id": "topic-index"
       }
     ],
-    "words": 47656,
+    "words": 50333,
     "version": "v0.1 alpha",
     "lightPdf": "/books/v0.1-alpha/game-masters-guide.pdf",
     "darkPdf": "/books/v0.1-alpha/game-masters-guide-dark.pdf"
@@ -18006,8 +19227,26 @@
     "worksheets": [],
     "blocks": [
       {
+        "type": "heading",
+        "level": 2,
+        "text": "A note from the creator / AI and this alpha",
+        "id": "a-note-from-the-creator-ai-and-this-alpha"
+      },
+      {
         "type": "paragraph",
-        "text": "Rules edition: **v0.1 alpha** · 12 October 2026 · Free open reference."
+        "text": "AI was used in creating the SwordWeave platform, these books and their artwork. I am not a programmer by trade. The system’s design, and the platform’s UI and UX, are my own. For implementation, AI was mostly a set of extra arms: a tool I could work with, like a hammer or a sword. It also reasoned through and solved programming problems; that contribution deserves acknowledgement."
+      },
+      {
+        "type": "paragraph",
+        "text": "For the book illustrations and heritage artwork, AI took the lead in art direction as well as creating the images. The aesthetic of the profile images was its proposal, and it clicked for me on the first try. I explored some alternatives, but kept returning to that first direction because I loved it. I want to give credit where it is due."
+      },
+      {
+        "type": "paragraph",
+        "text": "This alpha is a one-person project. I chose to get it into people’s hands for feedback and play rather than spend many more months producing the books. I do not currently have the funds to hire artists. My hope for v1.0 is to involve more people across the system, platform, writing, design and artwork. For now, this is what I can make and share, with AI’s help. Thank you for giving it a place at your table."
+      },
+      {
+        "type": "paragraph",
+        "text": "Rules edition: **v0.1 alpha** · Revised 16 December 2026 · Free open reference."
       },
       {
         "type": "paragraph",
@@ -18137,7 +19376,7 @@
       },
       {
         "type": "paragraph",
-        "text": "A character foundation requires owned positive verb and domain access in the character build; items do not satisfy this requirement. Missing range and output categories receive the zero-BU Touch and 1d4 baselines."
+        "text": "A character foundation requires owned positive verb and domain access in the character build; items do not satisfy this requirement. Missing range and output categories receive the zero-BU Touch reach and d4 type, respectively."
       },
       {
         "type": "paragraph",
@@ -18256,11 +19495,11 @@
       },
       {
         "type": "paragraph",
-        "text": "For an encounter, record the objective/situation, party BU and separate Party Item BU, any known party size, the chosen creatures and quantities. Multiply chosen base creature budgets and resolved Item BU by quantity. Compare totals, counts and concentration of budget where those facts are available. Mirror credit is not another creature's budget. Spent/remaining creature BU describes a build; encounter appraisal uses its chosen base budget."
+        "text": "For an encounter, record the objective, participating copies and quantities. Compare **primary base BU + External BU** on each side. External BU is Item BU, Companion BU, Vehicle BU and any other agreed contributions added together. Use progression budgets for characters and chosen base budgets for Bestiary entries. Count each participating copy and its equipment once. Compare independent actor counts separately. See [appraisal equations](#appraisal-equations)."
       },
       {
         "type": "paragraph",
-        "text": "**Worked appraisal.** Two Canal Watchers contribute 2 × 25 = 50 enemy creature BU and 0 enemy Item BU. A party with 50 Party BU and 8 Party Item BU has a combined 58; the enemy combined total is 50. Enemy minus party is -8, and the enemy/party ratio is 50/58. If party size is two, counts match; each Watcher contains half the enemy creature budget. None of these facts establishes a difficulty rating."
+        "text": "**Worked appraisal.** Two Canal Watchers contribute 2 × 25 = 50 enemy creature BU and 0 External BU. A party with 50 Party BU and 8 External BU from equipment alone has a combined 58; the enemy combined total is 50. Enemy minus party is -8, and the enemy/party ratio is 50/58. If party size is two, counts match; each Watcher contains half the enemy creature budget. None of these facts establishes a difficulty rating."
       },
       {
         "type": "paragraph",
@@ -18447,6 +19686,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**Ordinary damaging attack.** Roll as many dice of the eligible type as the attacker's current PB on each hit, then apply explicit damage modifiers. Use the same rule for characters and monsters. At PB +4, d6 means 4d6 total. The baseline adds no Strain. Respect specific authored exceptions. The hit roll, attack count and damage are separate. See [attack and save outcomes](#attack-and-save-outcomes)."
+      },
+      {
+        "type": "paragraph",
         "text": "**Default save:** d20 + relevant current attribute + applicable saving-throw training + save modifiers versus the user's DC. Select the Physical, Mental or Magical save according to the capability/source and its actual resolution. The chosen proficient attribute grants PB to its own save; others require an actual grant to gain that training. Repeated grants of the same training do not add PB repeatedly. Success/failure follows the working's stated or agreed outcome. An attack and a save are not both required by default."
       },
       {
@@ -18523,7 +19766,11 @@
       },
       {
         "type": "paragraph",
-        "text": "Verb and domain permissions determine eligible changes and subjects. Range and output permissions determine access to reach and die types. Selected dice count, area, targets, duration and other declared scaling can increase pressure without each requiring another purchase by default. Extra behaviors can require additional access."
+        "text": "Verb and domain permissions determine eligible changes and subjects. Range and die type need appropriate access. Choose among eligible owned die types at declaration, observing any restriction of the selected working. Agree targets, shape, size, placement, duration and timing. Damage beyond the PB baseline can increase pressure. Extra behaviors can require additional access."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Improvisation.** Characters and monsters can invent an action from their permissions. A canal spirit with Water, Verb II and Near can bend a stream into a trough 20 ft away. In calm conditions that might need no roll or extra Cost. A flood can call for a check and a continuing commitment until the trough fills. Offer a smaller diversion. Making the stone trough itself could require a new purchase with available BU. Paying an execution Cost supplies no missing primitive."
       },
       {
         "type": "heading",
@@ -18551,7 +19798,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Default reference maximums are Near 30 ft, Far 60 ft and Very Far 120 ft. Extreme permits continuous reach up to approximately three miles, including nearer targets. The table can agree broader scope, including Extreme beyond three miles, with appropriate access and consequences. These permissions do not reveal targets or remove sensory/targeting requirements."
+        "text": "Use Touch for self, contact or ordinary melee reach as applicable. Suggested maxima are Close about 10 ft (2 BU), Near 30 ft (4), Far 60 ft (8) and Very Far 120 ft (12). Extreme (24) continues immediately beyond Very Far to roughly three miles and includes nearer targets. Agree any greater reach with appropriate access and consequences. The table or setting determines units. Keep relative reach, areas and movement consistent. Range never establishes target location by itself."
       },
       {
         "type": "heading",
@@ -18575,11 +19822,15 @@
       },
       {
         "type": "paragraph",
+        "text": "Use the rhythm for combat or compressed scenes when sequence matters. In a rescue, a helper can hold a ladder steady before someone climbs it. Agree which uncertainty changes and which opportunity the helper uses. One Active Contest can resolve one directly opposed effort. Resolve timing separately only when arriving first matters independently. Damage alone never interrupts an intent."
+      },
+      {
+        "type": "paragraph",
         "text": "One independent Reaction Slot resets at Council. A default reaction has a valid trigger, immediate Complexity 0-1 and self/touch or a single-target scope. Relevant access and actual timing still apply."
       },
       {
         "type": "paragraph",
-        "text": "Describe one coherent Main Intent and establish dependent actions. A Reaction Clash resolves colliding opposing intents within a track when timing matters: d20 + relevant attribute + applicable training/modifiers; higher acts first. On a tie the GM resolves simultaneously or follows the stronger fictional position. An Active Contest resolves a direct struggle using each side's relevant approach; higher wins the immediate struggle. Use combined practice totals once. Losing a clash does not automatically erase the Main Intent; pivot when changed circumstances require it."
+        "text": "Describe one coherent Main Intent by default and establish dependent actions. Apply explicit [action economy permissions](#action-economy-permissions) at their own scope. A Reaction Clash resolves colliding opposing intents within a track when timing matters: d20 + relevant attribute + applicable training/modifiers; higher acts first. On a tie the GM resolves simultaneously or follows the stronger fictional position. An Active Contest resolves a direct struggle using each side's relevant approach; higher wins the immediate struggle. Use combined practice totals once. Losing a clash does not automatically erase the Main Intent; pivot when changed circumstances require it."
       },
       {
         "type": "paragraph",
@@ -18679,7 +19930,7 @@
       },
       {
         "type": "paragraph",
-        "text": "The 0-6 Strain grades guide appraisal: effortless, light effort, noticeable strain, heavy burden, dangerous instability, critical risk and catastrophic consequence. They are not automatic bills or fixed success probabilities. Consider scale, impact, dependencies/complexity, environment, opposition and urgency. Declared dice count, area, targets or duration can add pressure without each requiring another purchase by default; new behaviors may require additional access."
+        "text": "The 0-6 Strain grades guide appraisal: effortless, light effort, noticeable strain, heavy burden, dangerous instability, critical risk and catastrophic consequence. They are not automatic bills or fixed success probabilities. Consider scale, impact, dependencies/complexity, environment, opposition and urgency. Increased attack output beyond the PB baseline, area, targets or duration can add pressure. New behaviors may require additional access."
       },
       {
         "type": "paragraph",
@@ -18688,6 +19939,20 @@
       {
         "type": "paragraph",
         "text": "**Core rule.** A consequence records its cause, actual change, timing/trigger and ending/recovery terms. Names do not import universal numerical packages. Agree when Cost applies and what failure means; interruption has no universal refund."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Optional custom resources",
+        "id": "optional-custom-resources"
+      },
+      {
+        "type": "paragraph",
+        "text": "Consequences with clear endings can replace a recharge. Use a counter only for a specific supply or reserve. Avoid spell-slot presets. Record the name and current value on the individual character, creature, companion or vehicle. Define how it changes, when it is spent, recovery and any maximum. A note, source and links to the relevant primitives, effects, capabilities or gear can identify a shared pool. Keep separate stock for distinct item copies when appropriate."
+      },
+      {
+        "type": "paragraph",
+        "text": "The counter grants no permission. A reusable rule can cost BU. Spending one prepared seal may be the entire agreed Cost of closing a door. Sealing the hall requires a fresh appraisal of scope and stakes. No second consequence or automatic rest refill is required. Review a priced restriction before changing it. Preserve all unrelated restrictions."
       },
       {
         "type": "heading",
@@ -19262,7 +20527,7 @@
       },
       {
         "type": "paragraph",
-        "text": "For an encounter, record name, situation/objective, notes, Party BU, Party Item BU, any known party size, selected creature definitions or versions and quantities. During a run add independent actor state, round/phase, intent and resolution markers, objective changes and meaningful events. Visibility settings and digital ownership are platform properties, not encounter difficulty or character permissions."
+        "text": "For an encounter, record name, objective, notes, primary base and External BU on both sides, independent actor counts when known, selected definitions, versions and quantities. During a run keep each individual's state, round and phase, intent and resolution, objective changes and meaningful events. Viewing rights never grant control of an actor."
       },
       {
         "type": "heading",
@@ -19323,7 +20588,7 @@
           ],
           [
             "D-A",
-            "d8 output: this die type is available for an appropriate damage/healing construction; no automatic behavior or dice count",
+            "d8 output for eligible damage or healing. Use current PB dice per ordinary damaging hit.",
             "4"
           ],
           [
@@ -19757,7 +21022,7 @@
           "Allocate base Physical, Mental and Magical. The default total is 10; each base value is -1 through +5. Keep later contributions separate from that allocation.",
           "Choose the proficient attribute under the agreed foundation and record additional actual training grants. Use the ten current practices, not an older eighteen-skill or sliced-bonus system.",
           "Acquire positive owned verb and domain access in the character build. Identify each permission's bound scope. Items and mirrored access alone do not satisfy that foundation requirement.",
-          "Add other useful acquisitions, keeping actual ownership, permitted additional occurrences and credit readable. Missing range/output categories use Touch and 1d4 baselines.",
+          "Add other useful acquisitions, keeping actual ownership, permitted additional occurrences and credit readable. Missing range/output categories use Touch and the d4 type as their baselines.",
           "Organize effects, capabilities and any useful heritages. Reusing an acquisition does not charge again.",
           "Record equipment separately, including Item BU, Load, final slots and activation conditions.",
           "Resolve current attributes, PB, practices, saves, selected DC, maximum Vitality, movement and capacities through their actual active rules.",
@@ -20070,7 +21335,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Metal Tap** uses the same access and d6 to strike one located target through an actual projected path up to 30 ft. This example uses Physical-trained attack +6 against DC, with 1d6 Physical Metal damage on a hit. It grants no disarm, armor, additional intent or healing. A changed expression requires appraisal and actual access. While both hands are bracing, the recorded circumstances may prevent performing this particular attack without releasing the brace."
+        "text": "**Metal Tap** uses the same access and d6 to strike one located target through an actual projected path up to 30 ft. This example uses Physical-trained attack +6 against DC, with 3d6 Physical Metal damage per hit at PB +3. It grants no disarm, armor, additional intent or healing. A changed expression requires appraisal and actual access. While both hands are bracing, the recorded circumstances may prevent performing this particular attack without releasing the brace."
       },
       {
         "type": "paragraph",
@@ -20084,7 +21349,7 @@
       },
       {
         "type": "paragraph",
-        "text": "For building the Gate Brace, 26 spent and 24 remaining describe acquisitions. For encounter appraisal, one Gate Brace contributes its chosen base 50 creature BU plus resolved Item BU zero. Two contribute 100 creature BU, not 52 because they spend only 26 each."
+        "text": "For building the Gate Brace, 26 spent and 24 remaining describe acquisitions. As the primary opposition, one Gate Brace contributes 50 base BU and 0 External BU. Two contribute 100 base BU. Their 26 BU of purchases each describe the build alone."
       },
       {
         "type": "paragraph",
@@ -20099,6 +21364,31 @@
       {
         "type": "paragraph",
         "text": "Gate Brace 1 and Gate Brace 2 can adopt the same pinned definition but occupy different places, have different current Vitality and make different choices. Each has its own ordinary Main Intent and Reaction Slot. Damage to one does not damage the other. Changing one play copy's state does not rewrite the template."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Bestiary identities, roles and operation",
+        "id": "bestiary-identities-roles-and-operation"
+      },
+      {
+        "type": "list",
+        "ordered": true,
+        "items": [
+          "State the nature of the individual, such as a creature, construct or vehicle. Record all applicable roles. A creature can be a monster, an NPC, a mount and a companion. An NPC may instead use a full character build.",
+          "Agree availability, who directs the individual, its movement, reactions, operating requirements and the roll and PB for each function. Attaching a permitted copy is a separate choice. Tags alone grant no access, control or extra actions.",
+          "**Independent.** An available ferry hound can cross the deck on its own allowance and react to a slipping line if eligible. Its paw injury prevents jumping until bound. Keep that consequence on the hound's own record.",
+          "**Crewed.** A skiff can take one pilot, two passengers and cargo up to 20 Load. A difficult maneuver normally costs the pilot's action and uses the pilot's relevant roll and PB. The skiff has no separate action. State hull damage and any occupant effects separately. A broken rudder prevents steering until repaired ashore.",
+          "**Mixed.** Write which functions are autonomous. A skiff with an autonomous float may use its own reaction to ring when the water rises. Use the skiff's roll and PB for that function if needed. The pilot still handles steering. Only explicit autonomy gives a vehicle an independent opportunity."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "**Growth and access.** No universal companion or vehicle levels apply. Agree individual changes separately from revising shared definitions. Check permissions, pinned sources, available BU, existing drawback credits, allocation, PB and maximum Vitality. Never resize a base merely to match spending. At 100 to 101 base BU, baseline PB rises from 3 to 4, attribute points from 6 to 7 and maximum Vitality from 50 to 51. Preserve current Vitality, resources and continuing consequences. Item-only changes use Item BU."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Digital play.** In character edit mode choose Companions, add an available Bestiary version to the draft and save. For a companion or vehicle, use the saved Companions tab to open the individual's authorized play sheet. The character PDF can include permitted accompanying pages. A public definition does not make the associated play state public."
       },
       {
         "type": "paragraph",
@@ -20352,7 +21642,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Then establish reach. Near permits up to 30 ft, Far 60, Very Far 120 and Extreme continuous reach up to approximately three miles, including the transition beyond 120. The DM can agree an extension. No extra distance reveals a target or negates the chosen sense's barriers."
+        "text": "Then establish reach. Touch covers self, contact or ordinary melee reach as applicable. Close reaches about 10 ft, Near 30 ft, Far 60 ft, Very Far 120 ft and Extreme continuously beyond that to about three miles. Agree any extension and apply a consistent ruler to areas and movement. Extra distance cannot reveal a hidden target."
       },
       {
         "type": "paragraph",
@@ -20469,6 +21759,96 @@
       {
         "type": "paragraph",
         "text": "**Example.** A working states that a successful Mental save prevents its temporary perception change. A recipient with Mental 3 and no Mental-save training rolls 9 for 12 against DC 12 and resists that change. Knowledge proficiency does not raise this save. If a real Mental-save training grant supplies PB 2, the combined bonus is +5 instead of +3. The procedure does not also require the user to hit an attack first unless this particular construction establishes it."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Derive damage from the current attacker",
+        "id": "derive-damage-from-the-current-attacker"
+      },
+      {
+        "type": "paragraph",
+        "text": "Choose the eligible output die when declaring the attempt. Roll current PB dice per ordinary hit. Apply explicit damage modifiers. Leave the permission as a type when advancing."
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Base attacker",
+            "PB",
+            "Ordinary d6 hit"
+          ],
+          [
+            "Character level 4 / 5",
+            "+2 / +3",
+            "2d6 / 3d6"
+          ],
+          [
+            "Character level 8 / 9",
+            "+3 / +4",
+            "3d6 / 4d6"
+          ],
+          [
+            "Character level 10",
+            "+4",
+            "4d6"
+          ],
+          [
+            "Character level 12 / 13",
+            "+4 / +5",
+            "4d6 / 5d6"
+          ],
+          [
+            "Character level 16 / 17",
+            "+5 / +6",
+            "5d6 / 6d6"
+          ],
+          [
+            "Character level 21 / 30",
+            "+7 / +9",
+            "7d6 / 9d6"
+          ],
+          [
+            "Monster 150 BU",
+            "+4",
+            "4d6"
+          ],
+          [
+            "Monster 250 BU",
+            "+5",
+            "5d6"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "**Specific rules.** A PB +4 d6 attack with an explicit +2 damage modifier deals 4d6 + 2. A source limited to exactly 2 damage still deals 2. Healing 1d6, preventing 1d6 damage, losing 1d6 Vitality as a Cost or taking 1d6 at a recurring interval remain as written. Check ambiguous or mixed sources before interpreting an older entry. Never multiply a derived total again or rewrite a past roll."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Save example.** A surge at PB +4 with a d6 type calls for a Physical save. The parties agree before rolling that success avoids the wave and failure deals 4d6 damage. A different source might halve damage. Use its own wording."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Retraining.** Acquiring d8 preserves d6. A specific working bound to d6 continues to use it. Changing or removing one reference leaves other valid sources available. Removing a direct acquisition can remove the last source. Inspect affected compositions and resulting BU before saving. Negotiate retraining without automatic refunds, mid-scene exchanges or erased consequences."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Resolve a sequence",
+        "id": "resolve-a-sequence"
+      },
+      {
+        "type": "paragraph",
+        "text": "For Multiattack, check the designated attack twice. At PB +4 with d8 output, one hit and one miss deal 4d8. Two hits deal 4d8 apiece. Damage can scale. The count remains two."
+      },
+      {
+        "type": "figure",
+        "name": "sequence"
+      },
+      {
+        "type": "paragraph",
+        "text": "For Scaling Multiattack, select an eligible owned count die, such as d6 or d8, at declaration. The designated attack separately needs its actual damage type and access. Agree targeting, pressure, timing, possible count, per-hit output, special effects, stakes and Cost before rolling. A result of 6 on 1d8 gives six attack checks. With PB +4 and d8 damage, four hits deal 16d8 across those hits and six hits deal 24d8. Resolve defenses per hit. A proposal for 2d8 attacks or 6d8 per hit changes the declaration and its pressure. Do not increase Cost after a high roll within the agreement."
       },
       {
         "type": "heading",
@@ -20753,10 +22133,10 @@
         "ordered": true,
         "items": [
           "Describe the actual situation, objective, visible pressures and possible alternatives.",
-          "Enter Party BU and separate Party Item BU manually, or choose to calculate from accessible characters.",
-          "Record party size if known; it is optional, and unknown size does not prevent preparation.",
+          "Enter each side's primary base and External BU manually or calculate from accessible records.",
+          "Record independent actor counts when known. Unknown size does not prevent preparation.",
           "Select creature definitions, adopted versions and quantities. Review actual dependency availability.",
-          "Resolve each creature's chosen base BU and separate Item BU; keep build spent/remaining information distinct.",
+          "Resolve each primary and external contribution once. Distinguish build spending and remaining BU.",
           "Calculate quantity totals and available comparisons without inventing missing values.",
           "Review counts, budget concentration, tactics, terrain, information, objectives and alternatives.",
           "Preserve the approved preparation separately from the state of each actual run."
@@ -20774,11 +22154,19 @@
       },
       {
         "type": "paragraph",
-        "text": "For each creature entry i, let qᵢ be actual quantity, Bᵢ its chosen base creature budget and Iᵢ its resolved Item BU. Enemy creature BU is the sum of qᵢ ×Bᵢ. Enemy Item BU is the sum of qᵢ ×Iᵢ. Combined enemy total is their sum. Party combined total is Party BU plus Party Item BU where both are known."
+        "text": "For each side, identify the actual participating copies. For each distinct row of identical copies, multiply the chosen base by quantity. Use progression budgets for characters and chosen base budgets for Bestiary entries. Add the primary participants' bases. Never add spare BU or mirror credit to this sum."
       },
       {
         "type": "paragraph",
-        "text": "Difference is combined enemy minus combined party. Ratio is combined enemy divided by a known positive combined party total. Do not calculate a ratio with a zero or unknown denominator. Enemy count is the sum of actual quantities. Largest-creature share is the largest individual chosen base creature budget divided by total enemy creature BU where that total is positive."
+        "text": "**External BU = Item BU + Companion BU + Vehicle BU + other agreed contributions.** Item BU is the equipment subtotal, including gear on companions and vehicles. Use actual quantities. For the other columns, use each participating copy's chosen base once. A separately counted primary participant contributes no second base through an attachment. A companion used as a mount counts once, as does a vehicle shared by several operators. Ignore absent roster members. Keep any shared allowance optional."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Combined side total = primary base BU + External BU.** Use this formula for both party and opposition. Preserve a historical Item BU value as equipment. With no other contributions it supplies the whole External BU amount. These comparisons never feed back into individual rank, level, PB or Vitality."
+      },
+      {
+        "type": "paragraph",
+        "text": "Difference is combined enemy minus combined party. Ratio is combined enemy divided by a known positive combined party total. Do not calculate a ratio with a zero or unknown denominator. Count each independent actor once. A crewed vehicle adds no actor. Count a vehicle with its own explicitly autonomous action once and count the individual operators separately. Largest-creature share is the largest individual chosen base creature budget divided by total enemy creature BU where that total is positive."
       },
       {
         "type": "paragraph",
@@ -20846,16 +22234,84 @@
       {
         "type": "heading",
         "level": 3,
+        "text": "Count the convoy once",
+        "id": "count-the-convoy-once"
+      },
+      {
+        "type": "paragraph",
+        "text": "**Worked example.** One level 10 traveller contributes 127 base BU. Two independent companions contribute 75 and 50. The 75-BU companion is also a mount. One crewed skiff contributes 100. Equipment on the traveller, companions and skiff totals 34 Item BU. The crewed skiff needs a pilot and takes no independent action."
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Entry",
+            "Party BU",
+            "Opposition BU"
+          ],
+          [
+            "Primary base",
+            "127",
+            "300"
+          ],
+          [
+            "Item BU",
+            "34",
+            "12"
+          ],
+          [
+            "Companion BU",
+            "75 + 50",
+            "50"
+          ],
+          [
+            "Vehicle BU",
+            "100",
+            "0"
+          ],
+          [
+            "Other agreed",
+            "0",
+            "0"
+          ],
+          [
+            "External BU",
+            "259",
+            "62"
+          ],
+          [
+            "Combined",
+            "386",
+            "362"
+          ],
+          [
+            "Independent actors",
+            "3",
+            "3"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "The opposition has two independent 150-BU wardens with 6 Item BU each and a single independent 50-BU companion. The companion appears on a warden's sheet and on the roster. Count its base once. The wardens are separate copies. Count both."
+      },
+      {
+        "type": "paragraph",
+        "text": "The party brings 34 + 75 + 50 + 100 = 259 External BU. Adding 127 gives 386. The opposition brings 12 + 50 = 62 External BU. Adding 300 gives 362. The difference is 362 - 386 = -24. The ratio is 362/386, about 0.94. If another traveller boards, add that traveller and their actual contributions. The shared skiff is already counted."
+      },
+      {
+        "type": "heading",
+        "level": 3,
         "text": "Missing information and incomplete comparisons",
         "id": "missing-information-and-incomplete-comparisons"
       },
       {
         "type": "paragraph",
-        "text": "Unknown is different from zero. Party Item BU zero means known ordinary or zero-cost mechanics; unknown Party Item BU means combined comparison cannot yet be completed. An inaccessible template is not a free creature. Preserve the preparation's reference and identify the unresolved information without revealing private content."
+        "text": "A known Item BU of zero means equipment contributes no BU. If a necessary contribution is unknown, withhold the incomplete comparison. Preserve a reference to an inaccessible template and identify what is missing without disclosing private content."
       },
       {
         "type": "paragraph",
-        "text": "An empty opposition can be a valid situation to prepare; it has no enemy creature budget concentration. Party size absent means omit count comparison. Combined party zero means omit a ratio even if totals and difference are known. The group can save notes and decide the roster later; complete numerical comparison is not a prerequisite to describing an encounter."
+        "text": "An empty opposition can be a valid situation to prepare; it has no enemy creature budget concentration. Omit count comparison if independent actor counts are unknown. Combined party zero means omit a ratio even if totals and difference are known. The group can save notes and decide the roster later; complete numerical comparison is not a prerequisite to describing an encounter."
       },
       {
         "type": "heading",
@@ -21185,6 +22641,11 @@
             "0"
           ],
           [
+            "Close",
+            "Up to about 10 ft",
+            "2"
+          ],
+          [
             "Near",
             "Up to 30 ft",
             "4"
@@ -21208,7 +22669,11 @@
       },
       {
         "type": "paragraph",
-        "text": "Extreme has no inaccessible gap at 121-239 ft. Its upper scope can extend by DM agreement. Range never supplies knowledge of a target: locate a specific target through an applicable sense, or use a genuinely authored alternative targeting method."
+        "text": "Extreme covers the first step beyond Very Far and all the way out to about three miles. Agree any greater reach with the DM. You still need a way to locate the target. Cover, obstacles and the path of a projected effect still matter."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Choose the ruler together.** Feet are a reference. Use the setting's units, a map, paces or agreed landmarks. Keep the bands distinct and use the same scale for movement, areas and reach. For example, on a map where one space is five feet, Close spans about two spaces and Near spans six. A Medium traveller with 30 ft of movement can cover six such spaces across the round."
       },
       {
         "type": "table",
@@ -21245,7 +22710,11 @@
       },
       {
         "type": "paragraph",
-        "text": "An output permission establishes a die type for an appropriate damage or healing construction. It is not an automatic attack, heal, number of dice, number of recipients or delivery method. Appraise those details for the actual use. A character without an acquired range or output category uses the Touch and 1d4 baselines."
+        "text": "Read the die as a **type**. A d8 permission can support an appropriate damage or healing construction. The working supplies the behavior, targets and delivery. Where the corresponding category is absent, use free Touch or the free d4 output type."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Ordinary damaging attack.** Roll as many dice of the eligible type as the attacker's current PB on each hit. At PB +3, d8 means 3d8 total. Reaching that baseline adds no Strain. Add explicit damage modifiers as written. Check a fixed exception or an unclear source before using the default. Keep other dice, including healing, mitigation, recurring ticks, costs and attack counts, under their own rules."
       },
       {
         "type": "heading",
@@ -21275,7 +22744,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Intensity and Damage Dice** establishes output dice or numerical intensity. Specify damage/healing behavior, source and domain where relevant. Increasing dice count expresses scale; it does not automatically add an unrelated behavior or permission."
+        "text": "**Intensity and Damage Dice** establishes output dice or numerical intensity. Give the die type, behavior, source and domain. For an ordinary damaging attack, use current PB to find the total dice per hit. Scaling above that output can add pressure. A change of behavior needs its own support."
       },
       {
         "type": "heading",
@@ -21381,6 +22850,64 @@
       {
         "type": "paragraph",
         "text": "**Boss Action Economy and Encounter Rhythms** supports an explicitly authored creature rhythm. Record extra intents, reactions, triggers or opportunities, and make them legible before they resolve. “Boss” alone grants nothing. The shared rhythm remains Council → Fast → Measured → Heavy unless the table deliberately agrees an exception."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Action economy permissions",
+        "id": "action-economy-permissions"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Published primitive",
+            "Permission",
+            "BU"
+          ],
+          [
+            "Core Action Multiplication (Haste Vector)",
+            "One extra Main Intent per round while active. Declare both at Council and place each on its proper track.",
+            "16"
+          ],
+          [
+            "Legendary Cadence I",
+            "One legendary action each round",
+            "18"
+          ],
+          [
+            "Legendary Cadence II",
+            "Two legendary actions each round",
+            "32"
+          ],
+          [
+            "Legendary Cadence III",
+            "Three legendary actions each round",
+            "45"
+          ],
+          [
+            "Multiattack",
+            "Two attacks with the designated attack in one Main Intent. Damage can scale.",
+            "12"
+          ],
+          [
+            "Scaling Multiattack",
+            "Roll one eligible owned die for the attack count in one Main Intent. Both count and damage can scale.",
+            "32"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the selected Cadence tier. It refreshes at Council. The creature specifies which actions qualify and when they occur. Check those terms before combining grants or repeating special effects. No grant here supplies extra movement or Reaction Slots by itself."
+      },
+      {
+        "type": "paragraph",
+        "text": "For either Multiattack, settle the whole sequence first. Declare the designated attack, targets, timing, possible count, damage, special effects, stakes and Cost. With Scaling Multiattack choose the count die at declaration and roll the count once. Check every attack separately. Each ordinary hit uses full PB dice of the applicable output type. A miss contributes no hit damage. Preserve specific exceptions. Neither sequence buys unrelated actions."
+      },
+      {
+        "type": "paragraph",
+        "text": "A high roll within the agreement carries no surprise surcharge. Judge the possible sequence in the scene. The purpose, risk, setting and Rule of Cool all matter. A large attempt can be demanding, but no dice total fixes a Strain grade."
       },
       {
         "type": "heading",
@@ -21520,7 +23047,7 @@
           ],
           [
             "d8 Output",
-            "Permit d8 output in an appropriate damage/healing construction; no automatic number of dice or new behavior",
+            "Permit d8 for eligible damage or healing. An ordinary damaging hit at PB +2 uses 2d8.",
             "4"
           ],
           [
@@ -21633,7 +23160,7 @@
       },
       {
         "type": "paragraph",
-        "text": "**Water Impact.** Uses those ingredients and d8 output to drive existing water into one located target within 30 ft. **Example normal expression:** 1d8 Magical Water damage, projected through the actual path. At this table it uses an attack check with Magical training, +3, against the target's DC; it does not also demand a save by default. Appraise changed volume, recipients, timing or effort separately. This sample expression grants no healing, resistance or extra actions."
+        "text": "**Water Impact.** Use those ingredients and d8 output to drive existing water along a clear projected path into one located target within 30 ft. Roll the trained Magical attack at +3 against the target's DC. A hit deals **2d8 Magical Water** damage because the Watcher has PB +2. This example calls for no additional save. Appraise changed volume, recipients, timing or effort separately. The attack grants no healing, resistance or extra actions."
       },
       {
         "type": "paragraph",
@@ -21775,8 +23302,16 @@
             "One upkeep track per maintained capability; requirements of several capabilities accumulate"
           ],
           [
+            "Ordinary damaging hit",
+            "Current PB dice of the eligible type per hit, plus explicit damage modifiers. Respect specific exceptions."
+          ],
+          [
+            "Save",
+            "Apply the source or agreed outcomes for success and failure. Half damage requires a rule or agreement."
+          ],
+          [
             "Damage defenses",
-            "Matching resistance half rounded up; vulnerability double; immunity zero"
+            "Matching resistance half rounded up, vulnerability double, immunity zero"
           ],
           [
             "Collapse",
@@ -21792,7 +23327,11 @@
           ],
           [
             "Purchases",
-            "Count acquisitions once; character BU, Item BU and execution Cost remain separate"
+            "Count each acquisition once. Track personal BU, equipment and execution Cost separately."
+          ],
+          [
+            "Encounter",
+            "Primary base BU + External BU on each side. Count participating copies once and list independent actors."
           ]
         ]
       },
@@ -21824,6 +23363,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**Companion.** An ally with an agreed relationship to a character. A tag alone grants no control or access to a private play copy."
+      },
+      {
+        "type": "paragraph",
         "text": "**Complexity:** the dependencies of an action, used in placing it in the shared rhythm; distinct from power or Strain."
       },
       {
@@ -21852,6 +23395,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**External BU.** Equipment, participating companions, vehicles and other agreed contributions on one side of an encounter. Each contribution counts once. External BU changes the comparison only."
+      },
+      {
+        "type": "paragraph",
         "text": "**Heritage:** Lineage, Upbringing or Manifest: a narrative organization of actual acquired content."
       },
       {
@@ -21872,7 +23419,11 @@
       },
       {
         "type": "paragraph",
-        "text": "**PB:** proficiency bonus. Apply applicable training once; expertise uses twice PB when granted."
+        "text": "**Multiattack.** Two attacks within one Main Intent. Scaling Multiattack uses a rolled count instead. Resolve hits separately."
+      },
+      {
+        "type": "paragraph",
+        "text": "**PB.** Proficiency Bonus. Apply training once where granted. Expertise uses twice PB where granted. An ordinary damaging attack uses the attacker's current PB for the total dice per hit."
       },
       {
         "type": "paragraph",
@@ -21885,6 +23436,10 @@
       {
         "type": "paragraph",
         "text": "**Reaction:** an immediate eligible response through an available independent slot and actual trigger."
+      },
+      {
+        "type": "paragraph",
+        "text": "**Resource.** An optional record of a specific supply or reserve. Agree gains, spending, timing, recovery and any maximum. A counter grants no access."
       },
       {
         "type": "paragraph",
@@ -21908,6 +23463,10 @@
       },
       {
         "type": "paragraph",
+        "text": "**Vehicle.** A conveyance whose functions may be crewed, autonomous or a mixture. Record the operator and whose action, roll and PB each function uses."
+      },
+      {
+        "type": "paragraph",
         "text": "**Verb:** the kind of change an extraordinary permission allows."
       },
       {
@@ -21922,7 +23481,7 @@
       },
       {
         "type": "paragraph",
-        "text": "SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, digital publication 12 October 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books)."
+        "text": "SwordWeave by **Marius Ion**. Rules edition **v0.1 alpha**, first published 12 October 2026. Revised 16 December 2026. Writing, design and technical preparation assisted by OpenAI tools under the creator's direction. The official source, current catalogue and corrections are at [swordweave.quest](https://www.swordweave.quest). The three core books are free: [swordweave.quest/books](https://www.swordweave.quest/books)."
       },
       {
         "type": "paragraph",
@@ -21959,6 +23518,12 @@
       }
     ],
     "headings": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "A note from the creator / AI and this alpha",
+        "id": "a-note-from-the-creator-ai-and-this-alpha"
+      },
       {
         "type": "heading",
         "level": 2,
@@ -22126,6 +23691,12 @@
         "level": 3,
         "text": "Contextual consequences",
         "id": "contextual-consequences"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Optional custom resources",
+        "id": "optional-custom-resources"
       },
       {
         "type": "heading",
@@ -22405,6 +23976,12 @@
       },
       {
         "type": "heading",
+        "level": 3,
+        "text": "Bestiary identities, roles and operation",
+        "id": "bestiary-identities-roles-and-operation"
+      },
+      {
+        "type": "heading",
         "level": 2,
         "text": "Item accounting, Load and equipped use",
         "id": "item-accounting-load-and-equipped-use"
@@ -22490,6 +24067,18 @@
       {
         "type": "heading",
         "level": 3,
+        "text": "Derive damage from the current attacker",
+        "id": "derive-damage-from-the-current-attacker"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Resolve a sequence",
+        "id": "resolve-a-sequence"
+      },
+      {
+        "type": "heading",
+        "level": 3,
         "text": "Damage instances and rounding",
         "id": "damage-instances-and-rounding"
       },
@@ -22570,6 +24159,12 @@
         "level": 3,
         "text": "Checked mixed-roster appraisal",
         "id": "checked-mixed-roster-appraisal"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Count the convoy once",
+        "id": "count-the-convoy-once"
       },
       {
         "type": "heading",
@@ -22682,6 +24277,12 @@
       {
         "type": "heading",
         "level": 3,
+        "text": "Action economy permissions",
+        "id": "action-economy-permissions"
+      },
+      {
+        "type": "heading",
+        "level": 3,
         "text": "Additional families",
         "id": "additional-families"
       },
@@ -22752,7 +24353,7 @@
         "id": "topic-index"
       }
     ],
-    "words": 20912,
+    "words": 23311,
     "version": "v0.1 alpha",
     "lightPdf": "/books/v0.1-alpha/srd.pdf",
     "darkPdf": "/books/v0.1-alpha/srd-dark.pdf"

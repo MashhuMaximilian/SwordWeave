@@ -1,7 +1,9 @@
 // =============================================================================
 // Phase 7 Seed — Rebuild Content Library from scratch
 // =============================================================================
-// Run with: npx tsx scripts/seed-phase7.ts
+// Destructive historical bootstrap. Deletes complete library tables before
+// rebuilding them. Never use for a data release or against a populated project.
+// See docs/implementation/playtest-catalogue-audit.md.
 // =============================================================================
 
 import { db } from "../src/db/client";

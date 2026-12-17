@@ -1,3 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CharacterDraft } from "@/app/companion/review/[operationId]/review-content";
+import { creationMessage } from "../creation-message";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -24,7 +28,9 @@ function definition(id: number, category: string, name: string, buCost: number, 
   return {
     id, category, name, buCost, freeFoundation, mirrorBuCredit, versionId: pin(id).versionId,
     isMirrorable: mirrorBuCredit > 0, hardModifiers, userId: null, sourceOrigin: "SRD",
-    snapshot: { name, category, buCost, hardModifiers, ...(mirrorBuCredit ? { mirrorVector: "VARIABLE_VECTOR" } : {}) },
+    snapshot: { name, category, buCost, hardModifiers,
+      ...(category === "INTENSITY_DICE" ? { mechanicalRule: { family: "DICE", bindings: { dice: freeFoundation ? "1d4" : "1d8" } } } : {}),
+      ...(mirrorBuCredit ? { mirrorVector: "VARIABLE_VECTOR" } : {}) },
   };
 }
 
@@ -95,6 +101,27 @@ describe("read-only starter character preview", () => {
     expect(JSON.stringify({ preview, prepared })).not.toContain(input.portraitPrompt);
     expect((await preparePinnedCharacterCreation(prepared!.draft, actor)).prepared?.fingerprint).toBe(prepared?.fingerprint);
     expect((await preparePinnedCharacterCreation(input, { ...actor, id: "other" })).prepared?.fingerprint).not.toBe(prepared?.fingerprint);
+  });
+
+  it("keeps the free d4 when an older die-category block only adds damage", async () => {
+    const bonus = { ...heavy, snapshot: { ...heavy.snapshot,
+      mechanicalRule: { family: "DOCUMENTED" }, mechanicalOutputText: "Add +1d8 to Action.Damage." } };
+    query.mockResolvedValue([verb, domain, range, { ...minor, name: "Minor Die Block" }, bonus]);
+    const { preview } = await preparePinnedCharacterCreation(draft([verb, domain, range, heavy]), actor);
+    expect(preview.normalized.startingAccess.dieType).toBe("freeBaseline");
+    expect(preview.normalized.placements.map(row => row.name)).toContain("Minor Die Block");
+    expect(preview.normalized.placements.map(row => row.name)).toContain(heavy.name);
+    const message = creationMessage(preview);
+    expect(message).toContain("**Die type** — 1d4 (0 BU)");
+    expect(message).toContain(`${heavy.name} (4 BU)`);
+    const markup = renderToStaticMarkup(createElement(CharacterDraft, { summary: preview }));
+    expect(markup).toContain("Additional primitives");
+    expect(markup).toContain(heavy.name);
+    expect(markup).toContain("4 BU");
+    expect(markup).toContain("1d4");
+    expect(markup).not.toContain("Minor Die Block");
+    expect(markup).toContain("do not unlock another output die");
+    expect(preview.validationErrors).toEqual([]);
   });
 
   it("does not substitute a dice-count modifier for a die type", async () => {

@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 PRESS = ROOT / "public" / "press"
 SOURCE = PRESS / "press-kit.json"
-ARCHIVE = PRESS / "swordweave-creator-kit-v0.1-alpha.zip"
+ARCHIVE = PRESS / "swordweave-creator-kit-v0.1-alpha-2026-12-16.zip"
 
 
 def build():

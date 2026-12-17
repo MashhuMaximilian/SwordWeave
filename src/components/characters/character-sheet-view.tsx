@@ -1,4 +1,6 @@
 "use client";
+import { playNote } from "@/lib/engine/attack-output";
+import { AttackerPb } from "@/components/play/primitive-play-note";
 import { displayArtworkUrl } from "@/lib/assets/upload-path";
 import { EditableNumberInput } from "@/components/ui/editable-number-input";
 
@@ -667,14 +669,16 @@ function buildClientBehaviorVariables(
 function buildAccessRules(links: ReadonlyArray<SheetPrimitiveLink>): ReadonlyArray<{
   readonly primitiveId: number;
   readonly name: string;
-  readonly kind: "domain" | "verb" | "range" | "die" | "structure" | "behavior";
+  readonly slotKey: string;
+  readonly kind: "domain" | "verb" | "range" | "die" | "structure" | "behavior" | "action";
   readonly detail: string;
 }> {
   const seen = new Set<string>();
   const rules: Array<{
     primitiveId: number;
     name: string;
-    kind: "domain" | "verb" | "range" | "die" | "structure" | "behavior";
+    slotKey: string;
+    kind: "domain" | "verb" | "range" | "die" | "structure" | "behavior" | "action";
     detail: string;
   }> = [];
   for (const link of links) {
@@ -687,7 +691,8 @@ function buildAccessRules(links: ReadonlyArray<SheetPrimitiveLink>): ReadonlyArr
     const normalizedTarget = storedBehavior || target.replace(/^behavior[.:]\s*/i, "").trim();
     const isBehavior = family === "BEHAVIOR_ACCESS" || family === "BEHAVIOR_COUNTER" ||
       (family === "GENERIC" && /^behavior(?:[.:]|$)/i.test(target));
-    const kind = family === "DOMAIN_ACCESS"
+    const kind = category === "ACTION_ECONOMY" || category === "BOSS_ECONOMY" ? "action"
+      : family === "DOMAIN_ACCESS"
       ? "domain"
       : family === "VERB_ACCESS"
         ? "verb"
@@ -701,7 +706,7 @@ function buildAccessRules(links: ReadonlyArray<SheetPrimitiveLink>): ReadonlyArr
                 ? "behavior"
         : null;
     if (!kind) continue;
-    const key = `${kind}:${link.primitiveId}:${link.isMirrored ? "mirror" : "standard"}`;
+    const key = `${kind}:${link.primitiveId}:${link.versionId ?? "unversioned"}:${link.isMirrored ? "mirror" : "standard"}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const rawValue = rule["value"];
@@ -718,12 +723,13 @@ function buildAccessRules(links: ReadonlyArray<SheetPrimitiveLink>): ReadonlyArr
       : null;
     rules.push({
       primitiveId: link.primitiveId,
+      slotKey: key,
       name: link.primitive.name,
       kind,
-      detail: behaviorDetail
-        ?? structureDetail
-        ?? link.primitive.mechanicalOutputText?.trim()
-        ?? link.primitive.narrativeRule,
+      detail: [
+        behaviorDetail ?? structureDetail ?? (link.primitive.mechanicalOutputText?.trim() || link.primitive.narrativeRule),
+        kind === "range" || kind === "action" ? playNote(link.primitive) : null,
+      ].filter(Boolean).join(" "),
     });
   }
   return rules;
@@ -731,6 +737,7 @@ function buildAccessRules(links: ReadonlyArray<SheetPrimitiveLink>): ReadonlyArr
 
 import { CharacterReadOnlyProvider, useCharacterReadOnly } from "./character-read-only";
 import { PlaySessionPanel } from "./play-session-panel";
+import { CharacterResources } from "./resource-tracker";
 import { ForkCharacterButton } from "./fork-character-button";
 import type { WorkspaceGraph } from "@/lib/character/workspace/model";
 import type { RuntimeCondition } from "@/lib/hooks/use-runtime-conditions";
@@ -1007,6 +1014,7 @@ function CharacterSheetContent(initialProps: CharacterSheetProps) {
   const resolverPrimitiveLinks = useMemo(() => props.primitiveLinks.map((l) => ({
       primitiveId: l.primitiveId,
       instanceId: l.instanceId,
+      versionId: l.versionId,
       directSource: l.directSource ?? null,
       originItemId: l.originItemId ?? null,
       isMirrored: l.isMirrored,
@@ -1020,6 +1028,8 @@ function CharacterSheetContent(initialProps: CharacterSheetProps) {
         category: l.primitive.category,
         isMirrorable: l.primitive.isMirrorable,
         mirrorVector: l.primitive.mirrorVector,
+        mechanicalRule: l.primitive.mechanicalRule,
+        mechanicalOutputText: l.primitive.mechanicalOutputText,
         hardModifiers: l.primitive.hardModifiers,
       },
     })), [props.primitiveLinks]);
@@ -1047,6 +1057,7 @@ function CharacterSheetContent(initialProps: CharacterSheetProps) {
     sourceNames,
     offCapabilityIds: toggleState.offCapabilityIds,
     offEffectIds: toggleState.offEffectIds,
+    activeItemCapabilities: toggleState.activeItemCapabilities,
     runtimeConditions,
   });
 
@@ -1089,7 +1100,8 @@ function CharacterSheetContent(initialProps: CharacterSheetProps) {
   }, []);
 
   return (
-    <>
+    <AttackerPb.Provider value={resolver.totals["proficiency_bonus"] ?? proficiencyBonus(props.level)}>
+    <CharacterResources id={props.id} enabled={canWrite && !props.publicView && sheetMode === "PLAY"}>
       {/* Phase 8.L round 48 (Mashu 2026-08-14): edge button
           that opens the conditions drawer. Stays sticky on the
           right edge, above the global FAB. */}
@@ -1490,7 +1502,7 @@ function CharacterSheetContent(initialProps: CharacterSheetProps) {
           compact, collapsed-by-default block at the top of the
           screen. Hidden on >= md. */}
       <SheetIdentityHeader
-        sessionControls={canWrite ? <PlaySessionPanel subjectId={props.id} /> : undefined}
+        sessionControls={canWrite && !props.publicView ? <PlaySessionPanel subjectId={props.id} /> : undefined}
         characterId={props.id}
         publicView={props.publicView === true}
         name={props.name}
@@ -1674,7 +1686,8 @@ function CharacterSheetContent(initialProps: CharacterSheetProps) {
         carryCapacity={props.carryCapacity}
         damageModifiers={props.damageModifiers}
         behaviorVariables={buildClientBehaviorVariables(props.behaviorVariables, resolver)}
-        accessRules={buildAccessRules(props.primitiveLinks)}
+        attackAccess={resolver.attackAccess}
+        accessRules={buildAccessRules(props.primitiveLinks.filter((_, index) => resolver.activeSlots[index]))}
         // Phase 8.4 v25: character size for the encumbrance
         // formula popup. Cast from the loose `string` type on
         // CharacterSheetProps to the literal union the bar
@@ -1708,7 +1721,8 @@ function CharacterSheetContent(initialProps: CharacterSheetProps) {
         }}
       />
     </div>
-    </>
+    </CharacterResources>
+    </AttackerPb.Provider>
   );
 }
 
@@ -2712,6 +2726,8 @@ function CapabilitiesTab({
       isMirrorable: boolean;
       mirrorBuCredit: number;
       narrativeRule: string | null;
+      mechanicalOutputText?: string | null;
+      mechanicalRule?: unknown;
       hardModifiers: readonly unknown[];
     };
     origin: "DIRECT" | { heritageId: string; heritageName: string; kind: string };
@@ -3059,6 +3075,8 @@ function CapabilitiesTab({
                             mirrorBuCredit: p.primitive.mirrorBuCredit,
                             narrativeRule: p.primitive.narrativeRule ?? "",
                             hardModifiers: p.primitive.hardModifiers,
+                            mechanicalRule: p.primitive.mechanicalRule,
+                            mechanicalOutputText: p.primitive.mechanicalOutputText,
                           },
                         }}
                         inheritedFrom={heritageName}
@@ -3754,6 +3772,7 @@ function DirectPrimitivesCard({
                     primitiveId: p.primitiveId,
                     source: p.source,
                     acquiredAtLevel: p.acquiredAtLevel,
+                    versionId: p.versionId,
                     isMirrored: p.isMirrored,
                     primitive: p.primitive,
                   }}

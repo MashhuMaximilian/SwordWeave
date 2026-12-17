@@ -7,12 +7,13 @@ import { ColumnSearchBar } from "@/components/library/column-search-bar";
 import { LibraryCatalogueSurface } from "@/components/library/library-catalogue-card";
 import { Markdown } from "@/components/ui/markdown";
 import type { CharacterCompanionPickerEntry, CharacterCompanionPickerPage } from "@/lib/character/companion-types";
+import { BestiaryFilterFields } from "@/components/monsters/bestiary-filter-fields";
 import { CHARACTER_SIZES } from "@/lib/heritage/lineage-size";
 import { readJsonResponse } from "@/lib/http/read-json-response";
 import type { LibraryView } from "@/lib/preferences/library-prefs";
 import "./companion-bestiary-picker.css";
 
-const EMPTY_FILTERS = { size: "", origin: "", maxBudget: "", sort: "name" };
+const EMPTY_FILTERS = { bestiaryNature: "", bestiaryRole: "", bestiaryOperation: "", size: "", origin: "", maxBudget: "", sort: "name" };
 type SearchResult = {
   criteria: string;
   request: string;
@@ -29,6 +30,7 @@ function MonsterCard({ monster, selected, view, onChoose }: {
 }) {
   const compact = view === "LIST";
   const details = [
+    monster.classification,
     monster.size?.toLowerCase(),
     monster.habitat,
     monster.role,
@@ -76,13 +78,12 @@ export function CompanionBestiaryPicker({ endpoint, canAdd, onAdd, renderBestiar
   const placement = useRef<HTMLFormElement>(null);
   const filterId = useId();
   const criteria = new URLSearchParams({
-    picker: "1", q: query.trim(), size: filters.size, origin: filters.origin,
-    maxBudget: filters.maxBudget, sort: filters.sort,
+    picker: "1", q: query.trim(), ...filters,
   }).toString();
   const request = `${criteria}&offset=${offset}`;
   const current = results?.criteria === criteria ? results : undefined;
   const loading = current?.request !== `${request}:${attempt}`;
-  const hasFilters = filters.size !== "" || filters.origin !== "" || filters.maxBudget !== "" || filters.sort !== "name";
+  const hasFilters = (Object.keys(EMPTY_FILTERS) as (keyof typeof EMPTY_FILTERS)[]).some(key => filters[key] !== EMPTY_FILTERS[key]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -132,11 +133,12 @@ export function CompanionBestiaryPicker({ endpoint, canAdd, onAdd, renderBestiar
   return (
     <section className="sheet-build-library v12-source-browser sw-companion-picker space-y-3" aria-label="Bestiary picker">
       <div className="v12-source-search">
-        <ColumnSearchBar search={query} onSearchChange={search} placeholder="Search by monster, role, or habitat…" label="Search Bestiary" maxLength={120}
+        <ColumnSearchBar search={query} onSearchChange={search} placeholder="Search by name, role, habitat or operation…" label="Search Bestiary" maxLength={120}
           view={view} onViewChange={setView} onOpenFilters={() => setFiltersOpen(value => !value)}
           hasActiveFilters={hasFilters} filtersExpanded={filtersOpen} filtersControls={filterId} />
       </div>
       <div id={filterId} className="sw-companion-picker-filters" hidden={!filtersOpen} role="group" aria-label="Bestiary filters">
+        <BestiaryFilterFields values={filters} onChange={updateFilter} />
         <label>Size<select value={filters.size} onChange={event => updateFilter("size", event.target.value)}>
           <option value="">All sizes</option>
           {CHARACTER_SIZES.map(size => <option key={size} value={size}>{size[0] + size.slice(1).toLowerCase()}</option>)}
@@ -161,7 +163,7 @@ export function CompanionBestiaryPicker({ endpoint, canAdd, onAdd, renderBestiar
             });
           }}>
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <div><h3>{selected.name}</h3><p>{selected.vitality} Vitality · {selected.budget} BU · v{selected.version}</p></div>
+            <div><h3>{selected.name}</h3>{selected.classification && <p>{selected.classification}</p>}<p>{selected.vitality} Vitality · {selected.budget} BU · v{selected.version}</p></div>
             {renderBestiaryLink(selected)}
           </div>
           <label>Companion name (optional)<input maxLength={120} value={name}
@@ -175,11 +177,11 @@ export function CompanionBestiaryPicker({ endpoint, canAdd, onAdd, renderBestiar
             selected={selected?.id === monster.id} onChoose={() => choose(monster)} />)}
         </div>
         <div className="sheet-library-status">
-          {loading ? <p role="status">{offset ? "Loading more monsters…" : "Searching Bestiary…"}</p>
+          {loading ? <p role="status">{offset ? "Loading more entries…" : "Searching Bestiary…"}</p>
             : current?.error ? <div role="alert">{current.error} <button type="button" className="sheet-button" onClick={() => setAttempt(count => count + 1)}>Retry</button></div>
-            : current?.nextOffset != null ? <button type="button" className="sheet-button" onClick={() => setOffset(current.nextOffset!)}>Show more monsters</button>
+            : current?.nextOffset != null ? <button type="button" className="sheet-button" onClick={() => setOffset(current.nextOffset!)}>Show more entries</button>
             : !current?.items.length ? <div className="sheet-library-empty">
-              <strong>No matching monsters</strong>
+              <strong>No matching entries</strong>
               {query.trim() && <button type="button" className="sheet-button ml-2" onClick={() => search("")}>Clear search</button>}
               {hasFilters && <button type="button" className="sheet-button ml-2" onClick={clearFilters}>Clear filters</button>}
             </div>

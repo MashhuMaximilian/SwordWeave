@@ -1,0 +1,62 @@
+{
+  "players-handbook": {
+    "href": "/books/v0.1-alpha/players-handbook.pdf",
+    "bytes": 27242892,
+    "pages": 280
+  },
+  "players-handbook-full": {
+    "href": "/books/v0.1-alpha/players-handbook-full.pdf",
+    "bytes": 208923014,
+    "pages": 280
+  },
+  "game-masters-guide": {
+    "href": "/books/v0.1-alpha/game-masters-guide.pdf",
+    "bytes": 76695292,
+    "pages": 280
+  },
+  "game-masters-guide-full": {
+    "href": "/books/v0.1-alpha/game-masters-guide-full.pdf",
+    "bytes": 315330117,
+    "pages": 280
+  },
+  "srd": {
+    "href": "/books/v0.1-alpha/srd.pdf",
+    "bytes": 15980662,
+    "pages": 90
+  },
+  "players-handbook-dark": {
+    "href": "/books/v0.1-alpha/players-handbook-dark.pdf",
+    "bytes": 52711886,
+    "pages": 185
+  },
+  "game-masters-guide-dark": {
+    "href": "/books/v0.1-alpha/game-masters-guide-dark.pdf",
+    "bytes": 60297649,
+    "pages": 177
+  },
+  "srd-dark": {
+    "href": "/books/v0.1-alpha/srd-dark.pdf",
+    "bytes": 3766723,
+    "pages": 126
+  },
+  "play": {
+    "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/play.pdf",
+    "bytes": 70023,
+    "pages": 5
+  },
+  "run": {
+    "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/run.pdf",
+    "bytes": 79567,
+    "pages": 5
+  },
+  "create": {
+    "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/create.pdf",
+    "bytes": 79123,
+    "pages": 5
+  },
+  "create-and-publish": {
+    "href": "/books/v0.1-alpha/playtest-2026-12-16/quick-core/create-and-publish.pdf",
+    "bytes": 65522,
+    "pages": 4
+  }
+}

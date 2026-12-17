@@ -6,7 +6,7 @@
 1. Agree concept, setting, starting level/budget and separate equipment terms. Default level 1 has **25 character BU**. BU means Build Units, the acquisition budget.
 2. Allocate base **Physical, Mental, Magical**: total **10**, each from **-1 to +5**. Apply acquired modifications separately; use current values directly as bonuses.
 3. Choose the **proficient attribute**. Its practices and save receive PB. Record any additional actual training; repeating a grant does not repeatedly add PB.
-4. Acquire positive owned **Verb and Domain** access in the character build. Equipment or mirrored access alone does not satisfy this foundation. Missing Range/Output categories use **Touch and 1d4** baselines.
+4. Acquire positive **Verb and Domain** access on the character. Gear or mirrors alone cannot supply this foundation. Missing Range or Output uses free Touch or free d4 respectively.
 5. Buy or author useful ingredients. Organize them into effects, capabilities or heritage if useful. Count the same owned acquisition once, regardless of references.
 6. Record equipment separately. Resolve the current sheet and starting state. Review normal, stretched and outside-scope uses with the table.
 
@@ -83,6 +83,7 @@ Record **name; readable rule; recipient/target; operation or permission; value/s
 | Range | Bound reach | BU |
 | --- | --- | ---: |
 | Touch | Self/contact/appropriate ordinary melee. | 0 |
+| Close | About 10 ft. | 2 |
 | Near | Up to 30 ft. | 4 |
 | Far | Up to 60 ft. | 8 |
 | Very Far | Up to 120 ft. | 12 |
@@ -92,7 +93,7 @@ Record **name; readable rule; recipient/target; operation or permission; value/s
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Suggested BU | 0 | 2 | 4 | 8 | 16 | 32 |
 
-Range supplies reach, not target knowledge or direct manifestation. Output supplies a die type for suitable damage/healing behavior, not an attack, healing permission, number of dice or recipients. Missing categories use Touch and 1d4.
+Range supplies reach. Locate targets separately. Use the same ruler for movement and areas. Buy an eligible **die type**. Ordinary damaging hits use current PB dice. At level 10, d6 gives 4d6.
 
 ## Core grant anchors
 | Proposed acquisition | Suggested BU |
@@ -101,7 +102,7 @@ Range supplies reach, not target knowledge or direct manifestation. Output suppl
 | Proficiency in one named practice. | 4 |
 | PB training for a specified save. | 4 |
 
-Other families have no universal four-tier price ladder. State and price the actual permission. Scaling dice count, recipients, area or duration within access may increase contextual pressure without each requiring a new purchase; additional behavior still requires access.
+Price the actual rule. Scaling above ordinary damage, adding recipients or extending duration can increase pressure. New behavior requires access.
 
 ## Make each operation intelligible
 **Add/Subtract:** change a named value by an amount. **Multiply/Divide:** apply a factor/divisor to that value. **Minimum/Maximum:** establish its lower/upper bound. **Set To:** establish the specified value. **Grant/Revoke:** supply/remove the specified permission or training. Respect each rule's actual scope, conditions and stage.
@@ -125,7 +126,7 @@ A check-result minimum is not a minimum parent attribute. A permission grant is 
 
 **Targeting Arrays and Dimensional Sizing.** Define shape, inclusion/exclusion, recipients and limits. Area is not automatic ally safety.
 
-**Intensity and Damage Dice.** Specify eligible dice/intensity plus actual damage/healing behavior and source/domain. Dice count is scale, not unrelated behavior.
+**Intensity and Damage Dice.** Define the die type, behavior, source and domain. Current PB sets ordinary damage dice per hit.
 
 ## Character foundation / families 10-17
 **Vitality Extension.** State the maximum or other Vitality rule changed. Maximum and current Vitality remain separate.
@@ -155,13 +156,13 @@ A check-result minimum is not a minimum parent attribute. A permission grant is 
 
 **Structural Metamorphosis.** State what changes, what persists and how it ends. A cosmetic form grants no unstated attacks, equipment or defenses.
 
-**Action Economy Alterations.** State the extra intent, reaction or timing opportunity and limits. Size and titles grant none automatically.
+**Action Economy Alterations.** See **Play** for Core Action Multiplication (Haste Vector) at 16 BU, Multiattack at 12 and Scaling Multiattack at 32.
 
-**Capability Evaluation, Resource Strain, and Dial Management.** Define the resource/evaluation, spending, refresh and relation to a working. Acquisition BU and execution Cost stay distinct.
+**Capability Evaluation, Resource Strain, and Dial Management.** Keep BU distinct from execution Cost and optional consumable supplies.
 
 **Temporal Ordering, Durations, and Stasis.** Specify affected actions/effects, interval, ending and interaction with Council/tracks. “Another turn” alone is insufficient.
 
-**Boss Action Economy and Encounter Rhythms.** Author any extra opportunities and make their timing legible. “Boss” itself grants nothing; the shared rhythm remains unless explicitly varied.
+**Boss Action Economy and Encounter Rhythms.** Legendary Cadence I, II or III costs 18, 32 or 45 BU. State eligible actions and timing. Refresh at Council.
 
 ## Additional tools / families 26-29
 **Size Tier and Scale.** Define size and actual scaling. Size changes movement/capacity baselines, not automatically final slots or damage dice.
@@ -195,12 +196,14 @@ An **Effect** groups related ingredients/outcomes. A **Capability** organizes a 
 
 **Equipment:** one ordinary Medium two-handed hook, Item BU 0, Load 2, two equipped slots. No automatic extraordinary range or numerical bonus.
 
-**River Caravan Upbringing** organizes Verb II, Water I and Knowledge: 16 BU already included above. **Guided Water**, an effect, references Verb II, Water I and Near. **River Hand**, a capability, uses it to redirect existing located water within 30 ft. Appraise volume, path, opposition, timing and continuation. The d8 can support a separately defined suitable water impact; this description grants no healing.
+**River Caravan Upbringing** organizes Verb II, Water I and Knowledge: 16 BU already included above. **Guided Water**, an effect, references Verb II, Water I and Near. **River Hand**, a capability, uses it to redirect existing located water within 30 ft. Appraise volume, path, opposition, timing and continuation. A separate ordinary d8 water attack would deal 2d8 per hit. River Hand grants no healing.
 
 <!-- column -->
 
 ## Count ownership, not appearances
-Reference Mira's Water I in a second capability and her ledger stays **24/25**. A deliberately acquired additional occurrence is different and follows its actual price, stacking and uniqueness rules. Count real item quantities separately. Adopt readable source versions; a future edit must not silently rewrite an existing character's wounds or rules.
+Mira's second reference to Water I leaves **24/25** spent. Count actual acquisitions and item copies. Keep pinned sources. A new die type leaves smaller dice available. Observe each working's bound die.
+
+**Retraining.** Removing a reference may leave another source intact. Check the last source, affected workings and BU before saving. Agree changes. No automatic exchange, refund or erasure of consequences.
 
 ## Mirrors and real drawbacks
 Eligible opposites include **Add/Subtract; Multiply/Divide; Minimum/Maximum; Grant/Revoke**. Set To has no automatic opposite. Respect non-mirrorable limits and actual access. Descriptive reversals need a coherent agreed meaning.

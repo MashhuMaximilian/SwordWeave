@@ -24,27 +24,29 @@ export function publicArtRedirects(origin: string = PUBLIC_ART_ORIGIN) {
   }];
 }
 
+const BOOK_REVISION = "playtest-2026-12-16";
+
 /** Stable book links resolve to the verified R2 release, without copying large PDFs into each deployment. */
 export function publicBookRedirects(origin: string = PUBLIC_ART_ORIGIN) {
   const assetOrigin = publicOrigin(origin);
-  const filenames = ["players-handbook", "game-masters-guide", "srd"].flatMap(book => [`${book}.pdf`, `${book}-dark.pdf`]);
+  const books = ["players-handbook", "game-masters-guide", "srd"];
+  const files = [
+    ...books.flatMap(book => [`${book}.pdf`, `${book}-dark.pdf`]),
+    "players-handbook-full.pdf",
+    "game-masters-guide-full.pdf",
+  ];
+  const quickCore = ["play", "run", "create", "create-and-publish"].map(name => `quick-core/${name}.pdf`);
   const artwork = ["bridge", "workshop", "camp", "tools", "watcher", "grazer", "custodian"];
+  // Stable links from printed QR codes, reviewed tools and existing bookmarks
+  // follow the current edition. Versioned links retain an exact release.
+  const link = (file: string, versioned: boolean) => ({
+    source: `/books/v0.1-alpha/${versioned ? BOOK_REVISION + "/" : ""}${file}`,
+    destination: `${assetOrigin}/documents/swordweave/v0.1-alpha/${BOOK_REVISION}/${file}`,
+    permanent: false,
+  });
   return [
-    ...filenames.map(filename => ({
-      source: `/books/v0.1-alpha/${filename}`,
-      destination: `${assetOrigin}/documents/swordweave/v0.1-alpha/${filename === "players-handbook.pdf" ? "interwoven-2026-10-19/" : filename === "game-masters-guide.pdf" ? "organic-2026-10-20/" : filename === "srd.pdf" ? "reference-2026-10-21/" : filename.startsWith("srd") ? "" : "print-r2/"}${filename}`,
-      permanent: false,
-    })),
-    {
-      source: "/books/v0.1-alpha/players-handbook-full.pdf",
-      destination: `${assetOrigin}/documents/swordweave/v0.1-alpha/interwoven-2026-10-19/players-handbook-full.pdf`,
-      permanent: false,
-    },
-    {
-      source: "/books/v0.1-alpha/game-masters-guide-full.pdf",
-      destination: `${assetOrigin}/documents/swordweave/v0.1-alpha/organic-2026-10-20/game-masters-guide-full.pdf`,
-      permanent: false,
-    },
+    ...files.map(file => link(file, false)),
+    ...[...files, ...quickCore].map(file => link(file, true)),
     ...artwork.map(name => ({
       source: `/books/art/${name}.webp`,
       destination: `${assetOrigin}/images/books/v0.1-alpha/${name}.webp`,

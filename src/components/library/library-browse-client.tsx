@@ -1,4 +1,6 @@
 "use client";
+import { bestiaryFilterParams } from "@/lib/monsters/profile";
+import { BestiaryFilterFields } from "@/components/monsters/bestiary-filter-fields";
 import { CharacterCataloguePreview } from "@/components/characters/character-catalogue-preview";
 import { CollectionPreview } from "@/components/collections/collection-preview";
 import { EncounterPreview } from "@/components/encounters/encounter-preview";
@@ -8,6 +10,7 @@ import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { PhoneTypeChoices, PHONE_RECORD_TYPES } from "./phone-type-choices";
 import { useInfiniteLibrary } from "@/lib/hooks/use-infinite-library";
 import { InfiniteLibraryResults } from "./infinite-library-results";
+import { PrimitiveCategoryNote } from "./primitive-category-note";
 
 // =============================================================================
 // LibraryBrowseClient — client wrapper that owns the toolbar state and pushes
@@ -131,6 +134,7 @@ export function LibraryBrowseClient({
     const params = new URLSearchParams();
     if (state.typeFilter !== "ALL" && !state.typeFilter.startsWith("GROUP_")) params.set("targetType", state.typeFilter);
     for (const key of ["collectionId", "category", "origin", "tier", "sort", "minBu", "maxBu", "minForks", "fromDate", "toDate", "definitionKind", "minLikes", "mechanicTarget", "recipient", "conditionMode", "minMagnitude", "maxMagnitude"] as const) if (state[key]) params.set(key, String(state[key]));
+    if (state.typeFilter === "MONSTER") for (const [key, value] of Object.entries(bestiaryFilterParams(state))) params.set(key, value);
     if (state.search) params.set("q", state.search);
     if (state.author) params.set("authorUsername", state.author);
     if (state.tags) params.set("tags", state.tags);
@@ -180,6 +184,7 @@ export function LibraryBrowseClient({
   const pushUrl = useCallback(
     (next: LibraryToolbarState, overridePage?: number) => {
       const params = new URLSearchParams();
+      if (next.typeFilter === "MONSTER") for (const [key, value] of Object.entries(bestiaryFilterParams(next))) params.set(key, value);
       if (next.origin && next.origin !== "all") params.set("origin", next.origin);
       if (next.tier) params.set("tier", next.tier);
       if (next.typeFilter !== "ALL" || phone) params.set("type", next.typeFilter);
@@ -236,7 +241,7 @@ export function LibraryBrowseClient({
       <div className="space-y-3">
         <LibraryToolbar
           state={state}
-          {...(fixedType ? { availableTypes: [{ key: fixedType, label: "Monsters & NPCs" }] } : {})}
+          {...(fixedType ? { availableTypes: [{ key: fixedType, label: "Bestiary" }] } : {})}
           onStateChange={onStateChange}
           primitiveCategories={primitiveCategories}
           // Tag chips for items — only shown by the toolbar when the
@@ -260,7 +265,9 @@ export function LibraryBrowseClient({
 
   const [phoneQuickFiltersOpen, setPhoneQuickFiltersOpen] = useState(false);
   const hasActiveFilters =
-    state.typeFilter !== "ALL" ||
+    (state.typeFilter !== "ALL" && !fixedType) ||
+    (state.typeFilter === "MONSTER" && Object.keys(bestiaryFilterParams(state)).length > 0) ||
+    Boolean(state.minBu || state.maxBu || (state.origin && state.origin !== "all")) ||
     state.category !== "" ||
     state.author !== "" ||
     state.minLikes !== "" ||
@@ -337,6 +344,8 @@ export function LibraryBrowseClient({
       <div className="v12-library-search shrink-0">
         <ColumnSearchBar
           search={state.search}
+          label={state.typeFilter === "MONSTER" ? "Search the Bestiary" : "Search the Library"}
+          placeholder={state.typeFilter === "MONSTER" ? "Search the Bestiary…" : "Search…"}
           onSearchChange={(s: string) =>
             onStateChange({
               ...state,
@@ -375,16 +384,20 @@ export function LibraryBrowseClient({
           <section className={`v12-family-panel${familyExpanded ? " is-expanded" : " is-collapsed"}`} aria-label={state.typeFilter === "MONSTER" ? "Creature catalogue" : state.typeFilter === "CHARACTER" ? "Character catalogue" : "Selected market family"}>
           <div className="v12-market-hero">
             <div>
-              <p className="v12-kicker">{state.typeFilter === "MONSTER" ? "Bestiary · creatures for your story" : state.typeFilter === "CHARACTER" ? "Character directory · stories & sheets" : "Lexicon category · canonical family"}</p>
+              <p className="v12-kicker">{state.typeFilter === "MONSTER" ? "Templates for your table" : state.typeFilter === "CHARACTER" ? "Character directory · stories & sheets" : "Lexicon category · canonical family"}</p>
               <h2>
-                {state.typeFilter === "MONSTER" ? "Monsters & NPCs" : state.typeFilter === "CHARACTER" ? "Characters" : effectiveCategoryLabel ||
+                {state.typeFilter === "MONSTER" ? "Bestiary" : state.typeFilter === "CHARACTER" ? "Characters" : effectiveCategoryLabel ||
                   (state.typeFilter === "ALL"
                     ? "The complete SwordWeave corpus"
                     : state.typeFilter.replaceAll("_", " ").toLowerCase())}
               </h2>
-              <p>
-                {state.typeFilter === "MONSTER" ? "Explore creatures, inspect their practices and abilities, then bring an independent copy to your table." : state.typeFilter === "CHARACTER" ? "Inspect a character’s origins and chosen mechanics, then open their sheet for the complete view." : isPrimitiveMode && effectiveCategory ? "The rows define canonical tiers. Creating here opens the general primitive author with this family prefilled." : "Browse exact versions, inspect provenance, and carry the chosen record into the Atelier without losing its source lineage."}
-              </p>
+              {isPrimitiveMode ? (
+                !phone && <PrimitiveCategoryNote family={effectiveCategory} />
+              ) : (
+                <p>
+                  {state.typeFilter === "MONSTER" ? "Find monsters, NPCs, mounts, companions, constructs and vehicles. Check who acts, then make a private copy for play." : state.typeFilter === "CHARACTER" ? "Inspect a character’s origins and chosen mechanics, then open their sheet for the complete view." : "Browse exact versions, inspect provenance, and carry the chosen record into the Atelier without losing its source lineage."}
+                </p>
+              )}
             </div>
             {isPrimitiveMode && effectiveCategory ? (
               <div className="v12-family-actions">
@@ -420,15 +433,17 @@ export function LibraryBrowseClient({
           <div className="v12-results-heading">
             {phone ? <PhoneTypeChoices label="Record type" value={state.typeFilter} options={fixedType ? PHONE_RECORD_TYPES.filter(option => option.value === fixedType) : PHONE_RECORD_TYPES} onChange={value=>onStateChange({...state,typeFilter:value as LibraryToolbarState["typeFilter"],category:"",tier:""})}/> : <div>
               <p className="v12-kicker">Exact entries</p>
-              <h3>{state.typeFilter === "MONSTER" ? "Creatures of the weave" : state.typeFilter === "CHARACTER" ? "People of the weave" : "Canonical references and community expressions"}</h3>
+              <h3>{state.typeFilter === "MONSTER" ? "Bestiary entries" : state.typeFilter === "CHARACTER" ? "People of the weave" : "Canonical references and community expressions"}</h3>
             </div>}
-            <span>{discovery.total.toLocaleString()} records</span>
+            <span>{discovery.total.toLocaleString()} {discovery.total === 1 ? "record" : "records"}</span>
           </div>
-          <button type="button" className="phone-library-quick-filter" aria-expanded={phoneQuickFiltersOpen} onClick={()=>setPhoneQuickFiltersOpen(value=>!value)}>Tier & origin{state.tier ? ` · Tier ${state.tier}` : ""}{state.origin && state.origin !== "all" ? ` · ${state.origin}` : ""} <span aria-hidden="true">{phoneQuickFiltersOpen ? "−" : "+"}</span></button>
+          <button type="button" className="phone-library-quick-filter" aria-expanded={phoneQuickFiltersOpen} onClick={()=>setPhoneQuickFiltersOpen(value=>!value)}>{state.typeFilter === "MONSTER" ? "Bestiary filters" : "Tier & origin"}{state.tier ? ` · Tier ${state.tier}` : ""}{state.origin && state.origin !== "all" ? ` · ${state.origin}` : ""} <span aria-hidden="true">{phoneQuickFiltersOpen ? "−" : "+"}</span></button>
           <div className={`v12-browse-controls${phoneQuickFiltersOpen ? " phone-filters-open" : ""}`}>
+            {state.typeFilter === "MONSTER" && <div className="sw-bestiary-filters"><BestiaryFilterFields values={state} onChange={(field, value) => onStateChange({ ...state, [field]: value })}/></div>}
             {isPrimitiveMode ? <div className="v12-tier-tabs" aria-label="Exact entry tiers">{["", "1", "2", "3", "4", "5"].map(tier => <button key={tier} type="button" aria-pressed={(state.tier ?? "") === tier} onClick={() => onStateChange({ ...state, tier })}>{tier ? `Tier ${["", "I", "II", "III", "IV", "V"][Number(tier)]}` : "All tiers"}</button>)}</div> : null}
             <div className="v12-origin-tabs" aria-label="Entry origin">{(["all", "system", "community"] as const).map(origin => <button type="button" key={origin} aria-pressed={(state.origin ?? "all") === origin} onClick={() => onStateChange({ ...state, origin })}>{origin === "all" ? "All origins" : origin === "system" ? "System" : "Community"}</button>)}</div>
           </div>
+          {phone && isPrimitiveMode && <PrimitiveCategoryNote family={effectiveCategory} />}
           <InfiniteLibraryResults key={queryString} {...discovery} render={(visibleItems) => <>
           {visibleItems.length ? (
             <div className={isPrimitiveMode ? "v12-cluster-list" : state.view === "LIST" ? "sw-catalogue-list" : "v12-creation-grid"}>

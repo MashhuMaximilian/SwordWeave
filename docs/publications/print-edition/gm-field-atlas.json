@@ -365,7 +365,7 @@
         },
         {
           "title": "Reward a changed hunting ground",
-          "text": "The party may evacuate the station, brace a path, interrupt an eligible trap source or bait the Maw into open ground. Each changes the encounter’s relationships. Removing the worker from the breach can complete the objective even if the creature remains alive. Destroying a support might expose a safer path while making later repairs necessary.\n\nKeep the creature’s base budget and separate equipment figure in the appraisal. Do not translate successful terrain use into an invented difficulty category. The useful review asks which routes the party understood, what they changed and whether the control effect was applied within its actual limits. A predator’s prepared terrain should teach attention, not punish every unanticipated plan."
+          "text": "The party may evacuate the station, brace a path, interrupt an eligible trap source or bait the Maw into open ground. Each changes the encounter’s relationships. Removing the worker from the breach can complete the objective even if the creature remains alive. Destroying a support might expose a safer path while making later repairs necessary.\n\nCount the creature’s base once and put its gear in Item BU within External BU. Do not translate successful terrain use into an invented difficulty category. The useful review asks which routes the party understood, what they changed and whether the control effect was applied within its actual limits. A predator’s prepared terrain should teach attention, not punish every unanticipated plan."
         },
         {
           "title": "Prepare the control as an invitation to adapt",
@@ -486,7 +486,7 @@
         },
         {
           "title": "Review what the record really gives",
-          "text": "Use its chosen creature budget in appraisal and calculate Item BU separately. A large base budget does not grant more independent Main Intents, extra reactions or automatic resistance to control. Read the actual acquisitions and work from them. If the solo needs a new mechanic, author and review that mechanic before relying on it in play.\n\nDM: “It is turning toward the coal yard. The warning pulse is building along the street.” Player: “Can we lure it to the old kiln?” DM: “That addresses its fuel need. What shows it the kiln is usable, and what happens to the people along that route?”"
+          "text": "Use its base once and add its Item BU to External BU. A large base budget does not grant more independent Main Intents, extra reactions or automatic resistance to control. Read the actual acquisitions and work from them. If the solo needs a new mechanic, author and review that mechanic before relying on it in play.\n\nDM: “It is turning toward the coal yard. The warning pulse is building along the street.” Player: “Can we lure it to the old kiln?” DM: “That addresses its fuel need. What shows it the kiln is usable, and what happens to the people along that route?”"
         },
         {
           "title": "Let the party divide useful jobs",
@@ -967,7 +967,7 @@
         },
         {
           "title": "If the pack attacks, keep creatures independent",
-          "text": "Mark each jackal’s position and actual state. A member climbing the roots can use its real movement; another attacking a traveler resolves its own eligible action. Their role suggests what they try, while their actual records determine what they can do. Several creatures do not become one creature merely because they share a portrait and tactic.\n\nFor encounter appraisal, multiply each template’s chosen base BU by its quantity and keep extraordinary Item BU separate. Do not appraise only the acquisitions spent, and do not infer an automatic difficulty from the combined total. Terrain, information, exposed travelers and the party’s preparation can change the practical threat substantially. A successful repair can matter even if the eventual creature count and nominal budgets remain the same."
+          "text": "Mark each jackal’s position and actual state. A member climbing the roots can use its real movement; another attacking a traveler resolves its own eligible action. Their role suggests what they try, while their actual records determine what they can do. Several creatures do not become one creature merely because they share a portrait and tactic.\n\nFor each side, multiply base BU by participating copies. Add External BU once, including all gear in Item BU. Do not appraise only the acquisitions spent, and do not infer an automatic difficulty from the combined total. Terrain, information, exposed travelers and the party’s preparation can change the practical threat substantially. A successful repair can matter even if the eventual creature count and nominal budgets remain the same."
         },
         {
           "title": "Carry the journey’s changes forward",

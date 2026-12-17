@@ -69,12 +69,19 @@ describe("CSS surface ownership", () => {
     const links=$("a[data-next-link]");
     expect(links.length).toBeGreaterThan(20);
     expect(links.toArray().every(link=>$(link).attr("data-prefetch")==="false")).toBe(true);
-    expect($(".sw-book-card a[data-next-link]")).toHaveLength(6);
+    expect($(".sw-core-volume")).toHaveLength(3);
+    for (const card of $(".sw-core-volume").toArray()) {
+      expect($(card).find(".sw-core-volume__actions a[data-next-link]")).toHaveLength(1);
+      expect($(card).find('a[href$=".pdf"][download]')).toHaveLength($(card).text().includes("Reference Document") ? 2 : 3);
+    }
     expect(links.toArray().map(link=>$(link).attr("href"))).toEqual(expect.arrayContaining([
       "/", "/rules", "/books/players-handbook", "/books/game-masters-guide", "/books/srd",
     ]));
-    const pdfs=$(".sw-book-downloads a,.sw-quick-core__action a");
-    expect(pdfs.length).toBeGreaterThan(3);
+    const pdfs=$('a[href$=".pdf"]');
+    // Edition downloads and the illustrated preview can point at the same file.
+    expect(new Set(pdfs.toArray().map(link => $(link).attr("href"))).size).toBe(22);
+    expect(pdfs.filter("[download]")).toHaveLength(22);
+    expect($('a[href$=".zip"]')).toHaveLength(2);
     expect(pdfs.toArray().every(link=>!$(link).attr("data-next-link"))).toBe(true);
     const {BookCards}=await import("@/components/publications/book-cards");
     const defaultCards=load(renderToStaticMarkup(createElement(BookCards,{placement:"home"})));

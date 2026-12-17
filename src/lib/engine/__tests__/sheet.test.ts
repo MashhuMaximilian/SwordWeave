@@ -25,6 +25,12 @@ function baseInput(overrides: Partial<CharacterSheetInput> = {}): CharacterSheet
 }
 
 describe("aggregateCharacterSheet", () => {
+  it("supplies all three attack totals only when requested by the print projection", () => {
+    expect(aggregateCharacterSheet(baseInput())).not.toHaveProperty("attackBonuses");
+    expect(aggregateCharacterSheet(baseInput({ includeAttackBonuses: true })).attackBonuses)
+      .toEqual({ physical: 5, mental: 6, magical: 5 });
+  });
+
   it("produces 10 practices (3 phys + 4 mental + 3 magical)", () => {
     const sheet = aggregateCharacterSheet(baseInput());
     expect(sheet.practices).toHaveLength(10);

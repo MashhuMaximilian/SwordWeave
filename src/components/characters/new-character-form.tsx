@@ -19,7 +19,7 @@ import {
   type QuickbuildShuffleLimits,
 } from "@/lib/character/quickbuild";
 import { creationBudget } from "@/lib/character/creation-budget";
-import { missingCreationAccess, STARTER_CHARACTER_ATTRIBUTES } from "@/lib/character/creation-primitives";
+import { creationDie, missingCreationAccess, STARTER_CHARACTER_ATTRIBUTES } from "@/lib/character/creation-primitives";
 import {
   QuickbuildLibraryPicker,
   QuickbuildEntityPreviewDialog,
@@ -460,8 +460,10 @@ function AccountNewCharacterForm({accountId}:{accountId:string|null}) {
       if (primitive.category === "DOMAIN")
         return family === "DOMAIN_ACCESS" && Boolean(bindings["domain"]);
       if (primitive.category === "VERB_TIER") return family === "VERB_ACCESS";
-      if (primitive.category === "RANGE") return family === "RANGE";
-      if (primitive.category === "INTENSITY_DICE") return family === "DICE";
+      if (primitive.category === "RANGE") return family === "RANGE" ||
+        // The published Close permission predates structured range bindings.
+        (primitive.id === 33 && primitive.name === "Close Range" && primitive.buCost === 2 && family === "DESCRIPTIVE");
+      if (primitive.category === "INTENSITY_DICE") return !!creationDie(primitive);
       return false;
     });
     const sort = (items: PrimitiveOption[]) =>
@@ -3199,13 +3201,7 @@ function packageSummary(items: PrimitiveOption[]) {
 }
 
 function displayDie(primitive: PrimitiveOption) {
-  const notation = String(
-    primitive.mechanicalRule?.bindings?.["dice"] ??
-      primitive.mechanicalOutputText.match(/\d*d\d+/i)?.[0] ??
-      primitive.name.match(/\d*d\d+/i)?.[0] ??
-      primitive.name,
-  );
-  return notation.replace(/^1(?=d\d+$)/i, "");
+  return creationDie(primitive) ?? "Check source";
 }
 
 function startingExample(items: PrimitiveOption[]) {
@@ -3238,7 +3234,7 @@ function startingExample(items: PrimitiveOption[]) {
       : "within my reach";
     return `“I try to move ${exampleObjects[domain]} ${reach}.” Tier I includes move; ${domains[0]!.name} is the subject; ${ranges[0]!.name} sets the reach.`;
   }
-  return "Describe an action using one of your subjects. Your action tiers say what you can do; your purchased range and effect dice set your reach and damage or healing.";
+  return "Describe an action using one of your subjects. Your action tiers say what you can do; your purchased range sets your reach. With d6 access and PB +2, an eligible attack deals 2d6 per hit. Healing uses its own rule.";
 }
 
 interface StartingAccessProps {
@@ -3464,14 +3460,14 @@ function StartingAccessStep({
                 <p>
                   Your subjects and action tiers come from purchased primitives.
                   Reaching beyond Touch or using an output die also needs its
-                  matching primitive. Targets, shape, size, placement, effect
-                  duration, and casting time can be described without buying one
-                  for each detail: for example, spread a gust across several
-                  targets or hold a metal door for longer. Those choices scale
-                  through the action’s intrinsic cost.
+                  matching primitive. Close reaches about 10 ft. Agree on a
+                  ruler that works for reach, movement and areas. Choose among
+                  your applicable dice when declaring the action. An ordinary
+                  damaging hit rolls your current PB in dice at no extra Strain.
+                  Buying a larger die leaves smaller ones available.
                 </p>
                 <p>
-                  Greater scale, impact, complexity, or compressed time raises
+                  Greater scale, impact, complexity or compressed time may raise
                   Strain. The cost might be Vitality, a resource, a hazard, a
                   narrative twist, lost access, or a condition negotiated with
                   the DM. You can accept it, reduce your intent, suggest another

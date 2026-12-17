@@ -1,47 +1,28 @@
-# SwordWeave core publications — v0.1 alpha
+# SwordWeave core publications · v0.1 alpha
 
-Updated 12 October 2026. The expanded PHB, GM Guide and digital SRD replace the initial compact editions. One assembled source per book produces the responsive reader and separate light/dark PDF editions, using the approved platform typography and metallic gold, silver and teal materials.
+**16 December 2026 · Local candidate awaiting release approval.** Start with the [release checklist](playtest-release.md), [file map](playtest-release.json) and [itch.io copy](../marketing/itch-playtest-2026-12-16.md). The last public release and its links stay in place until the new files, delivery worker and site are approved.
 
-## Read and download
+## Readers and downloads
 
-| Book | Reader | Pages per PDF theme | Manuscript words |
-| --- | --- | --- | --- |
-| Player's Handbook | `/books/players-handbook` | 168 | 34,703 |
-| Game Master's Guide | `/books/game-masters-guide` | 163 | 31,040 |
-| System Reference Document | `/books/srd` | 114 | 20,912 |
+| Book | Reader | Illustrated pages | Dark pages | Reference pages in the illustrated PDF |
+| --- | --- | ---: | ---: | --- |
+| Player’s Handbook | [Player’s Handbook](https://www.swordweave.quest/books/players-handbook) | 280 | 185 | 267–278 |
+| Game Master’s Guide | [Game Master’s Guide](https://www.swordweave.quest/books/game-masters-guide) | 280 | 177 | 269–280 |
+| System Reference Document | [SRD](https://www.swordweave.quest/books/srd) | 90 | 126 | 79–90 |
 
-The hub at `/books` offers all six editions. Stable downloads use `/books/v0.1-alpha/{players-handbook,game-masters-guide,srd}[-dark].pdf`.
+The Handbook and GM Guide also have full-resolution illustrated files. They share the reading editions’ searchable text, links and navigation. The four [Quick Core](quick-core/README.md) guides, two fillable session aids, individual Aegis sheets, both print packs and creator kit have separate builds. The [download map](../../src/lib/publications/downloads.ts) and website redirects keep the reader URLs and established book links working.
 
-The PHB teaches character and ability construction, player procedures, consequences and recovery through worked builds, annotated play and exercises. The GM Guide teaches rulings, costs, creature design, encounters and adventures, with two playable situations and reusable worksheets. The SRD states the mechanical procedures and schemas precisely, including all 29 principal primitive families. The SRD's primary presentation is its searchable digital reader; it has no print-length target.
+## Source of each edition
 
-Only **damage-triggered additional Vitality upkeep**, including threshold/counter/reset/excess handling, remains explicitly undecided. The creator requested completion with this placeholder. Ordinary agreed mechanical, restrictive and narrative upkeep remains usable.
+- **Readers and dark PDFs.** The [manuscripts](manuscripts/) and [expanded lessons](expanded/README.md) feed `scripts/build-books.py`, including the field atlases, maps, worksheets, figures and index. Read the [dark manifest](playtest-dark-manifest.json) for page counts, links and section locations.
+- **Illustrated PDFs.** The three published illustrated works have their own typography, artwork and page layouts. [The illustrated build](../../scripts/build-illustrated-books.py) verifies the five original master digests, corrects the native type on 52 distinct folios and inserts a twelve-page reference into each book. [Errata](../../scripts/illustrated/errata.py), [lessons](../../scripts/illustrated/lessons.py) and [worked records](../../scripts/illustrated/records.py) are editable sources. Keep them synchronized with the manuscripts and [illustrated manifest](playtest-illustrated-manifest.json).
+- **Sheets.** The same native [renderer](../../scripts/character_pdf/renderer.py) produces the website export, examples and [Aegis print pack](aegis-print-pack-release.json). The 17 December folio retains the 12 designs, both orientations, both densities and the color and monochrome options. The website preview, print and download use the selected sections. Each public pack contains four fronts, 13 worksheets in each orientation and the two filled examples. Earlier callers that omit `modules` keep their layout. The [sheet verification](../implementation/playtest-sheet-matrix.md) explains the fixtures and limits.
+- **Short formats.** See the [Quick Core manifest](playtest-quick-core-manifest.json), [fillable record checks](playtest-materials-manifest.json), [press sources](../../public/press/README.md) and [gallery page selection](../../src/lib/publications/preview-manifest.json).
 
-## Sources and reproducibility
+The December playtest decisions take precedence over conflicting trial rules and older worked examples. Damage-triggered additional Vitality upkeep still has no agreed threshold, reset or excess procedure. Keep that question separate from terms set at the table. The proposed automated base-budget increase remains outside this revision. The approved PDF folio leaves the web play sheet structure in place.
 
-The three original sources under `manuscripts/` share the established rules baseline. The teaching and reference expansions under `expanded/` are assembled at documented insertion points. See [expanded source and production instructions](expanded/README.md) for the assembly, page families, artwork provenance, rebuilding and restoring masters from R2.
+## Historical records and print limits
 
-`scripts/build-books.py` parses the deliberately small Markdown grammar, generates reader JSON and SVG diagrams/maps, and typesets the six PDFs through ReportLab. It asserts matching PHB/SRD family references and matching complete worked records across all three books. `scripts/publication-layout.py` supplies illustrated pages, vector schematics and worksheets. React renders manuscript text without injecting HTML.
+Keep the [12 October release verification](release-verification-2026-10-12.md), [October manifest](release-manifest.json), [rulings](creator-rulings-2026-10-10.md), [audit](full-rules-audit-2026-10-10.md) and [sample encounter record](../library/system-encounters-v0.1-alpha.md) with their original dates. The historical PDFs and artwork keep their R2 keys. Archive checks use `python scripts/audit-books.py --october-archive`. The current default audits the December candidate.
 
-The app's Unica One, Aubrey, Syne and IBM Plex Mono fonts are embedded in the final PDFs. Oxanium is also registered for the renderer's italic role; font notices remain separate. Artwork uses native PNG masters at a minimum 300 effective PPI in the illustrated books. Instructional diagrams and schematics remain vectors. Linked contents, hierarchical bookmarks, section anchors, running headings, page numbers and alphabetical topic indexes support lookup.
-
-`release-manifest.json` records the actual final PDF bytes, hashes, page counts, link counts and section-page maps. `scripts/audit-books.py` reopens the PDFs to verify these records, font embedding, image resolution and text bounds. The historical eight-page design proof and compact 11 October release remain research records.
-
-## Storage and publication
-
-All six PDFs, seven optimized WebP illustrations and seven original PNG masters were uploaded and verified by byte count, SHA-256 and MIME on 12 October 2026 in the existing `swordweave-public-art` R2 bucket:
-
-- PDFs: `documents/swordweave/v0.1-alpha/`.
-- Illustrations and print masters: `images/books/v0.1-alpha/`.
-- Read-only delivery: `https://swordweave-public-art.ionmariusc97.workers.dev`.
-
-Exact allowlists in `infrastructure/public-art/worker.mjs` expose the six named PDFs and fourteen named book-art assets. The existing catalogue routes remain available. Website redirects preserve existing PDF/art links; large binaries are excluded from GitHub deployment output. Local rebuilds still write PDF copies under `output/pdf/` and `public/books/v0.1-alpha/`.
-
-GitHub deploys the website. Wrangler performs the R2 object upload and read-only worker deployment. Run `node scripts/publish-books.mjs` for a dry run; `--apply` uploads after authorization and verifies all remote objects; `--verify-existing` checks the archive without uploading. Stable redirects are enabled only after a successful remote verification.
-
-## Release evidence and further review
-
-See [12 October release verification](release-verification-2026-10-12.md). Rule history and decisions remain in `full-rules-audit-2026-10-10.md`, `rules-source-index-2026-10-10.json` and `creator-rulings-2026-10-10.md`. These records are editorial evidence rather than front-facing source-note disclaimers.
-
-The 30 public sample encounter preparations and repeat-seed validation are documented in [the encounter seed record](../library/system-encounters-v0.1-alpha.md). This book expansion creates no additional runs or monster play copies.
-
-The PHB/GM light interiors use a 6.5 × 9-inch trim, mirrored binding margins and white page backgrounds for digital printing. The dark exports are screen editions. No physical printer proof, printer-specific PDF/X certification, wraparound cover or independent new-player human playtest is claimed. Those checks and the deferred upkeep ruling remain the next publication review.
+All print checks are digital. The release includes no printer-specific PDF/X certification, paper proof, cover-spine calculation or claim of independent first-time playtesting.

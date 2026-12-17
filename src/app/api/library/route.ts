@@ -19,6 +19,7 @@ import { resolveUserIdByClerkId } from "@/lib/auth/author-resolver";
 import { loadLibraryEngagement } from "@/lib/engagement/library-engagement";
 import { applyViewerEngagement } from "@/lib/engagement/library-viewer-state";
 import { parseSort, parseType } from "@/lib/library-url-params";
+import { bestiaryFilterSchema } from "@/lib/monsters/profile";
 import { queryLibrary,LibraryQueryBudgetError } from "@/lib/publishing/library-query";
 
 export async function GET(req: NextRequest) {
@@ -46,7 +47,10 @@ export async function GET(req: NextRequest) {
   const publicOnly = sp.get("publicOnly") === "1";
 
   try {
+    const identity = bestiaryFilterSchema.safeParse(Object.fromEntries(sp));
+    if (!identity.success) return privateJson({ error: "Invalid Bestiary filters." }, { status: 400 });
     const result = await queryLibrary({
+      ...(targetType === "MONSTER" ? identity.data : {}),
       ...(sp.get("collectionId") ? {collectionId:sp.get("collectionId")!} : {}),
       ...(clerkUserId && !publicOnly ? { viewerClerkId: clerkUserId } : {}),
       ...(origin === "system" || origin === "community" ? { origin } : {}),

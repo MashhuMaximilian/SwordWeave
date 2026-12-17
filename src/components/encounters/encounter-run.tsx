@@ -13,7 +13,8 @@ import {
   resolvePlayConflict,
   retryPlaySync,
 } from "@/lib/play-state/client-sync";
-import { phases, type EncounterDefinition } from "@/lib/encounters/model";
+import { phases, appraiseRun, type EncounterDefinition } from "@/lib/encounters/model";
+import { budgetRows } from "@/lib/encounters/budget";
 import { MonsterPlaySheet } from "@/components/monsters/monster-play-sheet";
 import {
   ArrowLeft,
@@ -269,6 +270,7 @@ export function LiveEncounterBoard({
     if (phase === "Heavy") nextRound();
     else change("phase", phases[phases.indexOf(phase) + 1]);
   }
+  const appraisal = appraiseRun(data.run.party, data.members);
   function exportNotes() {
     if (!data) return;
     const objectives = runEntries(state, "objective", objectiveSchema),
@@ -296,8 +298,13 @@ export function LiveEncounterBoard({
           : m.maximum;
         return `- ${m.name}: ${vitality}/${maximum ?? "—"} Vitality; ${mark.track}; ${mark.resolved ? "resolved" : "unresolved"}${mark.presence === "withdrawn" ? "; withdrawn" : ""}\n  Intent: ${mark.intent || "—"}\n  Target: ${mark.target || "—"}\n  Reminder: ${mark.reminder || "—"}`;
       }),
+      "## Prepared budgets",
+      "| Ledger | Party | Opposition |",
+      "| --- | ---: | ---: |",
+      ...budgetRows.map(([key, label]) => `| ${label} | ${appraisal.party[key] ?? "—"} | ${appraisal.missing ? "—" : appraisal.opposition[key]} |`),
+      "",
       "## Party",
-      `Party ${data.run.party.partyBu ?? "—"} BU · Equipment ${data.run.party.partyItemBu ?? "—"} Item BU · Size ${data.run.party.partySize ?? "—"}`,
+      `Primary party size ${data.run.party.partySize ?? "—"}`,
       ...[
         ...data.partyLinks.map((p) => ({
           name: p.name,
@@ -632,6 +639,7 @@ export function LiveEncounterBoard({
             <LiveEncounterTable
               state={state}
               party={data.run.party}
+              appraisal={appraisal}
               links={data.partyLinks}
               round={round}
               phase={phase}
@@ -643,7 +651,7 @@ export function LiveEncounterBoard({
             <section className="sw-encounter-active-creature sw-live-creature-detail">
               <header>
                 <div>
-                  <p className="v12-kicker">Independent play copy</p>
+                  <p className="v12-kicker">{active.classification ?? "Private play copy"}</p>
                   <h2>{active.name}</h2>
                 </div>
                 <Link

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { sql } from "drizzle-orm";
+import { and, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { monsters } from "@/db/schema/monsters";
 import { encounterRequest } from "@/lib/encounters/http";
@@ -10,9 +10,11 @@ import {
   type EncounterGroup,
 } from "@/lib/encounters/groups";
 import { readBoundedJson } from "@/lib/http/read-bounded-json";
+import { bestiaryFilterSchema } from "@/lib/monsters/profile";
+import { bestiaryConditions } from "@/lib/monsters/profile-filters";
 
-const input = z
-  .object({
+const input = bestiaryFilterSchema
+  .extend({
     budget: z.number().int().min(1).max(10_000_000),
     count: z.number().int().min(1).max(20),
     mode: z.enum(["total", "perCreature"]).default("total"),
@@ -36,7 +38,7 @@ const input = z
   .strict();
 export const POST = (request: Request) =>
   encounterRequest(async (owner) => {
-    const { budget, count, itemBudget, environment, role, mode, bossBudget } =
+    const { budget, count, itemBudget, environment, role, mode, bossBudget, ...identity } =
       input.parse(await readBoundedJson(request, 4096));
     const limits = { mode, bossBudget };
     const totalLimit = groupBudgetLimit(budget, count, limits);
@@ -50,9 +52,10 @@ export const POST = (request: Request) =>
         role: sql<string>`${monsters.definition}->'catalogue'->>'role'`,
       })
       .from(monsters)
-      .where(
+      .where(and(
+        ...bestiaryConditions(monsters.definition, identity),
         sql`(${monsters.visibility}='PUBLIC' OR ${monsters.userId}=${owner} OR (${monsters.visibility}='FOLLOWERS_ONLY' AND EXISTS(SELECT 1 FROM follows f JOIN users a ON a.id=f.following_id JOIN users v ON v.id=f.follower_id WHERE a.clerk_user_id=${monsters.userId} AND v.clerk_user_id=${owner}))) AND (${monsters.definition}->>'budget')::numeric BETWEEN 1 AND ${candidateLimit} AND (${environment}='' OR ${monsters.definition}->'catalogue'->>'environment'=${environment}) AND (${role}='' OR ${monsters.definition}->'catalogue'->>'role'=${role})`,
-      )
+      ))
       .orderBy(monsters.id)
       .limit(500);
     const cache = new Map<

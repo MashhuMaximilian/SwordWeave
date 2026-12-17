@@ -76,8 +76,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // Older creator-kit image links now lead to the current companion previews.
-      { source: "/press/previews/phb-first-session.jpg", destination: "/press/previews/first-session-run-sheet.jpg", permanent: true },
-      { source: "/press/previews/phb-worked-build.jpg", destination: "/press/previews/build-with-neris.jpg", permanent: true },
+      { source: "/press/previews/phb-first-session.jpg", destination: "/press/previews/playtest-2026-12-16/first-session-run-sheet.jpg", permanent: true },
+      { source: "/press/previews/phb-worked-build.jpg", destination: "/press/previews/playtest-2026-12-16/build-with-neris.jpg", permanent: true },
       // Production artwork lives outside deployment output. Existing database
       // paths remain valid; local review galleries can still use local copies.
       ...((process.env.NODE_ENV === "development" && existsSync("public/images/lineages"))

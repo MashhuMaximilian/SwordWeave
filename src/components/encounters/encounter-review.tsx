@@ -113,7 +113,7 @@ export function EncounterReview({
                       : (c?.name ?? "Unresolved creature")}
                   </strong>
                   <small>
-                    {c?.role ?? "Creature"}
+                    {c?.classification ?? c?.role ?? "Bestiary entry"}
                     {c?.environment ? ` · ${c.environment}` : ""} · v
                     {entry.version}
                   </small>
@@ -139,8 +139,8 @@ export function EncounterReview({
             <p className="v12-kicker">At the table</p>
             {appraisal.largestShare >= 0.5 && !appraisal.missing && (
               <p>
-                <strong>Budget concentration:</strong> one creature accounts for{" "}
-                {Math.round(appraisal.largestShare * 100)}% of the creature BU.
+                One primary participant accounts for{" "}
+                {Math.round(appraisal.largestShare * 100)}% of the opposition’s base BU.
               </p>
             )}
             {creatures
@@ -213,7 +213,7 @@ export function EncounterReview({
               ))}
             </ol>
             <p>
-              Start creates {appraisal.count} independent, private play{" "}
+              Start creates {appraisal.count} private play{" "}
               {appraisal.count === 1 ? "copy" : "copies"}. Phase changes never
               apply damage or alter sheets automatically.
             </p>

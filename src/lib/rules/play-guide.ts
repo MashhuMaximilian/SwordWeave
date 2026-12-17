@@ -1,3 +1,5 @@
+import { NERIS_MATERIAL, SESSION_MATERIAL } from '@/lib/marketing/material-paths';
+import { COMPANY_BLOCKS, DAMAGE_BLOCKS, ECONOMY_BLOCK, ORDINARY_HIT, RESOURCE_BLOCK, RULER_BLOCK } from "./playtest";
 import { REUSE_EXAMPLE_BLOCKS } from './reuse-example';
 import { NERIS_SHEET_URL, ORREN_SHEET_URL } from './neris-example';
 import { blockSearchText } from './guide-search';
@@ -65,7 +67,7 @@ export const PLAY_GUIDE: GuideTopic[] = [
             [
               "Essential",
               "Dice or a dice roller",
-              "Have a d20 and the output dice used by the chosen characters. The linked hostile Rooted Ford example uses a d20 and a d4."
+              "Have a d20 and the output dice used by the chosen characters. The linked hostile Rooted Ford example uses a d20 and two d4s."
             ],
             [
               "Essential",
@@ -141,11 +143,11 @@ export const PLAY_GUIDE: GuideTopic[] = [
           },
           {
             "title": "Print or fill the first-session run sheet (PDF)",
-            "url": "/press/materials/swordweave-first-session-run-sheet.pdf"
+            "url": `${SESSION_MATERIAL}.pdf`
           },
           {
             "title": "Keep the Build with Neris companion beside the character guide (PDF)",
-            "url": "/press/materials/swordweave-build-with-neris.pdf"
+            "url": `${NERIS_MATERIAL}.pdf`
           },
           {
             "title": "Download empty printable character sheets or the complete Aegis ZIP",
@@ -260,7 +262,7 @@ export const PLAY_GUIDE: GuideTopic[] = [
       },
       {
         "title": "Make sure the foundation can act",
-        "body": "You need a verb tier and a domain in your character’s purchased build. A package can provide them, or your chosen heritages may already include them. Items do not satisfy this creation requirement. Touch range and 1d4 are the zero-BU baselines when that category is otherwise absent.",
+        "body": "You need a verb tier and a domain in your character’s purchased build. A package can provide them, or your chosen heritages may already include them. Items do not satisfy this creation requirement. Touch range and the d4 die type are the zero-BU baselines when that category is otherwise absent.",
         "details": [
           {
             "title": "Verb: what kind of change can you make?",
@@ -272,11 +274,11 @@ export const PLAY_GUIDE: GuideTopic[] = [
           },
           {
             "title": "Range: how far can it reach?",
-            "body": "Range access establishes spatial reach. Touch is the free starting baseline. Broader range access must be owned before you use it."
+            "body": "Touch is the free starting baseline. Close (2 BU) reaches about 10 ft. Own the band that covers the distance. Use the same ruler for reach, movement and areas."
           },
           {
             "title": "Dice type: which output dice can it use?",
-            "body": "The die type is an owned output permission: d4, d6, d8 and so on. A dice count, such as four dice rather than one, is a separate scaling choice. More output still increases the action’s pressure."
+            "body": "The die type is an owned output permission. Choose an eligible d4, d6, d8 or other owned die for the action. On an ordinary damaging hit, both characters and creatures roll their current PB in dice at no extra Strain. PB +4 and d6 gives 4d6 per hit. Count attacks separately."
           }
         ]
       },
@@ -363,7 +365,7 @@ export const PLAY_GUIDE: GuideTopic[] = [
         "body": "Complete creation gives you room for a detailed concept. Quickbuild helps you choose ready heritages, strengths, and a short backstory; packages, drawbacks, and items are optional additions. Both create a sheet you can keep editing.",
         "rules": [
           "Creation requires a verb tier and a domain through your character build or package. Items do not satisfy that requirement.",
-          "When the corresponding category is absent, the zero-BU Touch range and 1d4 baseline are granted."
+          "When the corresponding category is absent, the zero-BU Touch range and d4 die type are granted."
         ],
         "example": "Choose a small lineage, a caravan upbringing, and a protective manifest. Later, add a new sense or technique without replacing that original concept."
       }
@@ -560,11 +562,11 @@ export const PLAY_GUIDE: GuideTopic[] = [
     "id": "combat",
     "title": "Combat rhythm",
     "summary": "Council → Fast → Measured → Heavy, with reactions as the scene changes.",
-    "keywords": "combat rhythm initiative round council complexity fast measured heavy main intent movement",
+    "keywords": "combat rhythm initiative round council complexity fast measured heavy main intent movement haste legendary cadence action economy",
     "blocks": [
       {
         "title": "1. Council: declare together",
-        "body": "Council is the whole party creating a plan for the same situation. Each player describes one Main Intent. Listen to the other players, coordinate roles and movement, and check how your actions support each other. The DM describes the enemies’ round and what your characters can perceive of their plan. Agree the scope and stakes before the shared scenario unfolds."
+        "body": "Use Council when order matters in combat or a compressed scene such as a rescue. Each participant normally declares one Main Intent. Listen to the other players, coordinate roles and movement, and check how your actions support each other. The DM describes the enemies’ round and what your characters can perceive of their plan. Agree the scope and stakes before the shared scenario unfolds."
       },
       {
         "title": "2. Assign a complexity track",
@@ -583,6 +585,13 @@ export const PLAY_GUIDE: GuideTopic[] = [
         "title": "4. Carry consequences into the next round",
         "body": "Finish triggered reactions, apply outcomes and ongoing effects, and review duration and maintenance. Begin a new Council Phase. Reaction Slots reset, and everyone declares intent for the changed situation."
       },
+      {
+        "id": "scene-order",
+        "title": "When time is short",
+        "body": "At a flooded gate, one person braces the wheel while a second threads the chain. The second act depends on the first. Agree what the brace actually changes before rolling. It might make the threading possible or protect someone from the current.",
+        "example": "One Active Contest can decide who holds the wheel against an opponent. Add a separate timing clash only if who acts first matters independently. A hit alone does not interrupt the work."
+      },
+      ECONOMY_BLOCK,
       {
         "title": "Movement across the round",
         "body": "Your speed is the ordinary movement allowance for the whole round. Spend it all at once or divide it across tracks and valid reactions. Movement can accompany an intent or occur independently when the situation permits; a reaction’s trigger and scope still apply. To move farther, use an appropriate speed primitive or agree an exertion cost or consequence with the DM. Judge the actual route, timing and interference so the encounter makes narrative and cinematic sense.",
@@ -701,13 +710,21 @@ export const PLAY_GUIDE: GuideTopic[] = [
         ]
       },
       {
+        "id": "agreed-cost",
         "title": "Cost gives that pressure a consequence",
         "body": "Agree what doing the action costs before you commit. Cost may be Vitality, a resource, a penalty to a roll or number, exposure, environmental change, a narrative complication, or a combination. It may also be negligible. A Strain grade does not mandate a fixed Vitality charge. Agree when the cost applies and what happens on failure; interruption has no universal refund.",
         "example": "Opening a wet lock with heat might leave a scorched tool or exhaust you. Igniting an entire roof could spread the fire into homes. Reducing the scope or allowing more time can change those stakes."
       },
       {
         "title": "Owned access and scaling answer different questions",
-        "body": "A range primitive and dice-type primitive establish access. Owning d10 and Very Far range lets you propose a use that needs those permissions; it does not make a 4d10 Very Far blast cost the same effort as a 1d4 Touch use. Dice count, area, targets, duration and other table-selected scaling do not each require a new primitive by default, but still increase the composed action’s CV and may increase Strain. Extra behaviors or effects can require additional primitives."
+        "body": "Start with an applicable die and sufficient reach. Characters and creatures can negotiate targets, shape, size, placement, timing, duration and stronger output. For ordinary damage start at the full current PB in dice per hit. A familiar move may be free of extra Cost here and risky later. New behavior may require new access."
+      },
+      RULER_BLOCK,
+      {
+        "id": "improvise",
+        "title": "Invent an action in play",
+        "body": "A signal keeper owns a verb that can redirect sound, the Sound domain and Near range. At a foggy crossing she asks to bend a warning bell toward a stranded pilot. The pilot is 20 ft away. Agree that one check can carry the warning until the bell stops. In a calm harbour this may have no extra Cost.",
+        "example": "With pursuers nearby the sound could expose the keeper. She can wait, move closer or accept that risk. Reaching a second boat 50 ft away needs Far access. With agreement she could buy that permission using spare BU. The purchase and the consequences of sounding the warning are separate decisions."
       },
       {
         "title": "Locate what you target",
@@ -717,7 +734,7 @@ export const PLAY_GUIDE: GuideTopic[] = [
       {
         "title": "Choose the expression that fits the moment",
         "body": "Say the output, reach, targets, area, duration and timing you want now. The DM checks access and evaluates the whole intent. You can start from a saved capability and scale it, combine owned pieces differently, or acquire a missing primitive using spare BU when agreed. Rushing work, linking several dependent outcomes or making a broad effect selectively spare allies can add pressure.",
-        "example": "“I have Fire access, the relevant verb, d10 and Very Far. I want four dice of output against that cluster.” The table agrees the cluster size and resolution. “I also want it to heal allies” is another behavior to check, not something granted by raising the dice count."
+        "example": "“I have Fire access, the relevant verb, d10 and Very Far. My PB is +4. Can I spread the flame across that cluster?” The ordinary single hit is 4d10. Agree the area, resolution and stakes for the wider use. “I also want it to heal allies” is another behavior to check, not something granted by raising the dice count."
       },
       {
         "title": "Tier guidelines help compare designs",
@@ -851,9 +868,10 @@ export const PLAY_GUIDE: GuideTopic[] = [
   {
     "id": "damage",
     "title": "Damage, resistance & vulnerability",
-    "summary": "Identify source and domain, apply the matching defenses, then lose Vitality.",
-    "keywords": "damage healing resistance vulnerability immunity source physical psychic magical domain fire rounding",
+    "summary": ORDINARY_HIT,
+    "keywords": "damage healing resistance vulnerability immunity source physical psychic magical domain fire rounding pb ordinary attack output die multiattack scaling per hit",
     "blocks": [
+      ...DAMAGE_BLOCKS,
       {
         "title": "Source is how; domain is what",
         "body": "Physical, Magical, and Psychic describe execution origin. Fire, Ice, Gravity, Emotion, and other domains describe identity. Physical fire and magical fire share a domain but have different sources. Read which source or domain each defense covers."
@@ -1071,6 +1089,13 @@ export const PLAY_GUIDE: GuideTopic[] = [
         "title": "Apply table outcomes",
         "body": "Damage, healing, contextual conditions, upkeep payments, and consequences may need manual application. Resolve them with the GM, then adjust current Vitality or record the effect. A saved output expression describes what to resolve; saving it does not automatically roll or hit a target."
       },
+      {
+        "id": "retrain",
+        "title": "Change a reference or retrain",
+        "body": "Removing a die from one composition changes that recipe. Removing a purchased instance can change the whole build. Check other sources, affected recipes and BU before saving. Keep ongoing consequences and agree any retraining with the table."
+      },
+      ...COMPANY_BLOCKS,
+      RESOURCE_BLOCK,
       {
         "title": "Develop the build",
         "body": "Use the Library to inspect compositions and the Atelier/edit workflow to adapt them. Review the purchase total and change summary before saving. Existing owned primitives can be reused; item availability and version pins remain meaningful."
