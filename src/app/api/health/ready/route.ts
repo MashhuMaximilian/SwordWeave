@@ -10,13 +10,22 @@ import { deploymentMode, verifiedUploadAliases } from "@/lib/runtime/deployment"
 
 export const runtime = "nodejs";
 
-const manifestEntry = z.object({
-  path: z.string().regex(/^assets\/character-pdf\/(?:fonts\/[A-Za-z]+\.ttf|styles\/[a-z]+\/(?:frame|bridge)\.png)$/),
-  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+// Require the legacy renderer and the modular folio to be usable before
+// switching traffic. A duplicate file cannot stand in for a missing font.
+const requiredFonts = new Set([
+  "Aubrey", "Syne", "UnicaOne", "Oxanium", "BodyBold", "BodyItalic", "BodyBoldItalic",
+  "Tinos-Regular", "Tinos-Italic",
+].map(name => "assets/character-pdf/fonts/" + name + ".ttf"));
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
+const fontEntry = z.object({ path: z.string().refine(path => requiredFonts.has(path)), sha256 });
+const artworkEntry = z.object({
+  path: z.string().regex(/^assets\/character-pdf\/styles\/[a-z]+\/(?:frame|bridge)\.png$/),
+  sha256,
 });
 const manifest = z.object({
-  fonts: z.array(manifestEntry).length(7),
-  styles: z.array(z.object({ assets: z.array(manifestEntry).length(2) })).length(12),
+  fonts: z.array(fontEntry).length(requiredFonts.size)
+    .refine(files => new Set(files.map(file => file.path)).size === requiredFonts.size),
+  styles: z.array(z.object({ assets: z.array(artworkEntry).length(2) })).length(12),
 });
 const execute = promisify(execFile);
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
