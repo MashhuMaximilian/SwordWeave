@@ -55,7 +55,7 @@ export default function HomePage() {
           <p className="sw-public-deck">Build the character you mean. Shape the rules with the people you play with.</p>
           <p className="sw-home-hero__intro">Each player describes a character’s choices. The DM describes the world and helps your group resolve what happens. SwordWeave gives those ideas reusable rules.</p>
           <div className="sw-public-actions"><Link className="sw-cta-primary" href="/start">Learn to play <ArrowRight aria-hidden="true" /></Link><Link className="sw-cta-ghost" href="/character"><Users aria-hidden="true" /> Create a character</Link></div>
-          <div className="sw-home-hero__links"><Link href="/atelier?build=primitive">Enter the Atelier <ArrowUpRight aria-hidden="true" /></Link><Link href="/library/browse">Explore the Library <ArrowUpRight aria-hidden="true" /></Link><TrackLink event={{ name: "discord_invite_click", params: { placement: "hero" } }} className="sw-discord-link" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer"><DiscordIcon /> Join Discord <ArrowUpRight aria-hidden="true" /></TrackLink></div>
+          <div className="sw-home-hero__links"><Link prefetch={false} href="/atelier?build=primitive">Enter the Atelier <ArrowUpRight aria-hidden="true" /></Link><Link href="/library/browse">Explore the Library <ArrowUpRight aria-hidden="true" /></Link><TrackLink event={{ name: "discord_invite_click", params: { placement: "hero" } }} className="sw-discord-link" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer"><DiscordIcon /> Join Discord <ArrowUpRight aria-hidden="true" /></TrackLink></div>
         </div>
         <div className="sw-home-hero__instrument"><ArcaneForge /></div>
       </section>
@@ -74,7 +74,7 @@ export default function HomePage() {
       <section className="sw-public-section" aria-labelledby="composition-title">
         <header className="sw-public-section-head"><div><p className="sw-public-kicker">01 / The pieces of possibility</p><h2 id="composition-title">Build the rules<br /><em>your character needs.</em></h2></div><p>Begin with one rule. Combine it with another. Build a character whose mechanics belong to their story, instead of fitting a story around a fixed class.</p></header>
         <div className="sw-home-pieces">
-          {PIECES.map(piece => <Link key={piece.kind} id={`piece-${piece.kind}`} href={`/atelier?build=${piece.kind}`} className={`sw-home-piece sw-home-piece--${piece.kind}`}><div className="sw-home-piece__head"><span className="sw-home-piece__icon"><HomePieceIcon iconKey={piece.icon} /></span><span className="sw-public-number">{piece.number}</span><ArrowUpRight aria-hidden="true" /></div><p className="sw-public-kicker">{piece.label}</p><h3>{piece.name}</h3><p>{piece.description}</p><div className="sw-home-piece__example">{piece.example}</div></Link>)}
+          {PIECES.map(piece => <Link key={piece.kind} id={`piece-${piece.kind}`} prefetch={false} href={`/atelier?build=${piece.kind}`} className={`sw-home-piece sw-home-piece--${piece.kind}`}><div className="sw-home-piece__head"><span className="sw-home-piece__icon"><HomePieceIcon iconKey={piece.icon} /></span><span className="sw-public-number">{piece.number}</span><ArrowUpRight aria-hidden="true" /></div><p className="sw-public-kicker">{piece.label}</p><h3>{piece.name}</h3><p>{piece.description}</p><div className="sw-home-piece__example">{piece.example}</div></Link>)}
         </div>
         <div className="sw-public-note"><Check aria-hidden="true" /><p><strong>Build Units buy mechanics.</strong> Compositions make those mechanics easier to author, understand, and use. An owned primitive can be reused without buying it twice. Execution has its own agreed costs; a new capability card is not a new purchase of every ingredient.</p></div>
       </section>
@@ -93,13 +93,13 @@ export default function HomePage() {
         <ol className="sw-home-tenets__list">
           {CORE_TENETS.map((tenet, index) => <li key={tenet.title}><span className="sw-public-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><div><h3>{tenet.title}</h3><p>{tenet.text}</p></div></li>)}
         </ol>
-        <Link href="/atelier?build=primitive" className="sw-public-link">Give your idea a rule <ArrowRight aria-hidden="true" /></Link>
+        <Link prefetch={false} href="/atelier?build=primitive" className="sw-public-link">Give your idea a rule <ArrowRight aria-hidden="true" /></Link>
       </section>
 
       <section className="sw-public-section" aria-labelledby="tools-title">
         <header className="sw-public-section-head"><div><p className="sw-public-kicker">03 / From an idea to the table</p><h2 id="tools-title">A workshop.<br /><em>Not a prescription.</em></h2></div><p>Author something from scratch, explore what others have built, or roll for inspiration. Keep the parts that fit your character.</p></header>
         <div className="sw-public-grid sw-home-tools">
-          <Link className="sw-public-panel" href="/atelier?build=primitive"><Hammer aria-hidden="true" /><p className="sw-public-kicker">Create</p><h3>The Atelier</h3><p>Build rules, compose capabilities, and inspect every piece before it joins your character.</p><span className="sw-public-link">Open the workbench <ArrowRight aria-hidden="true" /></span></Link>
+          <Link className="sw-public-panel" prefetch={false} href="/atelier?build=primitive"><Hammer aria-hidden="true" /><p className="sw-public-kicker">Create</p><h3>The Atelier</h3><p>Build rules, compose capabilities, and inspect every piece before it joins your character.</p><span className="sw-public-link">Open the workbench <ArrowRight aria-hidden="true" /></span></Link>
           <Link className="sw-public-panel" href="/library/browse"><BookOpen aria-hidden="true" /><p className="sw-public-kicker">Discover</p><h3>The Library</h3><p>Explore primitives, effects, capabilities, heritages, and items. Find a starting point and make it your own.</p><span className="sw-public-link">Find your next piece <ArrowRight aria-hidden="true" /></span></Link>
           <Link className="sw-public-panel" href="/characters"><Shield aria-hidden="true" /><p className="sw-public-kicker">Play</p><h3>Your characters</h3><p>Bring story and mechanics together. Review your changes, then return to the sheet you use at the table.</p><span className="sw-public-link">Open your roster <ArrowRight aria-hidden="true" /></span></Link>
         </div>

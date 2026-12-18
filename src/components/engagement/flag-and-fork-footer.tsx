@@ -105,6 +105,7 @@ export function FlagAndForkFooter(props: {
               </span>
               <span className="font-semibold">Forked from</span>
               <Link
+                prefetch={false}
                 href={`/library/item/${props.forkSource.sourceTargetType}:${encodeURIComponent(props.forkSource.sourceTargetId)}`}
                 className="text-primary hover:underline"
                 onClick={(e) => e.stopPropagation()}
@@ -128,6 +129,7 @@ export function FlagAndForkFooter(props: {
                 .
               </p>
               <Link
+                prefetch={false}
                 href={`/library/item/${props.targetType}:${encodeURIComponent(props.targetId)}/forks`}
                 className="inline-block font-medium text-primary hover:underline"
               >

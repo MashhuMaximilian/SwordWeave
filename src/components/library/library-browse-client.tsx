@@ -145,6 +145,9 @@ export function LibraryBrowseClient({
   const discovery = useInfiniteLibrary(queryString, { pageSize: 30, initialItems, initialTotal: total });
   const items = discovery.items;
   const selectedItem = items.find(item => item.id === selection?.id) ?? items[0] ?? null;
+  // The same buttons open ordinary sheets for these three kinds.
+  const utilityRel = selectedItem && !["ENCOUNTER", "CHARACTER", "MONSTER"].includes(selectedItem.targetType)
+    ? "nofollow" : undefined;
   const selectedForkTarget = selectedItem
     ? buildSandboxUrl(selectedItem.targetType, selectedItem.targetId, "fork")
     : null;
@@ -422,7 +425,7 @@ export function LibraryBrowseClient({
                   </div>
                   <em>{tier.buCost} BU</em>
                   <div className="v12-tier-actions">
-                    <a href={`/atelier?build=primitive&new=1&sourceType=PRIMITIVE&sourceId=${tier.id}`} className="v12-tier-specialize">Specialize</a>
+                    <a rel="nofollow" href={`/atelier?build=primitive&new=1&sourceType=PRIMITIVE&sourceId=${tier.id}`} className="v12-tier-specialize">Specialize</a>
                     <ForkMapButton targetType="PRIMITIVE" targetId={String(tier.id)} targetName={tier.name} className="v12-tier-map" />
                   </div>
                 </div>
@@ -518,6 +521,7 @@ export function LibraryBrowseClient({
                 {!["MONSTER","ENCOUNTER"].includes(selectedItem.targetType)&&<LibraryProvenance targetType={selectedItem.targetType} targetId={selectedItem.targetId} name={selectedItem.name} author={libraryAuthorLabel(selectedItem)} />}
                 <div className="v12-inspector-actions pt-3">
                   <a
+                    rel={utilityRel}
                     href={selectedItem.targetType==="ENCOUNTER"?`/encounters/${selectedItem.targetId}`:selectedItem.targetType==="CHARACTER"?`/characters/${selectedItem.targetId}`:selectedItem.targetType==="MONSTER"?`/monsters/${selectedItem.targetId}`:selectedItem.definitionKind === "TEMPLATE"
                       ? `/atelier?build=primitive&new=1&specialize=${selectedItem.targetId}`
                       : `/atelier?build=${atelierBuildForTarget(selectedItem.targetType)}&edit=${selectedItem.targetId}&intent=load`}
@@ -527,6 +531,7 @@ export function LibraryBrowseClient({
                   </a>
                   {selectedForkTarget ? (
                     <a
+                      rel="nofollow"
                       href={`${selectedForkTarget.sandboxPath}${selectedForkTarget.search}`}
                       className="v12-metal-button"
                     >
@@ -556,7 +561,7 @@ export function LibraryBrowseClient({
                     targetId={selectedItem.targetId}
                     targetName={selectedItem.name}
                   />}
-                  <a className="v12-metal-button gap-1.5 text-[11px]" href={selectedItem.targetType==="ENCOUNTER"?`/encounters/${selectedItem.targetId}`:selectedItem.targetType==="CHARACTER"?`/characters/${selectedItem.targetId}`:selectedItem.targetType==="MONSTER"?`/monsters/${selectedItem.targetId}`:`/library/item/${selectedItem.id}/versions`}><History className="size-3.5 shrink-0" />Versions</a>
+                  <a className="v12-metal-button gap-1.5 text-[11px]" rel={utilityRel} href={selectedItem.targetType==="ENCOUNTER"?`/encounters/${selectedItem.targetId}`:selectedItem.targetType==="CHARACTER"?`/characters/${selectedItem.targetId}`:selectedItem.targetType==="MONSTER"?`/monsters/${selectedItem.targetId}`:`/library/item/${selectedItem.id}/versions`}><History className="size-3.5 shrink-0" />Versions</a>
                 </div>
               </>
             ) : (

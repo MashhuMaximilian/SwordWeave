@@ -109,7 +109,7 @@ function AccountCharacterPreview({ id }: { id: string }) {
           <ul>
             {entries.map((entry) => (
               <li key={`${entry.kind}:${entry.id}`}>
-                <Link href={`/library/item/${entry.kind}:${entry.id}`}>
+                <Link prefetch={false} href={`/library/item/${entry.kind}:${entry.id}`}>
                   {entry.name}
                   <ArrowUpRight size={12} />
                 </Link>

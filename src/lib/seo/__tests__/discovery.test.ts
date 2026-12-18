@@ -24,8 +24,21 @@ describe('public discovery', () => {
       expect(publicPageMetadata(path).alternates?.types).toEqual({ 'text/plain': `https://www.swordweave.quest${markdownPath(path)}` });
       expect(markdownPath(path)).toMatch(/\.md$/);
     }
-    expect((await robots()).rules).toEqual([{ userAgent: '*', allow: '/', disallow: ['/api/'] }]);
+    expect((await robots()).rules).toEqual([{
+      userAgent: '*', allow: '/',
+      disallow: ['/api/', '/library/item/*/versions', '/atelier?*edit='],
+    }]);
     expect(publicPageMetadata('/characters/private').robots).toEqual({ index: false, follow: true });
+  });
+  it('keeps preview and restore deployments entirely outside discovery', async () => {
+    try {
+      for (const mode of ['preview', 'restore']) {
+        vi.stubEnv('SW_DEPLOYMENT_MODE', mode);
+        expect((await robots()).rules).toEqual([{ userAgent: '*', disallow: '/' }]);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
   it('exports the actual complete book source, including table, rules and edition warning', () => {
     for (const book of CORE_BOOKS) {

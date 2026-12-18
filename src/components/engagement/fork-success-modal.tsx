@@ -155,6 +155,7 @@ export function ForkSuccessModal(props: ForkSuccessModalProps) {
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link
+              prefetch={false}
               href={sourceLibraryHref}
               onClick={onViewSourceClick}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary"

@@ -717,6 +717,8 @@ function DetailShell({
               )}
               {canEdit && (
                 <Link
+                  prefetch={false}
+                  rel="nofollow"
                   href={editHref!}
                   className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                   title="You own this — edit in your sandbox"
@@ -833,6 +835,8 @@ function DetailShell({
           />
           <div className="v12-preview-action-group grid grid-cols-2 gap-2 border-t border-border pt-3" data-preview-action-group="reference">
             <Link
+              prefetch={false}
+              rel="nofollow"
               href={`/library/item/${targetType}:${targetId}/versions`}
               className="v12-metal-button min-w-0 justify-center px-2 py-2 text-[11px]"
             >
@@ -1123,6 +1127,7 @@ async function CapabilityDetail({
                 className="flex items-center justify-between gap-2 p-3 text-sm"
               >
                 <Link
+                  prefetch={false}
                   href={`/library/item/PRIMITIVE:${link.primitiveId}`}
                   className="min-w-0 flex-1 truncate hover:underline"
                 >
@@ -1159,6 +1164,7 @@ async function CapabilityDetail({
                   className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-card/40 p-2.5 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/PRIMITIVE:${p.primitiveId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -1199,6 +1205,7 @@ async function CapabilityDetail({
                   className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-card/40 p-2.5 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/EFFECT:${link.effectId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -1411,6 +1418,7 @@ async function TemplateDetail({
                   className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-card/40 p-2.5 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/PRIMITIVE:${link.primitiveId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -1455,6 +1463,7 @@ async function TemplateDetail({
                   className="flex items-center justify-between gap-2 p-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/PRIMITIVE:${p.primitiveId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -1504,6 +1513,7 @@ async function TemplateDetail({
                   className="flex items-center justify-between gap-2 p-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/PRIMITIVE:${p.primitiveId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -1547,6 +1557,7 @@ async function TemplateDetail({
                   className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-card/40 p-2.5 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/CAPABILITY:${link.capabilityId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -1724,6 +1735,7 @@ async function EffectDetail({
                   className="flex items-center justify-between gap-2 p-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/PRIMITIVE:${link.primitiveId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -1756,6 +1768,7 @@ async function EffectDetail({
                 <li key={parent.id} className="p-3 text-sm">
                   <SourceVersionChip versionNumber={version} />
                   <Link
+                    prefetch={false}
                     href={`/library/item/EFFECT:${parent.id}`}
                     className="font-semibold hover:underline"
                   >
@@ -1799,6 +1812,7 @@ async function EffectDetail({
                   className="flex items-center justify-between gap-2 p-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/PRIMITIVE:${p.primitiveId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -1830,6 +1844,7 @@ async function EffectDetail({
                 <li key={child.id} className="p-3 text-sm">
                   <SourceVersionChip versionNumber={version} />
                   <Link
+                    prefetch={false}
                     href={`/library/item/EFFECT:${child.id}`}
                     className="font-semibold hover:underline"
                   >
@@ -2096,6 +2111,7 @@ async function ItemDetail({
                   className="flex items-center justify-between gap-2 p-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/PRIMITIVE:${link.primitiveId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -2132,6 +2148,7 @@ async function ItemDetail({
                   className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-card/40 p-2.5 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/EFFECT:${link.effectId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -2178,6 +2195,7 @@ async function ItemDetail({
                   className="flex items-center justify-between gap-2 p-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/PRIMITIVE:${p.primitiveId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -2213,6 +2231,7 @@ async function ItemDetail({
                   className="flex items-center justify-between gap-2 p-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/library/item/CAPABILITY:${link.capabilityId}`}
                     className="min-w-0 flex-1 truncate hover:underline"
                   >
@@ -2272,6 +2291,7 @@ async function ItemDetail({
                       className="flex items-center justify-between gap-2 p-3 text-sm"
                     >
                       <Link
+                        prefetch={false}
                         href={`/library/item/PRIMITIVE:${p.primitiveId}`}
                         className="min-w-0 flex-1 truncate hover:underline"
                       >
@@ -2300,6 +2320,7 @@ async function ItemDetail({
                       className="flex items-center justify-between gap-2 p-3 text-sm"
                     >
                       <Link
+                        prefetch={false}
                         href={`/library/item/PRIMITIVE:${p.primitiveId}`}
                         className="min-w-0 flex-1 truncate hover:underline"
                       >

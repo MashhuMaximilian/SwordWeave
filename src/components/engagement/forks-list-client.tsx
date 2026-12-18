@@ -122,6 +122,7 @@ export function ForksListClient({
                 into it. The fork is identified by its (type, id) tuple
                 in the standard library URL format. */}
             <Link
+              prefetch={false}
               href={`/library/item/${f.forkedTargetType}:${encodeURIComponent(f.forkedTargetId)}`}
               className="shrink-0 text-xs font-medium text-primary hover:underline"
               title={`View fork: ${f.forkedTargetName ?? "untitled"}`}

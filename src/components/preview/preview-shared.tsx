@@ -599,7 +599,7 @@ export function PreviewActions(props: PreviewActionProps) {
           ) : null}
           {forkMap}
           {versionHistoryHref ? (
-            <a href={versionHistoryHref} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-border bg-card px-1.5 py-2 text-[11px] font-medium text-foreground transition-colors hover:border-primary hover:text-primary">
+            <a rel="nofollow" href={versionHistoryHref} className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-border bg-card px-1.5 py-2 text-[11px] font-medium text-foreground transition-colors hover:border-primary hover:text-primary">
               <History className="size-3.5 shrink-0" />
               <span className="truncate">Versions</span>
             </a>

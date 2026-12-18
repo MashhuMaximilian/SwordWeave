@@ -36,7 +36,25 @@ function counters() {
   return { queries: 0, rows: 0, resultBytes: 0, dbErrors: 0, hits: 0, misses: 0, coalesced: 0 };
 }
 type Trace = ReturnType<typeof counters> & { read: boolean; cancelled: boolean; over: boolean; };
-type Total = ReturnType<typeof counters> & { requests: number; elapsedMs: number; overLimit: number; latency: number[] };
+// Hints for diagnosis only. A client can omit or forge any of these headers.
+// Count each request which actually reached SQL once, regardless of query count.
+function dbRequestCounts() {
+  return { prefetch: 0, crawler: 0, navigation: 0, rsc: 0, other: 0 };
+}
+function requestHint(headers: IncomingMessage["headers"]): keyof ReturnType<typeof dbRequestCounts> {
+  if (headers["next-router-prefetch"] === "1" || headers["next-router-prefetch"] === "2" ||
+      headers["next-router-segment-prefetch"] !== undefined ||
+      /\bprefetch\b/i.test(String(headers["sec-purpose"] ?? "")) ||
+      /\bprefetch\b/i.test(String(headers["purpose"] ?? ""))) return "prefetch";
+  if (/(?:bot\b|crawler|spider|slurp|facebookexternalhit|headlesschrome)/i.test(headers["user-agent"] ?? "")) return "crawler";
+  if (headers["sec-fetch-user"] === "?1") return "navigation";
+  if (headers["rsc"] === "1") return "rsc";
+  return "other";
+}
+type Total = ReturnType<typeof counters> & {
+  requests: number; elapsedMs: number; overLimit: number; latency: number[];
+  dbRequests: ReturnType<typeof dbRequestCounts>;
+};
 const scope = new AsyncLocalStorage<Trace>();
 const totals = new Map<string, Total>();
 
@@ -110,6 +128,7 @@ const reserve = readBudget();
 const salt = randomBytes(32);
 export function observeRequest(request: IncomingMessage, response: ServerResponse) {
   const route = routeName(request.url ?? "");
+  const hint = requestHint(request.headers);
   const read = request.method === "GET" && expensive.has(route);
   const started = Date.now();
   // Only trust the last hop on the loopback-only Hetzner service behind Caddy.
@@ -128,7 +147,9 @@ export function observeRequest(request: IncomingMessage, response: ServerRespons
     const elapsed = Math.max(0, Date.now() - started);
     const current: Total = state.totals.get(label) ?? {
       ...counters(), requests: 0, elapsedMs: 0, overLimit: 0, latency: latencyBuckets.map(() => 0),
+      dbRequests: dbRequestCounts(),
     };
+    if (trace.queries > 0) current.dbRequests[hint]++;
     current.requests++; current.elapsedMs += elapsed;
     current.overLimit += Number(trace.over);
     const i = latencyBuckets.findIndex(bucket => elapsed <= bucket);

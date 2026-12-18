@@ -67,6 +67,8 @@ export default async function VersionComparePage({
   return (
     <div className="sw-version-page sw-version-compare mx-auto w-full max-w-5xl px-5 py-8">
       <Link
+        prefetch={false}
+        rel="nofollow"
         href={`/library/item/${parsed.type}:${parsed.id}/versions`}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >

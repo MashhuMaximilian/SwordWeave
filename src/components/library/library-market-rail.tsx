@@ -84,6 +84,7 @@ export function LibraryMarketRail({
         </label>
         {selected ? (
           <Link
+            prefetch={false}
             href={`/atelier?build=primitive&new=1&category=${encodeURIComponent(selected)}`}
             className="v12-metal-button v12-metal-button--primary mt-2 flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs"
           >

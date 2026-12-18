@@ -31,6 +31,6 @@ export function ForkVersionInspector({targetType,targetId,versionNumber}:{target
       } catch(error) { setForkError(error instanceof Error ? error.message : "Could not fork this version."); setForking(false); }
     }}>{forking ? "Forking…" : `Fork this version (v${versionNumber})`}</button> : null}
     {forkError ? <p role="alert">{forkError}</p> : null}
-    <a className="v12-metal-button" href={`/library/item/${targetType}:${targetId}/versions#v${versionNumber}`}>Version history ↗</a>
+    <a className="v12-metal-button" rel="nofollow" href={`/library/item/${targetType}:${targetId}/versions#v${versionNumber}`}>Version history ↗</a>
   </section>;
 }

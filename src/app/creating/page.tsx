@@ -20,7 +20,7 @@ export default function CreatingPage() {
         <Link href="/rules#creating">This chapter in Rules →</Link>
         <Link href="/creating-a-character">Build an original character →</Link>
         <Link href="/tutorials/create-a-primitive">Create your first primitive →</Link>
-        <Link href="/atelier">Open the Atelier →</Link>
+        <Link prefetch={false} href="/atelier">Open the Atelier →</Link>
         <Link href="/creating.md">Read as Markdown →</Link>
       </div>
     </header>

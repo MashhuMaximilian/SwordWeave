@@ -216,6 +216,7 @@ export default async function VersionHistoryPage({ params, searchParams }: PageP
   return (
     <div className="sw-version-page mx-auto w-full max-w-4xl px-5 py-8">
       <Link
+        prefetch={false}
         href={`/library/item/${parsed.type}:${parsed.id}`}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
@@ -271,6 +272,7 @@ export default async function VersionHistoryPage({ params, searchParams }: PageP
           <div className="mt-3">
             <Link
               prefetch={false}
+              rel="nofollow"
               href={`/library/item/${parsed.type}:${parsed.id}/versions/compare?from=${result.versions.at(-2)!.versionNumber}&to=${result.versions.at(-1)!.versionNumber}`}
               className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
               title="Open the side-by-side diff view for the latest two versions"
@@ -299,6 +301,7 @@ export default async function VersionHistoryPage({ params, searchParams }: PageP
               : "No published versions for this entry."}
           </p>
           <Link
+            prefetch={false}
             href={`/library/item/${parsed.type}:${parsed.id}`}
             className="mt-5 inline-flex items-center gap-1 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary"
           >
@@ -497,6 +500,7 @@ function VersionRow({
         {previousVersionNumber !== null && (
           <Link
             prefetch={false}
+            rel="nofollow"
             href={`/library/item/${targetType}:${targetId}/versions/compare?from=${previousVersionNumber}&to=${version.versionNumber}`}
             className="ml-auto inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
             title={`Compare v${previousVersionNumber} with v${version.versionNumber}`}

@@ -297,6 +297,8 @@ export function LibraryCapabilitiesView({
                     Clone
                   </button>
                   <Link
+                    prefetch={false}
+                    rel="nofollow"
                     href={`/atelier?build=capability&edit=${cap.id}`}
                     className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
                   >
@@ -447,6 +449,8 @@ export function LibraryCapabilitiesView({
                 Clone
               </button>
               <Link
+                prefetch={false}
+                rel="nofollow"
                 href={`/atelier?build=capability&edit=${detailCap.id}`}
                 onClick={() => setDetailCap(null)}
                 className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"

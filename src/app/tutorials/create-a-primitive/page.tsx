@@ -19,7 +19,7 @@ export default function PrimitiveTutorialPage() {
       <p>{PRIMITIVE_TUTORIAL_INTRO.summary}</p>
       <p>{PRIMITIVE_TUTORIAL_INTRO.editionNote}</p>
       <div className="sw-rules-book-links">
-        <Link href="/atelier?build=primitive">Open the Atelier →</Link>
+        <Link prefetch={false} href="/atelier?build=primitive">Open the Atelier →</Link>
         <Link href="/rules#creating">Keep the Rules guide nearby →</Link>
         <Link href="/tutorials/create-a-primitive.md">Read as Markdown →</Link>
       </div>

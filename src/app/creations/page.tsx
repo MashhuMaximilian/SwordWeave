@@ -61,12 +61,14 @@ export default async function CreationsPage({
         </div>
         <div className="v12-creations-actions v12-archive-actions">
           <Link
+            prefetch={false}
             href="/atelier?build=primitive"
             className="v12-metal-button"
           >
             <EntityTypeIcon type="GROUP_MECHANICS"/> New Mechanics
           </Link>
           <Link
+            prefetch={false}
             href="/atelier?build=heritage"
             className="v12-metal-button"
           >

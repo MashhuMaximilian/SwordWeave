@@ -402,6 +402,7 @@ function ListItem({
   }
   return (
     <Link
+      prefetch={false}
       href={item.targetType==="ENCOUNTER"?`/encounters/${item.targetId}`:item.targetType==="CHARACTER"?`/characters/${item.targetId}`:item.targetType==="MONSTER"?`/monsters/${item.targetId}`:`/library/item/${item.id}`}
       data-library-row-id={item.id}
       data-preview-trigger="true"

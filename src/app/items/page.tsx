@@ -29,6 +29,7 @@ export default function ItemsPage() {
 
         <Link
           className="group flex flex-col rounded-md border border-border bg-card p-5 transition-colors hover:border-primary"
+          prefetch={false}
           href="/atelier?build=effect"
         >
           <Sparkles className="size-5 text-primary" />

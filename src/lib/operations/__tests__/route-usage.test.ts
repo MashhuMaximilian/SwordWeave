@@ -46,3 +46,35 @@ it("isolates bursts, frees slots once and admits retries after cooldown", () => 
   expect(enter("a",1).over).toBe(true);
   expect(enter("a",60000).over).toBe(false);
 });
+
+it("counts the signal on each request that reached SQL, without logging its inputs", async () => {
+  const client = { query: async () => ({ rows: [] }) };
+  observeClient(client);
+  const record = (headers: Record<string, string>, queries = 1) =>
+    new AsyncResource("read").runInAsyncScope(async () => {
+      const res = Object.assign(new EventEmitter(), { writableFinished: true, statusCode: 200 });
+      observeRequest({ url: "/library/item/secret/versions?preview=421", method: "GET", headers } as IncomingMessage,
+        res as unknown as ServerResponse);
+      for (let i = 0; i < queries; i++) await client.query();
+      res.emit("close");
+    });
+  await Promise.all([
+    record({ "next-router-prefetch": "1", rsc: "1" }, 3),
+    record({ "next-router-prefetch": "2" }),
+    record({ "next-router-segment-prefetch": "secretSegment" }),
+    record({ "sec-purpose": "prefetch;prerender", "user-agent": "TestBot" }),
+    record({ "purpose": "prefetch" }),
+    record({ "user-agent": "ExampleCrawler contact@private.example" }),
+    record({ "sec-fetch-user": "?1", cookie: "secretCookie=value" }),
+    record({ rsc: "1", authorization: "Bearer secretAuth" }),
+    record({ "user-agent": "unidentified visitor" }),
+    record({ "next-router-prefetch": "1" }, 0),
+  ]);
+  const rows = drainUsage();
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({
+    routeStatus: "history/200", requests: 10, queries: 11,
+    dbRequests: { prefetch: 5, crawler: 1, navigation: 1, rsc: 1, other: 1 },
+  });
+  expect(JSON.stringify(rows)).not.toMatch(/secret|contact@|preview=|unidentified|ExampleCrawler/);
+});

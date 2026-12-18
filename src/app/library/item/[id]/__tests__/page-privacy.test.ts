@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isValidElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { getTableName } from "drizzle-orm";
 const mocks = vi.hoisted(() => ({
   viewer: null as string | null,
@@ -61,6 +62,14 @@ beforeEach(() => {
   permissions(["PRIMITIVE:1", "CAPABILITY:visible-cap", "EFFECT:visible-effect"]);
 });
 describe("source page child permissions", () => {
+  it("keeps a working history link for guests without offering the owner's editor", async () => {
+    mocks.primitive.mockResolvedValue({ ...common, ...publicPrimitive });
+    const html = renderToStaticMarkup(await detail("PRIMITIVE"));
+    const link = html.match(/<a [^>]*href="\/library\/item\/PRIMITIVE:1\/versions"[^>]*>/)?.[0];
+    expect(link).toContain('rel="nofollow"');
+    expect(html).not.toContain("Edit in sandbox");
+  });
+
   it("redacts direct and transitive capability components while preserving the real BU total", async () => {
     mocks.capability.mockResolvedValue({ ...common, id: "parent", primitiveLinks: [
       { capabilityId: "parent", primitiveId: 1, primitive: publicPrimitive, quantity: 1, role: "DIRECT" },

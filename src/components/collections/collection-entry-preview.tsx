@@ -30,7 +30,7 @@ export function CollectionEntryPreview({ targetType, targetId }: { targetType: s
   if (targetType === "COLLECTION") return <CollectionPreview id={targetId}/>;
   if (targetType === "ENCOUNTER") return <EncounterPreview id={targetId}/>;
   if (targetType === "MONSTER") return <MonsterTemplatePreview id={targetId} compact />;
-  if (!supported) return <p>Open the complete record on its <Link href={targetType === "CHARACTER" ? `/characters/${targetId}` : `/library/item/${encodeURIComponent(`${targetType}:${targetId}`)}`}>source page</Link>.</p>;
+  if (!supported) return <p>Open the complete record on its <Link prefetch={false} href={targetType === "CHARACTER" ? `/characters/${targetId}` : `/library/item/${encodeURIComponent(`${targetType}:${targetId}`)}`}>source page</Link>.</p>;
   if (error) return <p role="alert">{error}</p>;
   if (!item) return <p role="status">Loading entry details…</p>;
   return <div className="v12-fetched-preview"><EntityPreview item={item} variant="read" callbacks={{ preferLocalSubLinks: true, onSubLinkClick: link => {

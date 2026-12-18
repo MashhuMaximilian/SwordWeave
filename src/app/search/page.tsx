@@ -115,6 +115,7 @@ function SearchHitRow({ hit, query }: { hit: SearchHit; query: string }) {
   return (
     <li>
       <Link
+        prefetch={false}
         href={`/library/item/${hit.targetType}:${hit.id}`}
         className="flex gap-3 p-4 transition-colors hover:bg-accent/40"
       >

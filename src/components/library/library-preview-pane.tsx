@@ -76,6 +76,7 @@ export function LibraryPreviewPane({
             </span>
           )}
           <Link
+            prefetch={false}
             href={item.targetType==="MONSTER"?`/monsters/${item.targetId}`:`/library/item/${item.id}`}
             className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-background px-2 text-xs font-medium hover:bg-accent"
           >
@@ -184,6 +185,7 @@ export function LibraryPreviewPane({
 
           <section className="v12-preview-action-group grid grid-cols-3 gap-2 border-t border-border pt-4">
             <Link
+              prefetch={false}
               href={item.targetType==="MONSTER"?`/monsters/${item.targetId}`:`/library/item/${item.id}`}
               className="v12-metal-button min-w-0 justify-center"
             >
@@ -196,7 +198,7 @@ export function LibraryPreviewPane({
               targetName={item.name}
               className="min-w-0 justify-center"
             />}
-            <Link href={item.targetType==="MONSTER"?`/monsters/${item.targetId}`:`/library/item/${item.id}/versions`} className="v12-metal-button min-w-0 justify-center gap-1.5 text-[11px]">
+            <Link prefetch={false} rel={item.targetType === "MONSTER" ? undefined : "nofollow"} href={item.targetType==="MONSTER"?`/monsters/${item.targetId}`:`/library/item/${item.id}/versions`} className="v12-metal-button min-w-0 justify-center gap-1.5 text-[11px]">
               <History className="size-3.5 shrink-0" /> Versions
             </Link>
           </section>
