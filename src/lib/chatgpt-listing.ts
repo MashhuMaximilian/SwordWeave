@@ -1,8 +1,9 @@
 export const CHATGPT_GUIDE_PATH = "/chatgpt";
 export const CHATGPT_INSTALL_LABEL = "Get SwordWeave in ChatGPT";
 
-// Set this to the public listing URL from the plugin submission portal after publication.
-const PUBLISHED_CHATGPT_LISTING_URL: string | null = null;
+// The homepage, guide and FAB share the public listing, separate from the private preview.
+const PUBLISHED_CHATGPT_LISTING_URL =
+  "https://chatgpt.com/plugins/plugin_asdk_app_6b0858acd2088191b6d795b5d6a8a719";
 
 export function getChatGptListingUrl(value: string | null | undefined): string | null {
   if (!value) return null;

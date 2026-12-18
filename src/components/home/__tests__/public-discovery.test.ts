@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { PublicNav } from '../public-nav';
+import ChatGptGuidePage from '@/app/chatgpt/page';
+import { CHATGPT_LISTING_URL } from '@/lib/chatgpt-listing';
 import EncountersPage from '@/app/encounters/page';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
@@ -12,6 +14,20 @@ vi.mock('@/components/encounters/encounter-archive', () => ({
 vi.mock('@/components/encounters/encounter-workspace', () => ({
   EncounterWorkspace: ({ startNew }: { startNew?: boolean }) => createElement('section', { 'data-new-workspace': String(startNew) }),
 }));
+
+describe('public SwordWeave Companion listing', () => {
+  it('uses the published plugin for the shared shortcut and guide', () => {
+    const listing = 'https://chatgpt.com/plugins/plugin_asdk_app_6b0858acd2088191b6d795b5d6a8a719';
+    expect(CHATGPT_LISTING_URL).toBe(listing);
+    const $ = load(renderToStaticMarkup(createElement(ChatGptGuidePage)));
+    const install = $('.sw-chatgpt-guide__hero .sw-cta-primary');
+    expect(install.attr('href')).toBe(listing);
+    expect(install.attr('target')).toBe('_blank');
+    expect(install.attr('rel')?.split(' ')).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
+    expect($('.sw-chatgpt-guide__status')).toHaveLength(0);
+    expect($('#connect a').attr('href')).toBe(listing);
+  });
+});
 
 describe('public Library discovery without an account provider', () => {
   it('includes Browse library, Monsters and Encounters in the public menu', () => {

@@ -137,12 +137,17 @@ export default function ChatGptGuidePage() {
           </header>
           <ol className="sw-public-grid sw-chatgpt-guide__steps">
             <li className="sw-public-panel">
-              <h3>Install SwordWeave Companion</h3>
-              <p>Find SwordWeave Companion in the ChatGPT Plugins directory and choose Install.</p>
+              <h3>Open SwordWeave Companion</h3>
+              <p>
+                {CHATGPT_LISTING_URL ? (
+                  <a href={CHATGPT_LISTING_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Open the plugin in ChatGPT</a>
+                ) : "Find SwordWeave Companion in the ChatGPT Plugins directory"}
+                {" "}and choose Connect. Sign in to ChatGPT if prompted.
+              </p>
             </li>
             <li className="sw-public-panel">
               <h3>Connect your SwordWeave account</h3>
-              <p>Choose Connect when asked. Sign in to SwordWeave, check the requested permissions, and approve the connection.</p>
+              <p>Sign in to SwordWeave, check the requested permissions, and approve the connection.</p>
             </li>
             <li className="sw-public-panel">
               <h3>Use it in a conversation</h3>
