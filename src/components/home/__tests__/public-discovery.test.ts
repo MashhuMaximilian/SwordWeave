@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { PublicNav } from '../public-nav';
+import BooksPage from '@/app/books/page';
 import ChatGptGuidePage from '@/app/chatgpt/page';
 import { CHATGPT_LISTING_URL } from '@/lib/chatgpt-listing';
 import EncountersPage from '@/app/encounters/page';
@@ -14,6 +15,18 @@ vi.mock('@/components/encounters/encounter-archive', () => ({
 vi.mock('@/components/encounters/encounter-workspace', () => ({
   EncounterWorkspace: ({ startNew }: { startNew?: boolean }) => createElement('section', { 'data-new-workspace': String(startNew) }),
 }));
+
+describe('SwordWeave on itch.io', () => {
+  it('offers the project alongside the direct downloads', () => {
+    const $ = load(renderToStaticMarkup(createElement(BooksPage)));
+    const link = $('.sw-download-index a[href="https://mashhul.itch.io/swordweave"]');
+    expect(link).toHaveLength(1);
+    expect(link.text().trim()).toBe('Download on itch.io');
+    expect($('a[href$=".pdf"]').length).toBeGreaterThan(0);
+    expect(link.attr('target')).toBe('_blank');
+    expect(link.attr('rel')?.split(' ')).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
+  });
+});
 
 describe('public SwordWeave Companion listing', () => {
   it('uses the published plugin for the shared shortcut and guide', () => {

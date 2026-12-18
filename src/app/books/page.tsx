@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { TrackLink } from '@/components/analytics/track-link';
+import { ITCH_PROJECT_URL } from '@/lib/community';
 import { PublicNav } from '@/components/home/public-nav';
 import { StructuredData } from '@/components/analytics/structured-data';
 import { publicPageMetadata } from '@/lib/seo/metadata';
@@ -13,7 +15,16 @@ export default function BooksPage() {
     <StructuredData path="/books" /><PublicNav prefetch={false} />
     <div id="main-content">
       <header className="sw-download-masthead"><h1>Books &amp;<br /><span>table essentials.</span></h1><div><p>The complete rules, a shorter way in, and pages to make your own. Every PDF is free. Preview it here, read online, or take a copy to your table.</p><p className="sw-publication-meta">v0.1 alpha · 16 December 2026 · No account needed</p><Link prefetch={false} className="sw-publication-text-link" href="/start">Playing for the first time? Start here <ArrowRight size={17} aria-hidden="true" /></Link></div></header>
-      <nav className="sw-download-index" aria-label="Books and downloads"><a href="#books">Core books</a><a href="#quick-core">Quick guides</a><a href="#materials">Fillable worksheets</a><a href="#character-sheets">Character sheets</a><Link prefetch={false} href="/rules">Online rules <ArrowRight size={14} aria-hidden="true" /></Link></nav>
+      <nav className="sw-download-index" aria-label="Books and downloads">
+        <a href="#books">Core books</a>
+        <a href="#quick-core">Quick guides</a>
+        <a href="#materials">Fillable worksheets</a>
+        <a href="#character-sheets">Character sheets</a>
+        <Link prefetch={false} href="/rules">Online rules <ArrowRight size={14} aria-hidden="true" /></Link>
+        <TrackLink event={{ name: 'itch_io_click', params: { placement: 'books' } }} href={ITCH_PROJECT_URL} target="_blank" rel="noopener noreferrer">
+          Download on itch.io <ArrowUpRight size={14} aria-hidden="true" />
+        </TrackLink>
+      </nav>
       <CoreBookShelf placement="books" />
       <CompactGuideShelf placement="books" />
       <CompanionShelf placement="books" />

@@ -12,7 +12,7 @@ import { PublicNav } from "@/components/home/public-nav";
 import { TableIntent } from "@/components/home/table-intent";
 import { ArcaneForge } from "@/components/home/arcane-forge";
 import { HomePieceIcon } from "@/components/home/home-piece-icon";
-import { DISCORD_INVITE_URL } from "@/lib/community";
+import { DISCORD_INVITE_URL, ITCH_PROJECT_URL } from "@/lib/community";
 import { DiscordIcon } from "@/components/icons/discord-icon";
 import { CHATGPT_GUIDE_PATH, CHATGPT_INSTALL_LABEL, CHATGPT_LISTING_URL } from "@/lib/chatgpt-listing";
 
@@ -130,7 +130,23 @@ export default function HomePage() {
 
       <section className="sw-home-books" aria-labelledby="home-books-title"><div><p className="sw-public-kicker">Read, make, play · v0.1 alpha</p><h2 id="home-books-title">The books for your table</h2><p>Free illustrated Player’s Handbook and GM Guide PDFs, plus the standalone SRD Reference edition. Learn to play, run a session, or use the open reference to create your own.</p><Link href="/books">Explore the books <ArrowRight size={16} aria-hidden="true" /></Link></div><BookCards placement="home" /></section>
       <section className="sw-public-invitation"><div className="sw-public-invitation__seal" aria-hidden="true"><Sparkles /></div><p className="sw-public-kicker">Bring the idea you cannot stop thinking about.</p><h2>There is room for it<br /><em>at your table.</em></h2><p>Start with a character. A strange gift. One impossible thing.<br />Then give it rules you and your friends can play.</p><div className="sw-public-actions"><Link href="/character" className="sw-cta-primary">Begin your character <ArrowRight aria-hidden="true" /></Link><Link href="/about" className="sw-cta-ghost"><MessageCircle aria-hidden="true" /> Meet the project</Link></div></section>
-      <footer className="sw-public-footer"><Link href="/" className="sw-public-footer__brand">Sword<span>·</span>Weave</Link><p>A framework for the stories you tell together.</p><nav aria-label="Project information"><Link href="/start">Walkthrough</Link><Link href="/combat">Combat</Link><Link href="/books">Books</Link><Link href={CHATGPT_GUIDE_PATH}>ChatGPT</Link><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/attributions">Credits</Link><TrackLink event={{ name: "discord_invite_click", params: { placement: "footer" } }} className="sw-discord-link" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer"><DiscordIcon /> Discord <ArrowUpRight size={13} aria-hidden="true" /></TrackLink></nav></footer>
+      <footer className="sw-public-footer">
+        <Link href="/" className="sw-public-footer__brand">Sword<span>·</span>Weave</Link>
+        <p>A framework for the stories you tell together.</p>
+        <nav aria-label="Project information">
+          <Link href="/start">Walkthrough</Link>
+          <Link href="/combat">Combat</Link>
+          <Link href="/books">Books</Link>
+          <Link href={CHATGPT_GUIDE_PATH}>ChatGPT</Link>
+          <Link href="/about">About</Link>
+          <Link href="/contact">Contact</Link>
+          <Link href="/attributions">Credits</Link>
+          <TrackLink event={{ name: "itch_io_click", params: { placement: "footer" } }} className="inline-flex items-center gap-1" href={ITCH_PROJECT_URL} target="_blank" rel="noopener noreferrer">
+            itch.io <ArrowUpRight size={13} aria-hidden="true" />
+          </TrackLink>
+          <TrackLink event={{ name: "discord_invite_click", params: { placement: "footer" } }} className="sw-discord-link" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer"><DiscordIcon /> Discord <ArrowUpRight size={13} aria-hidden="true" /></TrackLink>
+        </nav>
+      </footer>
     </div>
   );
 }
